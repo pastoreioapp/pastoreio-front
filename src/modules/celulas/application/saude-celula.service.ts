@@ -3,6 +3,7 @@ import type { PulsoCelulaService } from "./pulso-celula.service";
 import type { AtencaoCelulaService } from "./atencao-celula.service";
 import type { MetasCelulaService } from "@/modules/metas/application/metas-celula.service";
 import { calcularPilares } from "./saude-celula.calc";
+import { versiculoDoDia } from "./versiculo-do-dia";
 
 const FAIXAS: { min: number; label: string; classe: SaudeCelulaResult["classe"] }[] = [
     { min: 85, label: "Sua célula está florescendo, parabéns!", classe: "florescendo" },
@@ -18,7 +19,7 @@ export class SaudeCelulaService {
         private readonly metasService: MetasCelulaService,
     ) {}
 
-    async get(celulaId: number, versiculo: string): Promise<SaudeCelulaResult> {
+    async get(celulaId: number): Promise<SaudeCelulaResult> {
         const [pulso, membrosAtencao, metas] = await Promise.all([
             this.pulsoService.get(celulaId),
             this.atencaoService.list(celulaId),
@@ -31,7 +32,7 @@ export class SaudeCelulaService {
         return {
             score: scoreFinal,
             mensagem: faixa.label,
-            versiculo,
+            versiculo: versiculoDoDia(celulaId),
             classe: faixa.classe,
         };
     }

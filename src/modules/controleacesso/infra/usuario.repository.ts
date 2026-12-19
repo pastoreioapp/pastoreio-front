@@ -1,26 +1,12 @@
-import type { SupabaseClient, User } from "@supabase/supabase-js";
-import type {
-  UsuarioMembroRecord,
-  UsuarioPersistencePayload,
-} from "./usuario.types";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { UsuarioPerfilUpdate } from "../application/dtos";
+import { toUsuarioPersistencePayload } from "./usuario.mapper";
+import type { UsuarioMembroRecord } from "./usuario.types";
 
 const TABLE = "membros";
 
 export class UsuarioRepository {
   constructor(private readonly supabase: SupabaseClient) {}
-
-  async getAuthenticatedUser(): Promise<User> {
-    const {
-      data: { user },
-      error,
-    } = await this.supabase.auth.getUser();
-
-    if (error || !user) {
-      throw new Error("Usuário não autenticado");
-    }
-
-    return user;
-  }
 
   async findByUserId(userId: string): Promise<UsuarioMembroRecord | null> {
     const { data, error } = await this.supabase
@@ -38,9 +24,10 @@ export class UsuarioRepository {
 
   async upsertByUserId(
     userId: string,
-    payload: UsuarioPersistencePayload,
+    data: UsuarioPerfilUpdate,
     auditUserId: string
   ): Promise<void> {
+    const payload = toUsuarioPersistencePayload(data);
     const now = new Date().toISOString();
 
     const { data: updatedData, error: updateError } = await this.supabase

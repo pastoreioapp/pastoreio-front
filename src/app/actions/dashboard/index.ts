@@ -13,7 +13,6 @@ import { MembrosCelulaRepository } from "@/modules/celulas/infra/membros-celula.
 import { AcompanhamentoPastoralRepository } from "@/modules/celulas/infra/acompanhamento-pastoral.repository";
 import { MetasCelulaRepository } from "@/modules/metas/infra/metas-celula.repository";
 import { createClient } from "@/shared/supabase/server";
-import { versiculoDoDia } from "@/app/(private)/dashboard/lib/versiculos";
 
 async function getPulsoCelulaService(): Promise<PulsoCelulaService> {
     const supabase = await createClient();
@@ -62,6 +61,5 @@ export async function getSaudeCelula(celulaId: number): Promise<SaudeCelulaResul
     const metasService = new MetasCelulaService(metasRepo);
 
     const saudeService = new SaudeCelulaService(pulsoService, atencaoService, metasService);
-    const versiculo = versiculoDoDia(celulaId);
-    return saudeService.get(celulaId, versiculo);
+    return saudeService.get(celulaId);
 }

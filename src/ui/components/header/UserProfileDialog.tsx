@@ -22,13 +22,13 @@ import CloseIcon from "@mui/icons-material/Close";
 import EditIcon from "@mui/icons-material/Edit";
 import SaveIcon from "@mui/icons-material/Save";
 import { useState, ChangeEvent, useRef, useEffect, ReactNode } from "react";
-import { Usuario } from "@/modules/controleacesso/domain/usuario";
-import { LoggedUserResponse } from "@/modules/controleacesso/domain/types";
+import type { Usuario } from "@/modules/controleacesso/domain/usuario";
+import type { LoggedUserResponse } from "@/modules/controleacesso/domain/types";
 import { AlertColor } from "@mui/material/Alert";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs, { Dayjs } from "dayjs";
 import "dayjs/locale/pt-br";
-import { patchUsuario } from "@/modules/controleacesso/application/usuario.service";
+import { updateUsuario } from "@/app/actions/usuario";
 import { useDispatch } from "react-redux";
 import { setLoggedUser } from "@/ui/stores/features/loggedUserSlice";
 import { getInitials } from "@/ui/utils/getInitials";
@@ -195,7 +195,7 @@ export default function UserProfileDialog({
                     resizedFile = await resizeImage(pendingAvatarFile);
                 }
 
-                const result = await patchUsuario(payload, resizedFile);
+                const result = await updateUsuario(payload, resizedFile);
 
                 showSnackbar("Dados salvos com sucesso!", "success");
                 setIsEditing(false);
