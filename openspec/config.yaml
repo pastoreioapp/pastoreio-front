@@ -1,0 +1,40 @@
+schema: spec-driven
+
+context: |
+  Escreva todos os artefatos OpenSpec em português.
+  Specs descrevem comportamento observável do Pastoreio (gestão pastoral de células e membros).
+  Use o vocabulário do produto (célula, líder, auxiliar, encontro, frequência, multiplicação, trajetória).
+  Specs descrevem o que o ator vê e pode fazer. Detalhe de implementação fica em design e tasks.
+  Capabilities usam kebab-case e layout plano. Enquanto openspec/specs/ estiver vazio, use:
+  controle-de-acesso, secretaria, celulas, membros, cursos.
+  Em mudanças de tela ou dados, declare o perfil que pode executar a ação e o escopo da célula.
+  Este repositório é o produto full stack. Mudança de schema entra em migrations/.
+  Design, tasks e implementação seguem AGENTS.md e .cursor/rules. Não copie essas regras para a spec.
+  Dados de membros são pessoais e pastorais: a spec só expõe o que o ator daquele perfil precisa ver.
+
+rules:
+  proposal:
+    - Declare o que fica fora de escopo.
+    - Nomeie capabilities pelo comportamento durável, não pelo nome do change.
+    - Encaixe o change em controle-de-acesso, secretaria, celulas, membros ou cursos.
+  specs:
+    - Escreva requisitos e cenários do ponto de vista do ator (líder, auxiliar, membro).
+    - Quando o acesso depender de perfil ou célula, inclua cenário de permissão e de recusa.
+    - Mantenha SHALL ou MUST no corpo do requisito; o restante do texto fica em português.
+  design:
+    - Inclua design.md quando houver mudança de schema, autorização, mais de um módulo ou fluxo novo de tela.
+    - Se o schema mudar, descreva o SQL em migrations/ e o impacto nos dados existentes.
+  tasks:
+    - Ordene as tasks como Domain → Application → Infra → Adapter → UI, quando essas camadas existirem.
+    - Em task de UI, a verificação inclui o fluxo no navegador em desktop e mobile.
+    - Em task sem teste automatizado, a verificação é lint, comportamento observável ou artefato entregue.
+
+operations:
+  apply:
+    guidance:
+      - Siga AGENTS.md ao implementar.
+      - Rode npm run lint antes de marcar a última task como concluída.
+      - Em mudança de UI, exercite o fluxo no navegador antes de concluir.
+  archive:
+    guidance:
+      - Resuma quais comportamentos das specs passaram a valer.
