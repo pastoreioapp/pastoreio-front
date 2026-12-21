@@ -48,6 +48,8 @@ src/
 └── shared/       → Código usado em vários lugares (ex.: cliente do Supabase)
 ```
 
+<img width="1483" height="1364" alt="image" src="https://github.com/user-attachments/assets/be27d367-0e94-45f2-afdb-5537bac36dce" />
+
 ### 1. `app/` — Rotas, páginas e Server Actions
 
 Aqui ficam as **páginas** (uma pasta = uma rota) e as **Server Actions** (funções que rodam no servidor).
