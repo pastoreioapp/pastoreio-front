@@ -1,5 +1,5 @@
 import { ProtectedRoute } from "@/ui/components/auth/ProtectedRoute";
-import { LIDER_ONLY_ROLES } from "@/modules/controleacesso/domain/navigation";
+import { LIDER_AUXILIAR_ROLES } from "@/modules/controleacesso/domain/navigation";
 import { MultiplicacaoScreen } from "./components/MultiplicacaoScreen";
 import type { Metadata } from "next";
 
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function Multiplicacao() {
   return (
-    <ProtectedRoute allowedRoles={LIDER_ONLY_ROLES}>
+    <ProtectedRoute allowedRoles={LIDER_AUXILIAR_ROLES}>
       <MultiplicacaoScreen />
     </ProtectedRoute>
   );

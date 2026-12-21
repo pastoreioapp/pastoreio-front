@@ -27,7 +27,7 @@ export const APP_ROUTE_ACCESS: RouteAccessConfig[] = [
   {
     title: "Central da célula",
     href: "/dashboard",
-    allowedRoles: LIDER_ONLY_ROLES,
+    allowedRoles: LIDER_AUXILIAR_ROLES,
   },
   {
     title: "Membros",
@@ -47,7 +47,7 @@ export const APP_ROUTE_ACCESS: RouteAccessConfig[] = [
   {
     title: "Multiplicação",
     href: "/multiplicacao",
-    allowedRoles: LIDER_ONLY_ROLES,
+    allowedRoles: LIDER_AUXILIAR_ROLES,
   },
   {
     title: "Células",
