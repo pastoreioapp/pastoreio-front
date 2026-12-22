@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
     Avatar,
     Box,
     Button,
     Chip,
-    IconButton,
+    Divider,
     ListItemIcon,
     ListItemText,
     Menu,
@@ -17,8 +17,9 @@ import {
     IconAlertCircle,
     IconAlertTriangle,
     IconCheck,
+    IconChevronDown,
     IconClockPause,
-    IconDots,
+    IconId,
     IconMessageCircle,
     IconNotebook,
     IconUser,
@@ -67,6 +68,25 @@ const SEVERIDADE_ICONE: Record<Severidade, ReactElement> = {
 
 const STAGGER_DELAY_MS = 50;
 
+const ACAO_PRINCIPAL_SX = {
+    py: 1,
+    "& .MuiListItemIcon-root": { color: BRAND },
+    "& .MuiListItemText-primary": {
+        fontSize: "0.95rem",
+        fontWeight: 600,
+        color: "#2F323A",
+    },
+    "&:hover, &.Mui-focusVisible": { bgcolor: "rgba(94, 121, 179, 0.1)" },
+};
+
+const ACAO_SECUNDARIA_SX = {
+    "& .MuiListItemIcon-root": { color: "text.secondary" },
+    "& .MuiListItemText-primary": {
+        fontSize: "0.85rem",
+        color: "text.secondary",
+    },
+};
+
 export function MembroAtencaoItem({
     membro,
     index,
@@ -77,7 +97,16 @@ export function MembroAtencaoItem({
     onAdiar,
 }: Props) {
     const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
+    const baseId = useId();
+    const botaoId = `${baseId}-acoes-botao`;
+    const menuId = `${baseId}-acoes-menu`;
+    const menuAberto = Boolean(menuAnchor);
     const corSeveridade = SEVERIDADE_COR[membro.severidade];
+
+    const acionar = (acao?: (id: string) => void) => () => {
+        setMenuAnchor(null);
+        acao?.(membro.id);
+    };
 
     const iniciais = membro.nome
         .split(" ")
@@ -194,128 +223,70 @@ export function MembroAtencaoItem({
                 </Box>
             </Box>
 
-            <Box
+            <Button
+                id={botaoId}
+                variant="contained"
+                onClick={(e) => setMenuAnchor(e.currentTarget)}
+                endIcon={<IconChevronDown size={18} />}
+                aria-label={`Ações para ${membro.nome}`}
+                aria-haspopup="menu"
+                aria-controls={menuAberto ? menuId : undefined}
+                aria-expanded={menuAberto ? "true" : undefined}
                 sx={{
-                    display: "flex",
-                    gap: 1,
+                    textTransform: "none",
+                    bgcolor: BRAND,
+                    color: "#fff",
+                    fontWeight: 600,
+                    fontSize: "0.9rem",
+                    px: 2,
+                    py: 0.75,
+                    borderRadius: 2,
+                    boxShadow: "none",
+                    whiteSpace: "nowrap",
                     flexShrink: 0,
-                    alignItems: { xs: "stretch", sm: "center" },
-                    flexDirection: { xs: "column", sm: "row" },
-                    justifyContent: { xs: "flex-start", sm: "flex-start" },
-                    width: { xs: "100%", sm: "auto" },
+                    alignSelf: { xs: "stretch", sm: "center" },
+                    "&:hover": { bgcolor: BRAND_HOVER, boxShadow: "none" },
+                    ...FOCUS_OUTLINE,
                 }}
             >
-                <Button
-                    variant="contained"
-                    onClick={() => onEnviarMensagem?.(membro.id)}
-                    startIcon={<IconMessageCircle size={18} />}
-                    aria-label={`Enviar mensagem para ${membro.nome}`}
-                    sx={{
-                        textTransform: "none",
-                        bgcolor: BRAND,
-                        color: "#fff",
-                        fontWeight: 600,
-                        fontSize: "0.9rem",
-                        px: 1.5,
-                        py: 0.75,
-                        borderRadius: 2,
-                        boxShadow: "none",
-                        whiteSpace: "nowrap",
-                        width: { xs: "100%", sm: "auto" },
-                        "&:hover": { bgcolor: BRAND_HOVER, boxShadow: "none" },
-                        ...FOCUS_OUTLINE,
-                    }}
-                >
-                    Enviar mensagem
-                </Button>
-                <Button
-                    variant="contained"
-                    onClick={() => onRegistrarPastoreio?.(membro.id)}
-                    startIcon={<IconNotebook size={18} />}
-                    aria-label={`Registrar pastoreio para ${membro.nome}`}
-                    sx={{
-                        textTransform: "none",
-                        bgcolor: BRAND,
-                        color: "#fff",
-                        fontWeight: 600,
-                        fontSize: "0.9rem",
-                        px: 1.5,
-                        py: 0.75,
-                        borderRadius: 2,
-                        boxShadow: "none",
-                        whiteSpace: "nowrap",
-                        width: { xs: "100%", sm: "auto" },
-                        "&:hover": { bgcolor: BRAND_HOVER, boxShadow: "none" },
-                        ...FOCUS_OUTLINE,
-                    }}
-                >
-                    Registrar pastoreio
-                </Button>
-                <Box
-                    sx={{
-                        display: "flex",
-                        gap: 1,
-                        alignItems: "center",
-                        justifyContent: { xs: "flex-end", sm: "flex-start" },
-                    }}
-                >
-                    <Button
-                        variant="text"
-                        onClick={() => onVerFicha?.(membro.id)}
-                        aria-label={`Ver ficha de ${membro.nome}`}
-                        sx={{
-                            textTransform: "none",
-                            color: BRAND,
-                            fontWeight: 600,
-                            fontSize: "0.85rem",
-                            px: 1,
-                            whiteSpace: "nowrap",
-                            ...FOCUS_OUTLINE,
-                        }}
-                    >
-                        Ver ficha
-                    </Button>
-                    <IconButton
-                        size="small"
-                        onClick={(e) => setMenuAnchor(e.currentTarget)}
-                        aria-label={`Mais ações para ${membro.nome}`}
-                        sx={{ color: "#5C5F68", ...FOCUS_OUTLINE }}
-                    >
-                        <IconDots size={18} />
-                    </IconButton>
-                </Box>
-                <Menu
-                    anchorEl={menuAnchor}
-                    open={Boolean(menuAnchor)}
-                    onClose={() => setMenuAnchor(null)}
-                    transformOrigin={{ horizontal: "right", vertical: "top" }}
-                    anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
-                    slotProps={{
-                        paper: {
-                            sx: { borderRadius: 2, minWidth: 200, mt: 0.5 },
-                        },
-                    }}
-                >
-                    <MenuItem
-                        onClick={() => {
-                            onMarcarAcompanhado?.(membro.id);
-                            setMenuAnchor(null);
-                        }}
-                    >
-                        <ListItemIcon><IconCheck size={18} /></ListItemIcon>
-                        <ListItemText>Marcar como acompanhado</ListItemText>
-                    </MenuItem>
-                    <MenuItem
-                        onClick={() => {
-                            onAdiar?.(membro.id);
-                            setMenuAnchor(null);
-                        }}
-                    >
-                        <ListItemIcon><IconClockPause size={18} /></ListItemIcon>
-                        <ListItemText>Adiar 7 dias</ListItemText>
-                    </MenuItem>
-                </Menu>
-            </Box>
+                Ações
+            </Button>
+            <Menu
+                id={menuId}
+                anchorEl={menuAnchor}
+                open={menuAberto}
+                onClose={() => setMenuAnchor(null)}
+                transformOrigin={{ horizontal: "right", vertical: "top" }}
+                anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
+                MenuListProps={{ "aria-labelledby": botaoId }}
+                slotProps={{
+                    paper: {
+                        sx: { borderRadius: 2, minWidth: 220, mt: 0.5 },
+                    },
+                }}
+            >
+                <MenuItem onClick={acionar(onEnviarMensagem)} sx={ACAO_PRINCIPAL_SX}>
+                    <ListItemIcon><IconMessageCircle size={20} /></ListItemIcon>
+                    <ListItemText>Enviar mensagem</ListItemText>
+                </MenuItem>
+                <MenuItem onClick={acionar(onRegistrarPastoreio)} sx={ACAO_PRINCIPAL_SX}>
+                    <ListItemIcon><IconNotebook size={20} /></ListItemIcon>
+                    <ListItemText>Registrar pastoreio</ListItemText>
+                </MenuItem>
+                <MenuItem onClick={acionar(onVerFicha)} sx={ACAO_PRINCIPAL_SX}>
+                    <ListItemIcon><IconId size={20} /></ListItemIcon>
+                    <ListItemText>Ver ficha</ListItemText>
+                </MenuItem>
+                <Divider sx={{ my: 0.5 }} />
+                <MenuItem onClick={acionar(onMarcarAcompanhado)} sx={ACAO_SECUNDARIA_SX}>
+                    <ListItemIcon><IconCheck size={18} /></ListItemIcon>
+                    <ListItemText>Marcar como acompanhado</ListItemText>
+                </MenuItem>
+                <MenuItem onClick={acionar(onAdiar)} sx={ACAO_SECUNDARIA_SX}>
+                    <ListItemIcon><IconClockPause size={18} /></ListItemIcon>
+                    <ListItemText>Adiar 7 dias</ListItemText>
+                </MenuItem>
+            </Menu>
         </Box>
     );
 }

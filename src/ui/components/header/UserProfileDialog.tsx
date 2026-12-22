@@ -32,6 +32,7 @@ import { updateUsuario } from "@/app/actions/usuario";
 import { useDispatch } from "react-redux";
 import { setLoggedUser } from "@/ui/stores/features/loggedUserSlice";
 import { getInitials } from "@/ui/utils/getInitials";
+import { getPerfilLabel } from "@/ui/utils/getPerfilLabel";
 import { resizeImage } from "@/ui/utils/imageUtils";
 
 interface UserProfileDialogProps {
@@ -240,25 +241,6 @@ export default function UserProfileDialog({
 
     const nomeCompleto = `${formData.nome} ${formData.sobrenome}`.trim();
 
-    function getMainUserRole(perfis: string[]): string {
-        if (!perfis || perfis.length === 0) return "Perfil desconhecido";
-        const role = perfis[0];
-        switch (role) {
-            case "ADMINISTRADOR_SISTEMA":
-                return "Administrador do Sistema";
-            case "ADMINISTRADOR_IGREJA":
-                return "Administrador da Igreja";
-            case "LIDER_CELULA":
-                return "Líder de Célula";
-            case "AUXILIAR_CELULA":
-                return "Auxiliar de Célula";
-            case "MEMBRO":
-                return "Membro";
-            default:
-                return "";
-        }
-    }
-
     const baseFieldProps = {
         size: "small" as const,
         fullWidth: true,
@@ -405,7 +387,7 @@ export default function UserProfileDialog({
                             textTransform: "uppercase",
                         }}
                     >
-                        {getMainUserRole(user.perfis)}
+                        {getPerfilLabel(user.perfis)}
                     </Typography>
                 </Box>
 

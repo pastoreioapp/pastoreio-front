@@ -1,10 +1,10 @@
 import {
-  IconHome,
-  IconUser,
   IconLayoutDashboard,
-  IconMessage2,
+  IconUsers,
+  IconSitemap,
+  IconCalendarEvent,
+  IconTrendingUp,
   IconUsersGroup,
-  IconLayoutGrid,
 } from "@tabler/icons-react";
 import {
   APP_ROUTE_ACCESS,
@@ -25,14 +25,30 @@ export interface MenuItemType extends RouteAccessConfig {
   icon: MenuIconType;
 }
 
+export interface MenuSectionType {
+  title: string;
+  items: MenuItemType[];
+}
+
 const MENU_ITEM_ICONS: Record<AppRoutePath, MenuIconType> = {
-  "/dashboard": IconHome,
-  "/membros": IconUser,
-  "/organograma": IconLayoutDashboard,
-  "/encontros": IconMessage2,
-  "/multiplicacao": IconUsersGroup,
-  "/celulas": IconLayoutGrid,
+  "/dashboard": IconLayoutDashboard,
+  "/membros": IconUsers,
+  "/organograma": IconSitemap,
+  "/encontros": IconCalendarEvent,
+  "/multiplicacao": IconTrendingUp,
+  "/celulas": IconUsersGroup,
 };
+
+const MENU_SECTIONS: { title: string; hrefs: AppRoutePath[] }[] = [
+  {
+    title: "Células",
+    hrefs: ["/dashboard","/membros", "/encontros", "/organograma", "/multiplicacao"],
+  },
+  {
+    title: "Secretaria",
+    hrefs: [ "/celulas"]
+  },
+];
 
 export const Menuitems: MenuItemType[] = APP_ROUTE_ACCESS.map((route) => ({
   id: route.href,
@@ -50,9 +66,22 @@ export function getAccessibleMenuItems(
   );
 }
 
+export function getAccessibleMenuSections(
+  userRoles: readonly string[] | undefined,
+): MenuSectionType[] {
+  const accessibleItems = getAccessibleMenuItems(userRoles);
+
+  return MENU_SECTIONS.map((section) => ({
+    title: section.title,
+    items: accessibleItems.filter((item) => section.hrefs.includes(item.href)),
+  })).filter((section) => section.items.length > 0);
+}
+
 export function getAccessibleMenuItemByPath(
   pathname: string,
   userRoles: readonly string[] | undefined,
 ): MenuItemType | undefined {
-  return getAccessibleMenuItems(userRoles).find((item) => item.href === pathname);
+  return getAccessibleMenuItems(userRoles).find(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+  );
 }

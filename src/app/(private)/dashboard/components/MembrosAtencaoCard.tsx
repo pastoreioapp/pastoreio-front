@@ -26,9 +26,9 @@ function contarCriticos(membros: MembroAtencao[]): number {
 }
 
 function ordenarPorSeveridade(membros: MembroAtencao[]): MembroAtencao[] {
-    return [...membros].sort(
+    return membros && membros.length > 0 ? [...membros].sort(
         (a, b) => SEVERIDADE_PESO[b.severidade] - SEVERIDADE_PESO[a.severidade]
-    );
+    ) : [];
 }
 
 export function MembrosAtencaoCard({

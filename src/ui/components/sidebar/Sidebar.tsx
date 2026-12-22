@@ -4,17 +4,16 @@ import {
     Box,
     Drawer,
     List,
-    ListItem,
     ListItemIcon,
     ListItemText,
     ListItemButton,
-    styled,
     IconButton,
+    Typography,
 } from "@mui/material";
 import { IconX } from "@tabler/icons-react";
 import Link from "next/link";
 import Image from "next/image";
-import { MenuItemType, getAccessibleMenuItems } from "./MenuItems";
+import { MenuItemType, getAccessibleMenuSections } from "./MenuItems";
 import { usePathname } from "next/navigation";
 import { poppins } from "@/ui/utils/fonts";
 import { useAppAuthentication } from "@/ui/hooks/useAppAuthentication";
@@ -24,240 +23,257 @@ interface SidebarProps {
     onDrawerToggle: () => void;
 }
 
-const StyledListItem = styled(ListItem)(() => ({
-    display: "flex",
-    justifyContent: "center",
-    marginBottom: "8px",
-    ".MuiButtonBase-root": {
-        width: "240px",
-        height: "52px",
-        borderRadius: "8px",
-        color: "#929EAE",
-        justifyContent: "flex-start",
-        alignItems: "center",
-        paddingLeft: "20px",
-        transition: "background-color 0.2s ease-in-out, color 0.2s ease-in-out",
-        ".MuiListItemIcon-root": {
-            minWidth: "auto",
-            color: "inherit",
-            marginRight: "15px",
-            display: "flex",
-            alignItems: "center",
-        },
-        ".MuiListItemText-root": {
-            opacity: 1,
-            whiteSpace: "nowrap",
-        },
-        ".MuiListItemText-primary": {
-            fontSize: "1rem",
-            fontWeight: "500",
-            fontFamily: poppins.style.fontFamily,
-            color: "inherit",
-        },
-        "&:hover": {
-            backgroundColor: "rgba(94, 121, 179, 0.08)",
-        },
-        "&.Mui-selected": {
-            color: "#1B212D",
-            backgroundColor: "rgba(94, 121, 179, 0.15)",
-            "&:hover": {
-                backgroundColor: "rgba(94, 121, 179, 0.15)",
-            },
-            ".MuiListItemIcon-root": {
-                color: "#1B212D",
-            },
-            ".MuiListItemText-primary": {
-                fontWeight: "600",
-            },
-        },
-    },
-}));
+const SIDEBAR_WIDTH = 264;
+const CONTENT_PADDING_X = 2;
+
+const BRAND = "#5E79B3";
+const BRAND_DARK = "#4A6499";
+const TEXT_MUTED = "#5B6478";
+const TEXT_SUBTLE = "#98A2B3";
+const BORDER = "#E9EDF5";
+
+const PAPER_SHADOW =
+    "0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(94, 121, 179, 0.08)";
 
 const NavItem = ({
     item,
-    pathDirect,
+    selected,
     onNavigate,
 }: {
     item: MenuItemType;
-    pathDirect: string;
+    selected: boolean;
     onNavigate?: () => void;
 }) => {
     const Icon = item.icon;
-    const itemIcon = <Icon size={24} stroke={2} />;
 
     return (
-        <StyledListItem disablePadding>
-            <ListItemButton
-                component={Link}
-                href={item.href}
-                selected={
-                    pathDirect === item.href ||
-                    pathDirect.startsWith(`${item.href}/`)
-                }
-                onClick={onNavigate}
-            >
-                <ListItemIcon>{itemIcon}</ListItemIcon>
-                <ListItemText primary={item.title} />
-            </ListItemButton>
-        </StyledListItem>
+        <ListItemButton
+            component={Link}
+            href={item.href}
+            selected={selected}
+            onClick={onNavigate}
+            sx={{
+                position: "relative",
+                borderRadius: "10px",
+                mb: 0.5,
+                py: 1.25,
+                px: 1.5,
+                gap: 1.5,
+                color: TEXT_MUTED,
+                transition: "background-color 0.2s ease-in-out, color 0.2s ease-in-out",
+                "& .MuiListItemIcon-root": {
+                    minWidth: "auto",
+                    color: "inherit",
+                },
+                "& .MuiListItemText-root": { my: 0 },
+                "& .MuiListItemText-primary": {
+                    fontFamily: poppins.style.fontFamily,
+                    fontSize: "0.9rem",
+                    fontWeight: 500,
+                    whiteSpace: "nowrap",
+                    color: "inherit",
+                },
+                "&:hover": {
+                    backgroundColor: "rgba(94, 121, 179, 0.06)",
+                    color: "#1B212D",
+                },
+                "&.Mui-selected": {
+                    backgroundColor: "rgba(94, 121, 179, 0.1)",
+                    color: BRAND_DARK,
+                    "&:hover": { backgroundColor: "rgba(94, 121, 179, 0.1)" },
+                    "& .MuiListItemText-primary": { fontWeight: 600 },
+                    "&::before": {
+                        content: '""',
+                        position: "absolute",
+                        left: (theme) => `-${theme.spacing(CONTENT_PADDING_X)}`,
+                        top: 8,
+                        bottom: 8,
+                        width: 3,
+                        borderRadius: "0 3px 3px 0",
+                        backgroundColor: BRAND,
+                    },
+                },
+            }}
+        >
+            <ListItemIcon>
+                <Icon size={20} stroke={1.75} />
+            </ListItemIcon>
+            <ListItemText primary={item.title} />
+        </ListItemButton>
     );
 };
 
-const SidebarItemsList = ({ onNavigate }: { onNavigate?: () => void }) => {
-    const pathDirect = usePathname();
+const SidebarSections = ({ onNavigate }: { onNavigate?: () => void }) => {
+    const pathname = usePathname();
     const { loggedUser } = useAppAuthentication();
-    const visibleMenuItems = getAccessibleMenuItems(loggedUser?.perfis);
+    const sections = getAccessibleMenuSections(loggedUser?.perfis);
 
     return (
-        <List component="nav" sx={{ pt: "50px" }}>
-            {visibleMenuItems.map((item) => (
-                <NavItem 
-                    key={item.id} 
-                    item={item} 
-                    pathDirect={pathDirect}
-                    onNavigate={onNavigate}
-                />
+        <Box component="nav">
+            {sections.map((section) => (
+                <Box key={section.title} sx={{ mt: 2.5 }}>
+                    <Typography
+                        sx={{
+                            px: 1.5,
+                            mb: 1,
+                            fontFamily: poppins.style.fontFamily,
+                            fontSize: "0.7rem",
+                            fontWeight: 600,
+                            letterSpacing: "0.08em",
+                            textTransform: "uppercase",
+                            color: TEXT_SUBTLE,
+                        }}
+                    >
+                        {section.title}
+                    </Typography>
+                    <List disablePadding>
+                        {section.items.map((item) => (
+                            <NavItem
+                                key={item.id}
+                                item={item}
+                                selected={
+                                    pathname === item.href ||
+                                    pathname.startsWith(`${item.href}/`)
+                                }
+                                onNavigate={onNavigate}
+                            />
+                        ))}
+                    </List>
+                </Box>
             ))}
-        </List>
+        </Box>
     );
 };
 
 const LogoArea = () => (
-    <Box
-        sx={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "flex-start",
-            justifyContent: "center",
-            width: "100%",
-        }}
-    >
-        <Box
-            sx={{
-                width: "240px",
-                height: "154px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-            }}
-        >
-            <Image
-                src="/images/logos/Logo.svg"
-                alt="Logo"
-                width={240}
-                height={154}
-                priority
-            />
-        </Box>
+    <Box sx={{ display: "flex", justifyContent: "center", px: CONTENT_PADDING_X }}>
+        <Image
+            src="/images/logos/Logo.svg"
+            alt="pastore.io"
+            width={124}
+            height={114}
+            priority
+        />
     </Box>
 );
 
-const CardBottom = () => (
-    <Box
-        sx={{
-            width: "100%",
-            height: "auto",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-        }}
-    >
+const VersiculoCard = () => (
+    <Box sx={{ px: CONTENT_PADDING_X, pt: 1 }}>
         <Box
             sx={{
-                width: "100%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
+                position: "relative",
+                overflow: "visible",
+                borderRadius: "16px",
+                border: "1px solid #E3E9F6",
+                background: "linear-gradient(135deg, #EEF2FB 0%, #F8FAFE 100%)",
+                p: 2,
+                pr: 8,
+                pb: 2.5,
+                minHeight: 148,
             }}
         >
-            <Image
-                src="/images/cards/versiculo.svg"
-                alt="Card"
-                width={240}
-                height={132}
-            />
-        </Box>
-    </Box>
-);
-
-export default function SidebarComponent({ mobileOpen, onDrawerToggle }: SidebarProps) {
-
-    const drawerContent = (
-        <Box
-            sx={{
-                height: "100%",
-                display: "flex",
-                flexDirection: "column",
-                bgcolor: "#FFFFFF",
-                py: "36px",
-                px: "19px",
-            }}
-        >
-            <LogoArea />
-            <Box
+            <Typography
                 sx={{
-                    flexGrow: 1,
-                    overflowY: "auto",
-                    overflowX: "hidden",
+                    fontSize: "0.78rem",
+                    lineHeight: 1.5,
+                    fontWeight: 500,
+                    color: "#475069",
                 }}
             >
-                <SidebarItemsList />
-            </Box>
-            <Box sx={{ mt: "auto", display: "flex", justifyContent: "center" }}>
-                <CardBottom />
-            </Box>
-        </Box>
-    );
-
-    const mobileDrawerContent = (
-        <Box
-            sx={{
-                height: "100%",
-                display: "flex",
-                flexDirection: "column",
-                bgcolor: "#FFFFFF",
-                py: "24px",
-                px: "19px",
-                position: "relative",
-            }}
-        >
-            <IconButton
-                onClick={onDrawerToggle}
+                “Procure conhecer o estado das tuas ovelhas e cuide dos seus rebanhos.”
+            </Typography>
+            <Typography
+                sx={{
+                    mt: 1,
+                    fontFamily: poppins.style.fontFamily,
+                    fontSize: "0.75rem",
+                    fontWeight: 700,
+                    color: "#1B212D",
+                }}
+            >
+                Provérbios 27:23
+            </Typography>
+            <Box
                 sx={{
                     position: "absolute",
-                    top: "5px",
-                    right: "5px",
-                    color: "#4c5059",
-                    zIndex: 10,
-                    "&:hover": {
-                        backgroundColor: "rgba(94, 121, 179, 0.08)",
-                    },
+                    right: -32,
+                    bottom: -12,
+                    width: 132,
+                    height: 132,
+                    pointerEvents: "none",
                 }}
             >
-                <IconX size={24} />
-            </IconButton>
-            <LogoArea />
-            <Box
-                sx={{
-                    flexGrow: 1,
-                    overflowY: "auto",
-                    overflowX: "hidden",
-                }}
-            >
-                <SidebarItemsList onNavigate={onDrawerToggle} />
-            </Box>
-            <Box sx={{ mt: "auto", display: "flex", justifyContent: "center" }}>
-                <CardBottom />
+                <Image
+                    src="/images/cards/ovelha-mascote.png"
+                    alt=""
+                    width={132}
+                    height={132}
+                />
             </Box>
         </Box>
-    );
+    </Box>
+);
 
+const SidebarContent = ({
+    onNavigate,
+    onClose,
+}: {
+    onNavigate?: () => void;
+    onClose?: () => void;
+}) => (
+    <Box
+        sx={{
+            position: "relative",
+            height: "100%",
+            display: "flex",
+            flexDirection: "column",
+            bgcolor: "#FFFFFF",
+            py: 3,
+        }}
+    >
+        {onClose && (
+            <IconButton
+                onClick={onClose}
+                aria-label="Fechar menu"
+                sx={{
+                    position: "absolute",
+                    top: 8,
+                    right: 8,
+                    color: TEXT_MUTED,
+                    zIndex: 1,
+                    "&:hover": { backgroundColor: "rgba(94, 121, 179, 0.08)" },
+                }}
+            >
+                <IconX size={20} />
+            </IconButton>
+        )}
+        <LogoArea />
+        <Box
+            sx={{
+                flexGrow: 1,
+                overflowY: "auto",
+                overflowX: "hidden",
+                px: CONTENT_PADDING_X,
+                pb: 2,
+                "&::-webkit-scrollbar": { width: "6px" },
+                "&::-webkit-scrollbar-thumb": {
+                    backgroundColor: "#D5DBE7",
+                    borderRadius: "10px",
+                },
+            }}
+        >
+            <SidebarSections onNavigate={onNavigate} />
+        </Box>
+        <VersiculoCard />
+    </Box>
+);
+
+export function Sidebar({ mobileOpen, onDrawerToggle }: SidebarProps) {
     return (
         <>
             <Box
                 sx={{
-                    width: { xs: 0, md: "278px" },
+                    width: { xs: 0, md: SIDEBAR_WIDTH },
                     flexShrink: 0,
                     display: { xs: "none", md: "block" },
                 }}
@@ -277,16 +293,16 @@ export default function SidebarComponent({ mobileOpen, onDrawerToggle }: Sidebar
                     }}
                     PaperProps={{
                         sx: {
-                            width: "278px",
-                            borderRight: "none",
+                            width: SIDEBAR_WIDTH,
                             overflowX: "hidden",
                             backgroundColor: "#FFFFFF",
-                            borderRadius: "30px",
-                            boxShadow: "0px 0px 20px rgba(183, 202, 255, 0.25)",
+                            border: `1px solid ${BORDER}`,
+                            borderRadius: "24px",
+                            boxShadow: PAPER_SHADOW,
                         },
                     }}
                 >
-                    {drawerContent}
+                    <SidebarContent />
                 </Drawer>
             </Box>
             <Drawer
@@ -294,21 +310,19 @@ export default function SidebarComponent({ mobileOpen, onDrawerToggle }: Sidebar
                 open={mobileOpen}
                 onClose={onDrawerToggle}
                 variant="temporary"
-                ModalProps={{
-                    keepMounted: true,
-                }}
+                ModalProps={{ keepMounted: true }}
                 sx={{
                     display: { xs: "block", md: "none" },
                     "& .MuiDrawer-paper": {
-                        width: "278px",
+                        width: SIDEBAR_WIDTH,
                         borderRight: "none",
                         overflowX: "hidden",
                         backgroundColor: "#FFFFFF",
-                        boxShadow: "0px 0px 20px rgba(183, 202, 255, 0.25)",
+                        boxShadow: PAPER_SHADOW,
                     },
                 }}
             >
-                {mobileDrawerContent}
+                <SidebarContent onNavigate={onDrawerToggle} onClose={onDrawerToggle} />
             </Drawer>
         </>
     );

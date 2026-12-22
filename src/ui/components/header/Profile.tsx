@@ -25,11 +25,12 @@ import {
     IconSettings,
     IconUser,
     IconHeadphones,
-    IconCaretDownFilled,
+    IconChevronDown,
     IconLogout2,
 } from "@tabler/icons-react";
 import UserProfileDialog from "./UserProfileDialog";
 import { useAppAuthentication } from "@/ui/hooks/useAppAuthentication";
+import { getPerfilLabel } from "@/ui/utils/getPerfilLabel";
 
 const onlineBadgeStyle = {
     "& .MuiBadge-badge": {
@@ -64,7 +65,7 @@ interface ProfileProps {
     onMenuItemClick?: (item: string) => void;
 }
 
-export default function Profile({ onMenuItemClick }: ProfileProps) {
+export function Profile({ onMenuItemClick }: ProfileProps) {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [activeItem, setActiveItem] = useState<string | null>(null);
     const [openProfileDialog, setOpenProfileDialog] = useState(false);
@@ -111,12 +112,12 @@ export default function Profile({ onMenuItemClick }: ProfileProps) {
     const isOpen = Boolean(anchorEl);
 
     const menuItemStyles = {
-        py: "8px",
-        borderRadius: "6px",
+        py: 1,
+        borderRadius: "8px",
         "&.Mui-selected, &:hover": {
-            backgroundColor: "#e1e6f0",
+            backgroundColor: "rgba(94, 121, 179, 0.08)",
             "& .MuiListItemIcon-root, & .MuiTypography-root": {
-                color: "#0d3b8a",
+                color: "#4A6499",
                 fontWeight: 500,
             },
         },
@@ -132,6 +133,7 @@ export default function Profile({ onMenuItemClick }: ProfileProps) {
 
     const primeiroSobrenome = usuario?.sobrenome?.split(" ")[0] || "";
     const nomeCompleto = usuario ? `${usuario.nome || ""} ${primeiroSobrenome}`.trim() : "";
+    const perfilLabel = usuario ? getPerfilLabel(usuario.perfis) : "";
 
     return (
         <Box>
@@ -142,66 +144,77 @@ export default function Profile({ onMenuItemClick }: ProfileProps) {
                 sx={{
                     display: "flex",
                     alignItems: "center",
-                    justifyContent: "space-between",
+                    gap: 1.5,
                     textTransform: "none",
-                    padding: isMobile ? "4px" : "6px 15px 6px 6px",
-                    borderRadius: "100px",
-                    border: "1px solid #5E79B3",
-                    backgroundColor: "transparent",
+                    padding: isMobile ? "4px" : "6px 10px 6px 6px",
+                    borderRadius: "14px",
+                    backgroundColor: isOpen ? "rgba(94, 121, 179, 0.08)" : "transparent",
                     color: "#1B212D",
                     minWidth: "auto",
                     "&:hover": {
-                        backgroundColor: "rgba(94, 121, 179, 0.05)",
+                        backgroundColor: "rgba(94, 121, 179, 0.08)",
                     },
                 }}
             >
-                <Box
+                <Avatar
+                    src={avatarUrl || undefined}
                     sx={{
-                        width: { xs: "32px", sm: "36px", md: "40px" },
-                        height: { xs: "32px", sm: "36px", md: "40px" },
-                        borderRadius: "50%",
-                        border: "3px solid #FFFFFF",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        overflow: "hidden",
-                        backgroundColor: "#5E79B3",
+                        width: { xs: 32, sm: 36, md: 40 },
+                        height: { xs: 32, sm: 36, md: 40 },
+                        bgcolor: "#5E79B3",
+                        fontSize: { xs: "12px", sm: "13px", md: "14px" },
+                        fontWeight: "600",
+                        color: "#fff",
+                        boxShadow: "0 0 0 2px #FFFFFF, 0 0 0 3px #E3E9F6",
                     }}
                 >
-                    <Avatar
-                        src={avatarUrl || undefined}
-                        sx={{
-                            width: "100%",
-                            height: "100%",
-                            bgcolor: "#5E79B3",
-                            fontSize: { xs: "12px", sm: "13px", md: "14px" },
-                            fontWeight: "600",
-                            color: "#fff",
-                        }}
-                    >
-                        {!avatarUrl &&
-                            (usuario
-                                ? getInitials(usuario.nome, usuario.sobrenome)
-                                : "")}
-                    </Avatar>
-                </Box>
+                    {!avatarUrl &&
+                        (usuario
+                            ? getInitials(usuario.nome, usuario.sobrenome)
+                            : "")}
+                </Avatar>
                 {!isMobile && (
                     <>
-                        <Typography
-                            variant="body1"
-                            fontWeight="600"
+                        <Box
                             sx={{
-                                mx: 1.5,
-                                fontFamily: poppins.style.fontFamily,
-                                fontSize: "15px",
-                                color: "#1B212D",
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "flex-start",
+                                textAlign: "left",
+                                maxWidth: 180,
+                                minWidth: 0,
                             }}
                         >
-                            {nomeCompleto}
-                        </Typography>
-                        <IconCaretDownFilled
-                            size="18"
-                            color="#929EAE"
+                            <Typography
+                                noWrap
+                                sx={{
+                                    maxWidth: "100%",
+                                    fontFamily: poppins.style.fontFamily,
+                                    fontSize: "0.9rem",
+                                    fontWeight: 600,
+                                    lineHeight: 1.3,
+                                    color: "#1B212D",
+                                }}
+                            >
+                                {nomeCompleto}
+                            </Typography>
+                            {perfilLabel && (
+                                <Typography
+                                    noWrap
+                                    sx={{
+                                        maxWidth: "100%",
+                                        fontSize: "0.75rem",
+                                        lineHeight: 1.3,
+                                        color: "#98A2B3",
+                                    }}
+                                >
+                                    {perfilLabel}
+                                </Typography>
+                            )}
+                        </Box>
+                        <IconChevronDown
+                            size={18}
+                            color="#98A2B3"
                             style={{
                                 transition: "transform 0.2s ease-in-out",
                                 transform: isOpen
@@ -223,10 +236,12 @@ export default function Profile({ onMenuItemClick }: ProfileProps) {
                 transformOrigin={{ horizontal: "right", vertical: "top" }}
                 sx={{
                     "& .MuiMenu-paper": {
-                        width: "250px",
-                        borderRadius: "12px",
-                        boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.1)",
-                        padding: "8px",
+                        width: "260px",
+                        mt: 1,
+                        borderRadius: "16px",
+                        border: "1px solid #E9EDF5",
+                        boxShadow: "0 12px 32px rgba(16, 24, 40, 0.12)",
+                        padding: 1,
                     },
                 }}
             >
@@ -366,26 +381,22 @@ export default function Profile({ onMenuItemClick }: ProfileProps) {
                     sx={{
                         display: "flex",
                         justifyContent: "center",
-                        py: "8px",
-                        borderRadius: "6px",
+                        py: 1,
+                        borderRadius: "8px",
                         "&:hover": {
-                            backgroundColor: "#e1e6f0",
-                            "& .MuiListItemIcon-root, & .MuiTypography-root": {
-                                color: "#0d3b8a",
-                                fontWeight: 600,
-                            },
+                            backgroundColor: "rgba(94, 121, 179, 0.08)",
                         },
                         "& .MuiListItemIcon-root": {
                             justifyContent: "center",
                             minWidth: "auto",
-                            paddingRight: "8px",
-                            color: "#0d3b8a",
+                            paddingRight: 1,
+                            color: "#4A6499",
                         },
                         "& .MuiListItemText-root": {
                             flex: "none",
                         },
                         "& .MuiTypography-root": {
-                            color: "#0d3b8a",
+                            color: "#4A6499",
                             fontWeight: 600,
                         },
                     }}

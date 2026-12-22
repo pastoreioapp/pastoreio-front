@@ -4,13 +4,12 @@ import {
     Box,
     AppBar,
     Toolbar,
-    Stack,
     IconButton,
     Typography,
     useMediaQuery,
     useTheme,
 } from "@mui/material";
-import Profile from "./Profile";
+import { Profile } from "./Profile";
 import { IconMenu2 } from "@tabler/icons-react";
 import { usePathname } from "next/navigation";
 import { getAccessibleMenuItemByPath } from "../sidebar/MenuItems";
@@ -21,52 +20,59 @@ interface HeaderProps {
     onMenuClick: () => void;
 }
 
-export default function Header({ onMenuClick }: HeaderProps) {
+export function Header({ onMenuClick }: HeaderProps) {
     const pathname = usePathname();
     const { loggedUser } = useAppAuthentication();
     const currentItem = getAccessibleMenuItemByPath(pathname, loggedUser?.perfis);
     const pageTitle = currentItem ? currentItem.title : "Central da Célula";
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("md"));
-    
-    const pageTitleHeader =
-        <Box sx={{ display: "flex", alignItems: "center" }}>
-            <Box
-                component="span"
+
+    const pageTitleHeader = (
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
+            {currentItem && (
+                <Box
+                    sx={{
+                        width: { xs: 32, md: 40 },
+                        height: { xs: 32, md: 40 },
+                        flexShrink: 0,
+                        borderRadius: "12px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        backgroundColor: "rgba(94, 121, 179, 0.1)",
+                        color: "#5E79B3",
+                    }}
+                >
+                    <currentItem.icon size={isMobile ? 18 : 22} stroke={1.75} />
+                </Box>
+            )}
+            <Typography
+                component="h1"
+                noWrap
                 sx={{
-                    marginRight: { xs: "4px", sm: "6px", md: "8px" },
-                    borderRadius: "8px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
+                    fontSize: { xs: "1rem", sm: "1.15rem", md: "1.3rem" },
+                    fontWeight: 600,
                     color: "#1B212D",
-                }}
-            >
-                {currentItem && <currentItem.icon size={isMobile ? 20 : 24} stroke={2} />}
-            </Box>
-            <Typography 
-                variant="h3" 
-                fontWeight={600} 
-                color="#1B212D"
-                sx={{
-                    fontSize: { xs: "1rem", sm: "1.2rem", md: "1.4rem" },
                     fontFamily: poppins.style.fontFamily,
                 }}
             >
                 {pageTitle}
             </Typography>
         </Box>
-    ;
+    );
 
     return (
         <AppBar
             position="sticky"
             sx={{
-                boxShadow: "0px 0px 20px rgba(183, 202, 255, 0.25)",
                 background: "#FFFFFF",
-                backdropFilter: "blur(4px)",
-                borderRadius: "30px",
-                padding: { xs: "10px 10px", sm: "12px 15px", md: "18px 25px" },
+                border: "1px solid #E9EDF5",
+                borderRadius: "20px",
+                boxShadow:
+                    "0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(94, 121, 179, 0.08)",
+                px: { xs: 1, sm: 2, md: 3 },
+                py: { xs: 1, md: 1.5 },
                 margin: 0,
             }}
         >
@@ -77,6 +83,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                     minHeight: "unset",
                     display: "flex",
                     justifyContent: "space-between",
+                    gap: 1,
                     padding: 0,
                 }}
             >
@@ -84,6 +91,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
                     {isMobile && (
                         <IconButton
                             onClick={onMenuClick}
+                            aria-label="Abrir menu"
                             sx={{
                                 padding: { xs: "6px", sm: "8px" },
                                 color: "#1B212D",
@@ -92,45 +100,14 @@ export default function Header({ onMenuClick }: HeaderProps) {
                                 },
                             }}
                         >
-                            <IconMenu2 size={30} />
+                            <IconMenu2 size={26} />
                         </IconButton>
                     )}
                     {!isMobile && pageTitleHeader}
                 </Box>
                 {isMobile && pageTitleHeader}
-                <Stack direction="row" alignItems="center" spacing={{ xs: 0.5, sm: 1, md: 2 }}>
-                    {/* TODO: Desabilitado pois ainda não temos notificações */}
-                    {/* <IconButton
-                        size="medium"
-                        aria-label="notificações"
-                        sx={{ 
-                            padding: { xs: "6px", sm: "8px", md: "10px" },
-                            marginRight: { xs: "5px", sm: "10px", md: "15px" },
-                            color: "#929EAE",
-                            "&:hover": {
-                                backgroundColor: "rgba(94, 121, 179, 0.08)",
-                            },
-                        }}
-                    >
-                        <Badge
-                            badgeContent={3}
-                            sx={{
-                                "& .MuiBadge-badge": {
-                                    backgroundColor: "#FF5353",
-                                    color: "#FFFFFF",
-                                    fontSize: { xs: "9px", sm: "10px" },
-                                    fontWeight: "600",
-                                    minWidth: { xs: "16px", sm: "18px" },
-                                    height: { xs: "16px", sm: "18px" },
-                                    borderRadius: "50%",
-                                },
-                            }}
-                        >
-                            <IconBellRingingFilled size={isMobile ? 20 : 24} stroke="1.5" />
-                        </Badge>
-                    </IconButton> */}
-                    <Profile />
-                </Stack>
+                {/* TODO: botão de notificações desabilitado pois ainda não temos notificações */}
+                <Profile />
             </Toolbar>
         </AppBar>
     );
