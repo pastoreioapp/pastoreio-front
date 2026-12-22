@@ -7,8 +7,8 @@ const loggedUserSlice = createSlice({
     name: "loggedUser",
     initialState: {} as LoggedUserState,
     reducers: {
-        setLoggedUser: (state, action) => {
-            return {...state, ...action.payload};
+        setLoggedUser: (_state, action) => {
+            return { ...action.payload };
         },
         clearLoggedUser: () => {
             return {} as LoggedUserState;

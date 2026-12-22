@@ -7,9 +7,21 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   LoggedUserState,
   clearLoggedUser,
+  setLoggedUser,
 } from "@/ui/stores/features/loggedUserSlice";
+import {
+  resetAuthSession,
+  setAuthError,
+  setAuthInitialized,
+  type AuthSessionState,
+} from "@/ui/stores/features/authSessionSlice";
 import { RootState } from "@/ui/stores";
 import { useRouter } from "next/navigation";
+import { getLoggedUser, signOut } from "@/app/actions/auth";
+
+const CLIENT_SIGN_OUT_TIMEOUT_MS = 1500;
+const AUTH_SESSION_ERROR_MESSAGE =
+  "Não foi possível carregar os dados da sua sessão.";
 
 export function useAppAuthentication() {
   const supabase = createClient();
@@ -18,6 +30,9 @@ export function useAppAuthentication() {
   const loggedUser = useSelector<RootState>(
     (data) => data.loggedUser
   ) as LoggedUserState;
+  const authSession = useSelector<RootState>(
+    (data) => data.authSession
+  ) as AuthSessionState;
 
   const runPasswordUserLogin = async (user: UserLogin): Promise<void> => {
     try {
@@ -129,14 +144,42 @@ export function useAppAuthentication() {
 
   const runLogout = async (): Promise<void> => {
     try {
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
-
-      dispatch(clearLoggedUser());
-      router.replace("/login");
+      await signOut();
     } catch (error: unknown) {
       console.error("Logout error:", error);
-      throw error;
+    }
+
+    dispatch(clearLoggedUser());
+
+    try {
+      await Promise.race([
+        supabase.auth.signOut(),
+        new Promise((resolve) => {
+          window.setTimeout(resolve, CLIENT_SIGN_OUT_TIMEOUT_MS);
+        }),
+      ]);
+    } catch (error: unknown) {
+      console.error("Logout client error:", error);
+    }
+
+    window.location.assign("/login");
+  };
+
+  const retryAuthSession = async (): Promise<void> => {
+    dispatch(resetAuthSession());
+
+    try {
+      const loggedUserData = await getLoggedUser();
+      if (loggedUserData) {
+        dispatch(setLoggedUser(loggedUserData));
+      } else {
+        dispatch(clearLoggedUser());
+      }
+      dispatch(setAuthInitialized());
+    } catch (error: unknown) {
+      console.error("Auth session retry error:", error);
+      dispatch(clearLoggedUser());
+      dispatch(setAuthError(AUTH_SESSION_ERROR_MESSAGE));
     }
   };
 
@@ -150,7 +193,10 @@ export function useAppAuthentication() {
     runResetPasswordForEmail,
     runUpdatePassword,
     runLogout,
+    retryAuthSession,
     userIsAuthenticated,
     loggedUser,
+    authInitialized: authSession.initialized,
+    authErro: authSession.erro,
   };
 }

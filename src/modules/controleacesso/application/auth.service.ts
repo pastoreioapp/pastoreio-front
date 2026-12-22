@@ -111,3 +111,8 @@ export async function getCurrentUser(
     if (!user) return null;
     return mapSupabaseUserToLoggedUser(supabase, user);
 }
+
+export async function signOutUser(supabase: SupabaseClient): Promise<void> {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw new Error(error.message);
+}

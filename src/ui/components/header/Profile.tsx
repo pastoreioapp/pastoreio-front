@@ -72,7 +72,8 @@ export function Profile({ onMenuItemClick }: ProfileProps) {
     const [toastOpen, setToastOpen] = useState(false);
     const [loggingOut, setLoggingOut] = useState(false);
 
-    const { runLogout, loggedUser: usuario } = useAppAuthentication();
+    const { runLogout, loggedUser } = useAppAuthentication();
+    const usuario = loggedUser?.id ? loggedUser : null;
 
     const avatarUrl = usuario?.avatarUrl || null;
 
