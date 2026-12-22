@@ -18,7 +18,6 @@ import {
     Snackbar,
     Alert as MuiAlert,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
 import EditIcon from "@mui/icons-material/Edit";
 import SaveIcon from "@mui/icons-material/Save";
 import { useState, ChangeEvent, useRef, useEffect, ReactNode } from "react";
@@ -34,6 +33,7 @@ import { setLoggedUser } from "@/ui/stores/features/loggedUserSlice";
 import { getInitials } from "@/ui/utils/getInitials";
 import { getPerfilLabel } from "@/ui/utils/getPerfilLabel";
 import { resizeImage } from "@/ui/utils/imageUtils";
+import { ModalHeader } from "@/ui/components/modal/ModalHeader";
 
 interface UserProfileDialogProps {
     open: boolean;
@@ -287,6 +287,7 @@ export default function UserProfileDialog({
         <Dialog
             open={open}
             onClose={handleClose}
+            aria-labelledby="perfil-usuario-titulo"
             fullWidth
             maxWidth="sm"
             sx={{
@@ -294,23 +295,17 @@ export default function UserProfileDialog({
                     borderRadius: 3,
                     backgroundColor: "#fff",
                     color: "#000",
+                    overflow: "hidden",
                 },
             }}
         >
-            <IconButton
-                aria-label="close"
-                onClick={handleClose}
-                sx={{
-                    position: "absolute",
-                    right: 12,
-                    top: 12,
-                    color: theme.palette.grey[500],
-                }}
-            >
-                <CloseIcon />
-            </IconButton>
+            <ModalHeader
+                titulo="Meu perfil"
+                onClose={handleClose}
+                tituloId="perfil-usuario-titulo"
+            />
 
-            <DialogContent sx={{ pt: 5, pb: 4, px: 4 }}>
+            <DialogContent sx={{ pt: 3, pb: 4, px: 4 }}>
                 <Box
                     position="relative"
                     display="flex"

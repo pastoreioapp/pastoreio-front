@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import PageContainer from "@/ui/components/pages/PageContainer";
 import { Box, useMediaQuery, useTheme } from "@mui/material";
@@ -41,6 +41,16 @@ function MembrosContent() {
         celulaId,
         Number.isFinite(membroIdInicial) ? membroIdInicial : null,
     );
+
+    // Abre o cadastro quando a navegação pede (ex.: "Novo membro" no dashboard)
+    // e limpa a URL para o modal não reabrir ao recarregar ou voltar.
+    useEffect(() => {
+        if (searchParams.get("novoMembro") !== "true") return;
+        if (celulaId == null || loading || erro) return;
+
+        setIsOpenRegister(true);
+        router.replace("/membros", { scroll: false });
+    }, [searchParams, celulaId, loading, erro, router]);
 
     const mostrarLista = !isMobile || !membroSelecionado;
     const mostrarInfo = !isMobile || !!membroSelecionado;

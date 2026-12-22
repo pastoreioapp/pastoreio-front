@@ -5,12 +5,10 @@ import {
     Typography,
     Box,
     Button,
-    IconButton,
     CircularProgress,
     Snackbar,
     Alert,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
 import { useState, useEffect } from "react";
 import Tab from "@mui/material/Tab";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
@@ -39,6 +37,7 @@ import type {
 } from "@/modules/cursos/application/dtos";
 import { PapelCelula } from "@/modules/celulas/domain/papel-celula";
 import { parseStatusTurma, StatusTurma } from "@/modules/cursos/domain/status-turma";
+import { ModalHeader } from "@/ui/components/modal/ModalHeader";
 
 interface RegisterMembroProps {
     open: boolean;
@@ -426,6 +425,7 @@ export function RegisterMembro({
         <Dialog
             open={open}
             onClose={handleCloseModal}
+            aria-labelledby="registro-membro-titulo"
             fullWidth
             maxWidth="lg"
             sx={{
@@ -437,18 +437,17 @@ export function RegisterMembro({
                 },
             }}
         >
-            <Box display="flex" alignItems="center" pl={"32px"} py={"24px"}>
-                <IconButton
-                    onClick={handleCloseModal}
-                    disabled={isSaving}
-                    sx={{ mr: 1, color: "#1F2937" }}
-                >
-                    <CloseIcon />
-                </IconButton>
-                <Typography variant="h4" fontWeight={800} color="#1F2937">
-                    {isEdicao ? "Editar membro" : "Novo membro"}
-                </Typography>
-            </Box>
+            <ModalHeader
+                titulo={isEdicao ? "Editar membro" : "Novo membro"}
+                subtitulo={
+                    isEdicao
+                        ? "Atualize os dados do membro."
+                        : "Preencha os dados para cadastrar um novo membro."
+                }
+                onClose={handleCloseModal}
+                fecharDesabilitado={isSaving}
+                tituloId="registro-membro-titulo"
+            />
             <TabContext value={tabValue}>
                 <Box
                     sx={{

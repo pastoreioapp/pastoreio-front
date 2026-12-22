@@ -9,7 +9,6 @@ import {
   DialogActions,
   DialogContent,
   Divider,
-  IconButton,
   InputAdornment,
   List,
   ListItem,
@@ -22,7 +21,6 @@ import {
   Typography,
 } from "@mui/material";
 import { Search } from "@mui/icons-material";
-import { IconX } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
 import { enqueueSnackbar } from "notistack";
 import type { MembroDaCelulaListItemDto } from "@/modules/celulas/application/dtos";
@@ -30,6 +28,7 @@ import type {
   CreateMultiplicacaoDto,
   MultiplicacaoListItemDto,
 } from "@/modules/multiplicacao/application/dtos";
+import { ModalHeader } from "@/ui/components/modal/ModalHeader";
 
 type Props = {
   open: boolean;
@@ -186,38 +185,17 @@ export function ModalCadastroMultiplicacao({
     <Dialog
       open={open}
       onClose={onClose}
+      aria-labelledby="cadastro-multiplicacao-titulo"
       fullWidth
       maxWidth="md"
       PaperProps={{ sx: { borderRadius: 3, overflow: "hidden" } }}
     >
-      <Box
-        sx={{
-          bgcolor: "#5E79B3",
-          color: "#fff",
-          px: { xs: 2, md: 3 },
-          py: 2.5,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 2,
-        }}
-      >
-        <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontSize: "1.1rem", fontWeight: 800 }}>
-            {multiplicacao ? "Editar multiplicacao" : "Nova multiplicacao"}
-          </Typography>
-          <Typography sx={{ fontSize: "0.82rem", color: "rgba(255,255,255,0.82)" }}>
-            {totalSelecionados} selecionados, {totalPermanecem} permanecem na celula atual
-          </Typography>
-        </Box>
-        <IconButton
-          onClick={onClose}
-          aria-label="Fechar"
-          sx={{ color: "#fff", "&:hover": { bgcolor: "rgba(255,255,255,0.14)" } }}
-        >
-          <IconX size={20} />
-        </IconButton>
-      </Box>
+      <ModalHeader
+        titulo={multiplicacao ? "Editar multiplicacao" : "Nova multiplicacao"}
+        subtitulo={`${totalSelecionados} selecionados, ${totalPermanecem} permanecem na celula atual`}
+        onClose={onClose}
+        tituloId="cadastro-multiplicacao-titulo"
+      />
 
       <DialogContent sx={{ p: { xs: 2, md: 3 } }}>
         <Box

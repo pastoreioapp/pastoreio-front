@@ -16,7 +16,7 @@ function getDataExtenso(): string {
     return new Date().toLocaleDateString("pt-BR", {
         weekday: "long",
         day: "numeric",
-        month: "long",
+        month: "short",
         year: "numeric",
     });
 }
@@ -86,7 +86,7 @@ export function DashboardHeader({
                         mt: 0.25,
                     }}
                 >
-                    Aqui está o panorama da sua célula hoje, {data}.
+                    Panorama da sua célula hoje, {data}.
                 </Typography>
             </Box>
 

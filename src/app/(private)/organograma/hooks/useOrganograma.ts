@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { Edge, Node } from "reactflow";
 import { buildOrganogramaGraph } from "../lib/buildOrganogramaGraph";
 import { mapMembroToOrganogramaPessoa } from "../lib/mapMembroToOrganogramaPessoa";
-import { listMembrosDaCelula } from "@/app/actions/celulas";
+import { listTodosMembrosDaCelula } from "@/app/actions/celulas";
 import type { MembroDaCelulaListItemDto } from "@/modules/celulas/application/dtos";
 
 type UseOrganogramaState = {
@@ -43,7 +43,7 @@ export function useOrganograma(
             try {
                 setLoading(true);
                 setError(null);
-                const membros: MembroDaCelulaListItemDto[] = await listMembrosDaCelula(resolvedCelulaId);
+                const membros: MembroDaCelulaListItemDto[] = await listTodosMembrosDaCelula(resolvedCelulaId);
                 const pessoas = membros.map(mapMembroToOrganogramaPessoa);
                 const graph = buildOrganogramaGraph(pessoas, columnsPerLine);
 

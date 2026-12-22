@@ -21,13 +21,11 @@ import {
     ToggleButtonGroup,
     ToggleButton,
     CircularProgress,
-    IconButton,
     Chip,
     InputAdornment,
 } from "@mui/material";
 import { Search } from "@mui/icons-material";
 import {
-    IconX,
     IconUsersGroup,
     IconAlertCircleFilled,
 } from "@tabler/icons-react";
@@ -37,6 +35,7 @@ import { listMembrosDaCelula, listMembrosDaCelulaParaData } from "@/app/actions/
 import type { MembroDaCelulaListItemDto } from "@/modules/celulas/application/dtos";
 import type { Encontro } from "@/modules/celulas/domain/encontro";
 import type { FrequenciaSyncLinha } from "@/modules/celulas/domain/frequencia-sync";
+import { ModalHeader } from "@/ui/components/modal/ModalHeader";
 import {
     buildFrequenciaFormInicial,
     formToSyncLinhas,
@@ -398,48 +397,11 @@ export function ModalCadastroEncontro({
             fullWidth
             PaperProps={{ sx: { borderRadius: 3, overflow: "hidden" } }}
         >
-            <Box
-                sx={{
-                    background: "linear-gradient(135deg, #4A6499 0%, #5E79B3 40%, #7B95CC 100%)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    px: { xs: 2, md: 3 },
-                    py: { xs: 2, md: 3 },
-                }}
-            >
-                <Box sx={{ minWidth: 0 }}>
-                    <Typography
-                        sx={{
-                            color: "#fff",
-                            fontSize: { xs: "1.05rem", md: "1.15rem" },
-                            fontWeight: 700,
-                            lineHeight: 1.2,
-                        }}
-                    >
-                        {tituloModal}
-                    </Typography>
-                    <Typography
-                        sx={{
-                            color: "rgba(255,255,255,0.85)",
-                            fontSize: "0.8rem",
-                            mt: 0.25,
-                        }}
-                    >
-                        {subtituloModal}
-                    </Typography>
-                </Box>
-                <IconButton
-                    onClick={handleClose}
-                    aria-label="Fechar"
-                    sx={{
-                        color: "#fff",
-                        "&:hover": { bgcolor: "rgba(255,255,255,0.15)" },
-                    }}
-                >
-                    <IconX size={20} />
-                </IconButton>
-            </Box>
+            <ModalHeader
+                titulo={tituloModal}
+                subtitulo={subtituloModal}
+                onClose={handleClose}
+            />
 
             <Box
                 sx={{

@@ -89,16 +89,13 @@ export function buildOrganogramaGraph(
         return nodesDoNivel;
     });
 
-    const edges = ROLE_ORDER.slice(0, -1).flatMap((role, index) => {
-        const currentLevel = pessoasPorRole[role];
-        const nextLevel = pessoasPorRole[ROLE_ORDER[index + 1]];
-
-        if (currentLevel.length === 0 || nextLevel.length === 0) {
-            return [];
-        }
-
-        return buildLevelEdges(currentLevel, nextLevel);
-    });
+    // Níveis vazios são ignorados para que a hierarquia continue conectada.
+    const niveisPreenchidos = ROLE_ORDER.map((role) => pessoasPorRole[role]).filter(
+        (nivel) => nivel.length > 0
+    );
+    const edges = niveisPreenchidos
+        .slice(1)
+        .flatMap((nivel, index) => buildLevelEdges(niveisPreenchidos[index], nivel));
 
     return {
         nodes,

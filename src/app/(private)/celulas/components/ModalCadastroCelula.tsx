@@ -9,18 +9,17 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  IconButton,
   MenuItem,
   TextField,
   Typography,
 } from "@mui/material";
-import { IconX } from "@tabler/icons-react";
 import { enqueueSnackbar } from "notistack";
 import { listMembrosDisponiveisParaLiderar } from "@/app/actions/celulas";
 import type { CreateCelulaDto } from "@/modules/celulas/application/dtos";
 import { DIAS_SEMANA } from "@/modules/celulas/domain/dia-semana";
 import { REDES_CELULA } from "@/modules/celulas/domain/rede-celula";
 import type { MembroListItemDto } from "@/modules/secretaria/application/dtos";
+import { ModalHeader } from "@/ui/components/modal/ModalHeader";
 
 type Props = {
   open: boolean;
@@ -192,40 +191,19 @@ export function ModalCadastroCelula({ open, onClose, onSave }: Props) {
   return (
     <Dialog
       open={open}
+      aria-labelledby="cadastro-celula-titulo"
       onClose={salvando ? undefined : onClose}
       fullWidth
       maxWidth="sm"
       PaperProps={{ sx: { borderRadius: 3, overflow: "hidden" } }}
     >
-      <Box
-        sx={{
-          bgcolor: "#5E79B3",
-          color: "#fff",
-          px: { xs: 2, md: 3 },
-          py: 2.5,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 2,
-        }}
-      >
-        <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontSize: "1.1rem", fontWeight: 800 }}>
-            Nova célula
-          </Typography>
-          <Typography sx={{ fontSize: "0.82rem", color: "rgba(255,255,255,0.82)" }}>
-            Preencha os dados para cadastrar uma nova célula.
-          </Typography>
-        </Box>
-        <IconButton
-          onClick={onClose}
-          disabled={salvando}
-          aria-label="Fechar"
-          sx={{ color: "#fff", "&:hover": { bgcolor: "rgba(255,255,255,0.14)" } }}
-        >
-          <IconX size={20} />
-        </IconButton>
-      </Box>
+      <ModalHeader
+        titulo="Nova célula"
+        subtitulo="Preencha os dados para cadastrar uma nova célula."
+        onClose={onClose}
+        fecharDesabilitado={salvando}
+        tituloId="cadastro-celula-titulo"
+      />
 
       <DialogContent sx={{ p: { xs: 2, md: 3 } }}>
         <Box

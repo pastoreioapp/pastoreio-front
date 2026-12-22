@@ -54,8 +54,9 @@ export function DashboardScreen() {
         router.push("/encontros?verUltimo=true");
     };
 
-    // TODO: levar para modal de cadastro quando implementado
-    const handleCadastrarMembro = () => emBreve();
+    const handleCadastrarMembro = () => {
+        router.push("/membros?novoMembro=true");
+    };
 
     const handleVerFicha = (id: string) => {
         router.push(`/membros?membroId=${id}`);
