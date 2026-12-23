@@ -1,584 +1,211 @@
-# Celulas
+# Células
 
 ## Purpose
 
-Registrar células, liderança, vínculos e papéis, encontros e presença da célula, organograma, multiplicação, metas já gravadas e os indicadores da Central da célula.
+Definir como líder e auxiliar mantêm os cadastros e vínculos das pessoas, registram encontros, conduzem multiplicações e acompanham a saúde pastoral da célula.
 
 ## Requirements
 
-### Requirement: Listar, pesquisar e filtrar células
-O líder SHALL consultar a listagem de células com nome, líder, rede, status e total de membros. A listagem MUST permitir pesquisa por nome, líder ou rede, filtro de status e de rede, e paginação de 10 células. A consulta atual MUST incluir células ativas e inativas, inclusive inativas marcadas como deletadas. Sem resultado, a tela MUST informar que nenhuma célula foi encontrada.
+### Requirement: Cadastro de pessoas pela liderança
 
-#### Scenario: Líder abre a listagem
-- **GIVEN** líder autenticado
-- **WHEN** a pessoa abre a área Células
-- **THEN** o sistema apresenta a listagem de células
-- **AND** cada linha mostra nome, líder, rede, status e total de membros
+O sistema SHALL permitir que líder e auxiliar cadastrem e editem pessoas em Membros no âmbito da célula da sessão. O líder também pode fazê-lo no detalhe da célula consultada.
 
-#### Scenario: Pesquisa e filtros
-- **GIVEN** líder na listagem de células
-- **WHEN** a pessoa pesquisa por nome, líder ou rede, ou filtra status ou rede
-- **THEN** a listagem mostra só as células que atendem ao critério
-- **AND** a paginação considera o resultado filtrado
+- A edição abrange qualquer papel, inclusive líder e auxiliar.
+- A manutenção cadastral não permite excluir, inativar ou reativar a pessoa.
 
-#### Scenario: Listagem sem resultado
-- **GIVEN** líder na listagem de células
-- **WHEN** nenhum registro atende à pesquisa ou ao filtro
-- **THEN** o sistema informa que nenhuma célula foi encontrada
+#### Scenario: Edição de liderança
+- **WHEN** um auxiliar atualiza o ministério do líder da sua célula em Membros
+- **THEN** o cadastro do líder passa a refletir o novo ministério.
 
-#### Scenario: Célula inativa na listagem
-- **GIVEN** célula inativa devolvida pela consulta atual da listagem
-- **WHEN** o líder abre a área Células
-- **THEN** a célula inativa aparece na listagem com o status Inativa
+#### Scenario: Cadastro sem célula na sessão
+- **WHEN** um líder ou auxiliar acessa Membros sem célula na sessão
+- **THEN** não pode iniciar o cadastro nessa área.
 
-### Requirement: Cadastrar célula
-O líder SHALL cadastrar célula com nome e rede obrigatórios. As redes oferecidas MUST ser Jovens, Adultos, Casais e Crianças. Dia da semana, horário, local, status ativa ou inativa e líder MUST ser opcionais. A célula nova MUST nascer sem grupo.
+### Requirement: Cadastro independente da conta
 
-#### Scenario: Cadastro com nome e rede
-- **GIVEN** líder na listagem de células
-- **WHEN** a pessoa informa nome e rede e confirma a criação
-- **THEN** o sistema cria a célula
-- **AND** informa que a célula foi criada com sucesso
-- **AND** a célula passa a aparecer na listagem
+Toda pessoa cadastrada pela liderança MUST iniciar com cadastro ativo e sem conta vinculada. A edição preserva a associação existente.
 
-#### Scenario: Cadastro sem nome
-- **GIVEN** líder no cadastro de nova célula
-- **WHEN** a pessoa tenta criar sem informar o nome
-- **THEN** o sistema pede o nome da célula
-- **AND** a célula não é criada
+- Coincidência de nome ou e-mail não impede outro cadastro.
+- Não há associação manual de conta a cadastro preexistente nem associação automática por e-mail.
 
-#### Scenario: Cadastro sem rede
-- **GIVEN** líder no cadastro de nova célula
-- **WHEN** a pessoa tenta criar sem informar a rede
-- **THEN** o sistema pede a rede da célula
-- **AND** a célula não é criada
+#### Scenario: Conta posterior ao cadastro
+- **GIVEN** uma pessoa cadastrada pela liderança sem conta vinculada
+- **WHEN** alguém entra com uma conta de mesmo e-mail
+- **THEN** o cadastro anterior permanece sem conta.
 
-#### Scenario: Redes oferecidas no cadastro
-- **GIVEN** líder no cadastro de nova célula
-- **WHEN** o campo Rede é apresentado
-- **THEN** as opções são Jovens, Adultos, Casais e Crianças
+### Requirement: Dados necessários para a manutenção cadastral
 
-### Requirement: Consultar detalhes de uma célula
-O líder SHALL consultar o detalhe de uma célula com líder, rede, status, total de membros, dia da semana, horário e local. Identificador inválido ou célula não encontrada MUST mostrar o erro e oferecer volta à listagem.
+O cadastro pela liderança MUST exigir nome, nascimento, e-mail, telefone, endereço, cargo e ministério. Na edição, apenas o nome continua obrigatório. Quando informado, o e-mail precisa ser válido.
 
-#### Scenario: Líder abre o detalhe
-- **GIVEN** líder na listagem de células
-- **WHEN** a pessoa escolhe ver detalhes de uma célula
-- **THEN** o sistema apresenta líder, rede, status, total de membros, dia da semana, horário e local
+#### Scenario: Atualização de cadastro incompleto
+- **WHEN** a liderança corrige o nome de uma pessoa sem data de nascimento registrada
+- **THEN** a ausência dessa data não impede a correção.
 
-#### Scenario: Célula não encontrada
-- **GIVEN** líder autenticado
-- **WHEN** a pessoa abre o detalhe de um identificador inválido ou de uma célula não encontrada
-- **THEN** o sistema mostra o erro
-- **AND** oferece voltar à listagem
+### Requirement: Dados ministeriais e familiares
 
-### Requirement: Atribuir líder no cadastro da célula
-O líder SHALL poder escolher um líder ao cadastrar a célula. A lista de candidatos MUST trazer membros ativos que ainda não são líderes ativos. Quando um líder é escolhido, o sistema MUST vinculá-lo à célula nova com o papel de líder. A célula MUST poder nascer sem líder. O vínculo de liderança MUST gravar o papel na célula.
+A liderança SHALL administrar o ministério e as relações de discipulado no cadastro da pessoa.
 
-#### Scenario: Cadastro com líder
-- **GIVEN** líder no cadastro de nova célula
-- **WHEN** a pessoa escolhe um candidato disponível e cria a célula
-- **THEN** a célula é criada
-- **AND** a pessoa escolhida fica vinculada como líder dessa célula
+- Ministérios: Louvor, Paz Kids, Mídia, Atmosfera e Intercessão. O padrão é Nenhum.
+- Discipulador e discípulo são textos livres, sem exigência de vínculo com outro cadastro.
+- O cadastro começa com estado civil solteiro e sem filhos. Só pessoas casadas admitem indicação de cônjuge.
 
-#### Scenario: Cadastro sem líder
-- **GIVEN** líder no cadastro de nova célula
-- **WHEN** a pessoa cria a célula sem escolher líder
-- **THEN** a célula é criada
-- **AND** o detalhe pode mostrar o líder como ausente
+#### Scenario: Discipulador sem cadastro
+- **WHEN** a liderança informa o nome de um discipulador não cadastrado
+- **THEN** a relação consta na ficha sem criar outra pessoa.
 
-#### Scenario: Candidatos a líder
-- **GIVEN** líder no cadastro de nova célula
-- **WHEN** o campo Líder é aberto
-- **THEN** aparecem membros ativos que ainda não lideram uma célula
-- **AND** quem já é líder ativo não aparece como candidato
+### Requirement: Vínculo e papel na célula
 
-### Requirement: Consultar membros com vínculo ativo na célula
-O sistema SHALL considerar com vínculo ativo as pessoas cujo vínculo não está deletado e não tem data de saída, inclusive liderança. O detalhe da célula MUST listar esse conjunto. Sem resultado de pesquisa nesse conjunto, a tela MUST informar que nenhum membro foi encontrado.
+O sistema MUST considerar ativo o vínculo sem exclusão nem data de saída, inclusive para a liderança.
 
-#### Scenario: Detalhe lista vínculos ativos
-- **GIVEN** líder no detalhe de uma célula
-- **WHEN** a lista de membros da célula é apresentada
-- **THEN** aparecem as pessoas com vínculo ativo, inclusive o líder e o auxiliar
-- **AND** quem já tem data de saída não aparece nessa lista
+- O cadastro em Membros vincula a pessoa à célula da sessão. No detalhe de uma célula, vale a célula consultada. Sem célula informada, não há vínculo.
+- Papéis iniciais: auxiliar, membro ou visitante. O padrão é membro.
+- Na edição, líder só é opção para quem já ocupa o papel. Um papel inválido é tratado como membro.
 
-#### Scenario: Pesquisa de membros no detalhe
-- **GIVEN** líder no detalhe de uma célula com membros vinculados
-- **WHEN** a pessoa pesquisa na lista de membros
-- **THEN** a lista mostra só as pessoas que atendem ao termo
-- **AND** o líder permanece destacado quando estiver no resultado
+#### Scenario: Alteração de papel em vínculo encerrado
+- **WHEN** a liderança tenta alterar o papel de alguém que já saiu da célula
+- **THEN** o sistema recusa a alteração.
 
-### Requirement: Vincular pessoa à célula no cadastro
-Quando o cadastro da pessoa informa a célula, o sistema SHALL vincular a pessoa a essa célula com o cargo escolhido. O cargo inicial do formulário MUST ser membro. As opções novas MUST ser auxiliar, membro e visitante. Sem célula informada, o vínculo MUST NOT ocorrer.
+### Requirement: Exclusividade de liderança
 
-#### Scenario: Cadastro no detalhe da célula
-- **GIVEN** líder no detalhe de uma célula
-- **WHEN** a pessoa cadastra um novo membro com um cargo
-- **THEN** a pessoa fica vinculada a essa célula com o cargo escolhido
-- **AND** passa a aparecer na lista de vínculos ativos
+Quem lidera ativamente uma célula MUST permanecer impedido de assumir qualquer vínculo em outra. A restrição inclui a promoção a líder em outra célula, mas não impede manter a liderança da própria célula.
 
-#### Scenario: Cadastro em Membros com célula da sessão
-- **GIVEN** líder ou auxiliar autenticado com célula na sessão
-- **WHEN** a pessoa cadastra um novo membro em Membros
-- **THEN** a pessoa fica vinculada à célula da sessão com o cargo escolhido
+#### Scenario: Tentativa de ingresso em outro papel
+- **GIVEN** uma pessoa que lidera uma célula
+- **WHEN** a liderança tenta vinculá-la como visitante em outra
+- **THEN** o sistema recusa o vínculo.
 
-#### Scenario: Cargo inicial do cadastro
-- **GIVEN** formulário de cadastro de membro aberto
-- **WHEN** os dados são apresentados
-- **THEN** o cargo inicial é membro
-- **AND** as opções novas são auxiliar, membro e visitante
+### Requirement: Desvínculo da célula
 
-### Requirement: Alterar papel da pessoa na célula
-Na edição do cadastro, o sistema SHALL atualizar o papel da pessoa no vínculo ativo. Papel inválido MUST ser gravado como membro. Vínculo já encerrado MUST ser recusado. A promoção a líder MUST recusar quem já lidera outra célula. O formulário MUST oferecer o papel de líder somente quando esse já for o cargo atual. A alteração de papel MUST gravar o papel no vínculo da célula.
+A liderança SHALL desvincular apenas membros e visitantes mediante confirmação. O encerramento preserva o cadastro e o histórico do vínculo.
 
-#### Scenario: Troca de membro para auxiliar
-- **GIVEN** pessoa com vínculo ativo de membro
-- **WHEN** a edição grava o cargo auxiliar
-- **THEN** o papel no vínculo passa a ser auxiliar
+#### Scenario: Saída confirmada
+- **WHEN** a liderança confirma a saída de um visitante
+- **THEN** ele deixa de integrar o conjunto de vínculos ativos da célula.
 
-#### Scenario: Líder permanece no cargo atual
-- **GIVEN** edição de pessoa cujo cargo atual é líder
-- **WHEN** o campo Cargo é apresentado
-- **THEN** o papel de líder aparece como opção
-- **AND** as demais opções continuam auxiliar, membro e visitante
+#### Scenario: Tentativa de desvincular liderança
+- **WHEN** alguém tenta desvincular um líder ou auxiliar pelo mesmo processo
+- **THEN** o vínculo permanece ativo.
 
-#### Scenario: Vínculo já encerrado
-- **GIVEN** vínculo com data de saída
-- **WHEN** há tentativa de alterar o papel
-- **THEN** o sistema recusa
-- **AND** informa que o membro já foi desvinculado desta célula
+### Requirement: Participantes do organograma, da multiplicação e da atenção pastoral
 
-### Requirement: Desvincular membro ou visitante da célula
-A tela SHALL oferecer o desvínculo para membro e visitante, com confirmação. Depois da confirmação, o sistema MUST encerrar o vínculo, manter o cadastro da pessoa e retirar a pessoa da lista atual. No detalhe da célula, a ação sobre líder ou auxiliar MUST informar que líderes e auxiliares não podem ser desvinculados por aqui. Na ficha, a ação de desvincular MUST aparecer somente para membro e visitante.
+O organograma, a seleção para multiplicação e a avaliação de atenção pastoral MUST considerar membros e visitantes da célula da sessão, sem líderes nem auxiliares.
 
-#### Scenario: Desvínculo de membro no detalhe
-- **GIVEN** líder no detalhe da célula com um membro vinculado
-- **WHEN** a pessoa confirma o desvínculo
-- **THEN** o sistema informa que o membro foi desvinculado
-- **AND** a pessoa deixa de aparecer na lista atual
-- **AND** o cadastro da pessoa permanece
+#### Scenario: Auxiliar no organograma
+- **WHEN** a liderança consulta o organograma de uma célula com auxiliares e visitantes
+- **THEN** os visitantes integram o organograma, mas os auxiliares não.
 
-#### Scenario: Tentativa de desvincular liderança no detalhe
-- **GIVEN** líder no detalhe da célula
-- **WHEN** a pessoa aciona a exclusão de um líder ou de um auxiliar
-- **THEN** o sistema informa que líderes e auxiliares não podem ser desvinculados por aqui
-- **AND** o vínculo permanece ativo
+### Requirement: Encontros da célula
 
-#### Scenario: Ficha oferece desvínculo de visitante
-- **GIVEN** ficha de um visitante com vínculo ativo
-- **WHEN** a ficha é apresentada
-- **THEN** aparece a ação de desvincular da célula
+Líder e auxiliar SHALL consultar e registrar encontros da célula da sessão. O registro exige tema, data, horário, local, anfitrião e preletor. Pode incluir supervisão, conversões e observações.
 
-#### Scenario: Ficha omite desvínculo de auxiliar
-- **GIVEN** ficha de um auxiliar com vínculo ativo
-- **WHEN** a ficha é apresentada
-- **THEN** a ação de desvincular da célula não aparece
+- O último encontro é o de data mais recente.
+- O lançamento de frequência pela Central considera a semana ISO atual.
 
-### Requirement: Impedir que líder ativo seja vinculado a outra célula
-O sistema SHALL recusar vincular a outra célula quem já é líder ativo, qualquer que seja o papel pedido. A promoção a líder MUST recusar quem já lidera outra célula, com exceção da própria célula. A mensagem MUST informar que o membro já é líder de uma célula e não pode ser adicionado a outra.
+#### Scenario: Lançamento semanal
+- **WHEN** a liderança inicia o lançamento pela Central
+- **THEN** retoma a frequência do encontro da semana ou inicia um encontro se não houver registro na semana.
 
-#### Scenario: Líder ativo no cadastro de nova célula
-- **GIVEN** pessoa que já lidera uma célula
-- **WHEN** há tentativa de vinculá-la como líder de outra célula
-- **THEN** o sistema recusa
-- **AND** informa que o membro já é líder de uma célula e não pode ser adicionado a outra
+#### Scenario: Registro sem célula
+- **WHEN** um líder ou auxiliar tenta salvar um encontro sem célula na sessão
+- **THEN** o sistema recusa o registro.
 
-#### Scenario: Líder ativo no cadastro de membro
-- **GIVEN** pessoa que já lidera uma célula
-- **WHEN** o cadastro tenta vinculá-la a outra célula
-- **THEN** o sistema recusa o vínculo
-- **AND** informa que o membro já é líder de uma célula e não pode ser adicionado a outra
+### Requirement: Frequência na data do encontro
 
-#### Scenario: Promoção a líder de quem já lidera outra célula
-- **GIVEN** pessoa com vínculo ativo em uma célula e liderança ativa em outra
-- **WHEN** a edição tenta gravar o papel de líder
-- **THEN** o sistema recusa
-- **AND** informa que o membro já é líder de uma célula e não pode ser adicionado a outra
+A frequência MUST considerar as pessoas vinculadas na data do encontro, inclusive a liderança. Cada participante começa com falta e pode receber presença, falta justificada ou falta.
 
-### Requirement: Listar e consultar encontros da célula
-O líder e o auxiliar SHALL consultar os encontros da célula da sessão, do mais recente para o mais antigo. A pesquisa MUST considerar o tema. O detalhe MUST mostrar tema, preletor, anfitrião, observações, data, local, número de presentes, supervisão, conversões e a frequência. Sem célula na sessão, a tela MUST informar que nenhuma célula vinculada foi encontrada. O atalho para ver o último encontro MUST selecionar o encontro de data mais recente.
+#### Scenario: Saída posterior ao encontro
+- **WHEN** a liderança lança a frequência de um encontro anterior à saída de uma pessoa então vinculada
+- **THEN** essa pessoa participa da chamada.
 
-#### Scenario: Líder abre Encontros
-- **GIVEN** líder autenticado com célula na sessão
-- **WHEN** a pessoa abre Encontros
-- **THEN** o sistema lista os encontros da célula da sessão
-- **AND** a ordem começa pelo encontro mais recente
+#### Scenario: Justificativa ausente
+- **WHEN** a liderança marca uma falta como justificada sem informar o motivo
+- **THEN** o encontro não é salvo.
 
-#### Scenario: Auxiliar abre Encontros
-- **GIVEN** auxiliar autenticado com célula na sessão
-- **WHEN** a pessoa abre Encontros
-- **THEN** a mesma lista e as mesmas ações de consulta do líder são apresentadas
+### Requirement: Frequências vinculadas ao encontro
 
-#### Scenario: Pesquisa por tema
-- **GIVEN** lista de encontros carregada
-- **WHEN** a pessoa pesquisa um tema
-- **THEN** a lista mostra só os encontros cujo tema contém o termo
-
-#### Scenario: Detalhe do encontro
-- **GIVEN** encontro selecionado
-- **WHEN** o detalhe é apresentado
-- **THEN** aparecem tema, preletor, anfitrião, observações, data, local, número de presentes, supervisão, conversões e a aba de frequência
-
-#### Scenario: Encontros sem célula na sessão
-- **GIVEN** líder ou auxiliar autenticado sem célula na sessão
-- **WHEN** a pessoa abre Encontros
-- **THEN** o sistema informa que nenhuma célula vinculada foi encontrada para o usuário logado
-- **AND** os encontros não são carregados
-
-#### Scenario: Atalho do último encontro
-- **GIVEN** Central da célula com encontros registrados
-- **WHEN** a pessoa escolhe ver detalhes do encontro
-- **THEN** Encontros abre com o encontro de data mais recente selecionado
-
-### Requirement: Registrar encontro com presença e justificativas
-O líder e o auxiliar SHALL registrar encontro em duas etapas, com presença, justificativa ou falta. Sem célula na sessão, o salvamento MUST recusar. O atalho Lançar frequência da Central MUST usar a semana ISO atual.
-
-#### Scenario: Registro completo do encontro
-- **GIVEN** líder ou auxiliar em Encontros com célula na sessão
-- **WHEN** a pessoa preenche tema, data, horário, local, anfitrião e preletor, informa supervisão e conversões, lança a frequência e salva
-- **THEN** o sistema informa que o encontro e a frequência foram registrados
-- **AND** o encontro passa a aparecer na lista
-- **AND** as observações podem ficar em branco
-
-#### Scenario: Campos obrigatórios do encontro
-- **GIVEN** modal de novo encontro
-- **WHEN** a pessoa tenta avançar sem tema, data, horário, local, anfitrião ou preletor
-- **THEN** o sistema pede o preenchimento dos campos obrigatórios
-- **AND** a etapa de frequência não é concluída
-
-#### Scenario: Justificativa obrigatória
-- **GIVEN** etapa de frequência com uma pessoa marcada como justificada
-- **WHEN** a pessoa tenta salvar sem o texto da justificativa
-- **THEN** o sistema pede a justificativa dessa pessoa
-- **AND** o encontro não é salvo
-
-#### Scenario: Lista da frequência na data
-- **GIVEN** dados obrigatórios do encontro preenchidos
-- **WHEN** a pessoa avança para a frequência
-- **THEN** a lista traz as pessoas vinculadas na data do encontro, inclusive liderança
-- **AND** cada pessoa começa como falta
-- **AND** a pessoa pode marcar presente, justificado ou faltou, inclusive para todos de uma vez
-
-#### Scenario: Abertura do modal de encontro
-- **GIVEN** modal de encontro aberto
-- **WHEN** a primeira carga de pessoas ocorre
-- **THEN** a lista inicial omite liderança
-- **AND** ao avançar para a frequência a lista passa a ser a da data do encontro
-
-#### Scenario: Atalho da Central com encontro na semana
-- **GIVEN** célula da sessão com encontro na semana ISO atual
-- **WHEN** a pessoa escolhe Lançar frequência na Central
-- **THEN** Encontros abre a edição desse encontro na etapa de frequência
-
-#### Scenario: Atalho da Central sem encontro na semana
-- **GIVEN** célula da sessão sem encontro na semana ISO atual
-- **WHEN** a pessoa escolhe Lançar frequência na Central
-- **THEN** Encontros abre o cadastro de um encontro novo
-
-#### Scenario: Salvamento sem célula na sessão
-- **GIVEN** líder ou auxiliar sem célula na sessão
-- **WHEN** há tentativa de salvar o encontro
-- **THEN** o sistema recusa
-- **AND** informa que nenhuma célula vinculada foi encontrada para o usuário logado
-
-### Requirement: Editar encontro e frequência já registrados
-O líder e o auxiliar SHALL reabrir o encontro selecionado com os dados e as frequências já gravados. O salvamento MUST atualizar o encontro e sincronizar a frequência: atualiza linhas existentes, inclui linhas novas e retira da consulta as linhas que saíram da lista.
-
-#### Scenario: Edição do encontro selecionado
-- **GIVEN** encontro selecionado em Encontros
-- **WHEN** a pessoa escolhe editar, altera os dados ou a frequência e salva
-- **THEN** o sistema informa que o encontro e a frequência foram atualizados
-- **AND** o detalhe passa a mostrar os dados gravados
-
-#### Scenario: Frequência existente na edição
-- **GIVEN** encontro com frequência já lançada
-- **WHEN** a edição é aberta
-- **THEN** cada pessoa aparece com a situação já registrada
-- **AND** a justificativa já gravada permanece quando a situação é justificado
-
-### Requirement: Excluir encontro e as frequências vinculadas
-O líder e o auxiliar SHALL excluir o encontro selecionado depois de confirmar. O diálogo MUST informar que o encontro e as frequências vinculadas serão removidos permanentemente. Depois da confirmação, o encontro e as frequências MUST deixar de aparecer nas consultas da célula.
+Líder e auxiliar SHALL poder corrigir o encontro e suas frequências a partir dos registros existentes. A edição preserva justificativas mantidas, atualiza os participantes e retira da consulta os que saíram da chamada.
 
 #### Scenario: Exclusão confirmada
-- **GIVEN** encontro selecionado em Encontros
-- **WHEN** a pessoa confirma a exclusão
-- **THEN** o sistema informa que o encontro foi excluído
-- **AND** o encontro deixa de aparecer na lista
-- **AND** as frequências desse encontro deixam de aparecer na consulta
+- **WHEN** a liderança confirma a exclusão permanente do encontro
+- **THEN** o encontro e todas as suas frequências deixam de constar nas consultas da célula.
 
-#### Scenario: Texto do diálogo de exclusão
-- **GIVEN** encontro selecionado em Encontros
-- **WHEN** a pessoa pede para excluir
-- **THEN** o diálogo informa que o encontro e as frequências vinculadas serão removidos permanentemente
+### Requirement: Planejamento da multiplicação
 
-### Requirement: Visualizar organograma da célula
-O líder e o auxiliar SHALL ver o organograma da célula da sessão. A consulta atual MUST trazer membros e visitantes e MUST omitir liderança. Sem célula na sessão, a tela MUST informar que nenhuma célula vinculada foi encontrada.
+Líder e auxiliar SHALL planejar a multiplicação da célula da sessão. O registro começa em planejamento e exige nome da nova célula, ao menos um participante e um líder entre os selecionados. Data e observações são opcionais.
 
-#### Scenario: Organograma com membros e visitantes
-- **GIVEN** líder ou auxiliar com célula na sessão e pessoas na consulta do organograma
-- **WHEN** a pessoa abre Organograma
-- **THEN** o sistema apresenta os nós de membro e de visitante
-- **AND** os níveis de líder e de auxiliar ficam sem nós dessa consulta
-- **AND** a consulta atual pode incluir pessoa que já tem data de saída
+- Somente em planejamento é possível editar a proposta ou enviá-la para análise.
+- O envio muda o estado para em análise. A aplicação não oferece a autorização.
 
-#### Scenario: Organograma vazio
-- **GIVEN** célula da sessão sem pessoas na consulta do organograma
-- **WHEN** a pessoa abre Organograma
-- **THEN** o sistema informa que nenhum membro está disponível para exibir no organograma
+#### Scenario: Líder fora da seleção
+- **WHEN** a liderança tenta criar um planejamento sem indicar um dos participantes como líder
+- **THEN** o sistema recusa a criação.
 
-#### Scenario: Organograma sem célula na sessão
-- **GIVEN** líder ou auxiliar autenticado sem célula na sessão
-- **WHEN** a pessoa abre Organograma
-- **THEN** o sistema informa que nenhuma célula vinculada foi encontrada para o usuário logado
+#### Scenario: Planejamento enviado
+- **WHEN** a liderança envia o planejamento para análise
+- **THEN** a proposta deixa de admitir edição e novo envio.
 
-#### Scenario: Atalho da ficha no organograma
-- **GIVEN** nó de membro ou visitante no organograma
-- **WHEN** a pessoa escolhe ver a ficha do membro
-- **THEN** o sistema abre Membros com essa pessoa indicada
+### Requirement: Finalização da multiplicação
 
-### Requirement: Planejar multiplicação da célula
-O líder e o auxiliar SHALL planejar a multiplicação da célula da sessão. O registro MUST exigir nome da nova célula, ao menos um membro e um líder entre os selecionados, e MUST nascer em planejamento. Sem célula na sessão, a tela MUST informar que nenhuma célula vinculada foi encontrada.
+Somente uma multiplicação autorizada MUST admitir finalização pelo líder ou auxiliar. A célula de destino nasce ativa com o nome planejado ou, na ausência dele, “Nova celula”.
 
-#### Scenario: Planejamento registrado
-- **GIVEN** líder ou auxiliar em Multiplicação com pessoas na lista
-- **WHEN** a pessoa informa o nome da nova célula, seleciona membros, escolhe o líder entre eles e salva
-- **THEN** o sistema informa que a multiplicação foi registrada
-- **AND** o registro aparece em planejamento
+#### Scenario: Multiplicação autorizada
+- **WHEN** a liderança finaliza uma multiplicação autorizada
+- **THEN** o sistema cria a célula de destino e marca a multiplicação como finalizada
+- **AND** preserva os vínculos da célula de origem.
 
-#### Scenario: Planejamento sem líder selecionado
-- **GIVEN** modal de nova multiplicação com membros selecionados
-- **WHEN** a pessoa tenta salvar sem escolher o líder entre os selecionados
-- **THEN** o sistema pede o líder da nova célula
-- **AND** o registro não é criado
+#### Scenario: Multiplicação sem autorização
+- **WHEN** a multiplicação está em planejamento ou em análise
+- **THEN** a liderança não pode finalizá-la.
 
-#### Scenario: Botão indisponível sem pessoas
-- **GIVEN** Multiplicação carregada sem pessoas na lista
-- **WHEN** a tela é apresentada
-- **THEN** o botão de nova multiplicação permanece indisponível
+### Requirement: Exclusão da multiplicação
 
-#### Scenario: Multiplicação sem célula na sessão
-- **GIVEN** líder ou auxiliar autenticado sem célula na sessão
-- **WHEN** a pessoa abre Multiplicação
-- **THEN** o sistema informa que nenhuma célula vinculada foi encontrada para o usuário logado
-- **AND** o botão de nova multiplicação permanece indisponível
+Líder e auxiliar SHALL poder excluir definitivamente uma multiplicação da célula da sessão em qualquer estado, mediante confirmação.
 
-#### Scenario: Auxiliar abre Multiplicação
-- **GIVEN** auxiliar autenticado com célula na sessão
-- **WHEN** a pessoa abre Multiplicação
-- **THEN** a área de Multiplicação é apresentada com as mesmas ações visíveis do líder
+#### Scenario: Exclusão após a finalização
+- **WHEN** a liderança exclui uma multiplicação que já gerou uma célula
+- **THEN** a célula de destino deixa de constar entre as células ativas.
 
-#### Scenario: Lista de pessoas da multiplicação
-- **GIVEN** Multiplicação carregada com célula na sessão
-- **WHEN** o modal de nova multiplicação é aberto
-- **THEN** a lista traz membros e visitantes da consulta atual
-- **AND** a liderança não aparece nessa lista
-- **AND** a consulta atual pode incluir pessoa que já tem data de saída
-- **AND** data e observações podem ficar em branco
+### Requirement: Desempenho de presença
 
-#### Scenario: Falha ao listar multiplicações
-- **GIVEN** Multiplicação com célula na sessão
-- **WHEN** a listagem de multiplicações falha
-- **THEN** a tela apresenta a lista de multiplicações vazia
+A Central SHALL considerar até os cinco encontros mais recentes da célula da sessão. O último fornece os totais de presenças, faltas justificadas e faltas não justificadas. Sem frequência registrada, os três totais são zero.
 
-### Requirement: Editar multiplicação em planejamento
-O líder e o auxiliar SHALL editar uma multiplicação somente enquanto ela estiver em planejamento. A edição MUST permitir alterar nome, líder, data, observações e a lista de membros. Fora de planejamento, a edição MUST ser recusada.
+#### Scenario: Histórico suficiente para tendência
+- **WHEN** há pelo menos três encontros no período considerado
+- **THEN** a tendência compara a média dos dois mais recentes com a dos demais.
 
-#### Scenario: Edição em planejamento
-- **GIVEN** multiplicação em planejamento
-- **WHEN** a pessoa edita nome, líder, data, observações ou membros e salva
-- **THEN** o sistema informa que a multiplicação foi atualizada
-- **AND** o registro passa a mostrar os dados gravados
+### Requirement: Classificação de atenção pastoral
 
-#### Scenario: Edição fora de planejamento
-- **GIVEN** multiplicação que já não está em planejamento
-- **WHEN** a tela apresenta as ações do registro
-- **THEN** o botão Editar permanece indisponível
+A Central MUST avaliar faltas consecutivas não justificadas nos últimos seis encontros e dias sem pastoreio. Sem encontros, ninguém é destacado.
 
-### Requirement: Enviar multiplicação para análise
-O líder e o auxiliar SHALL enviar para análise uma multiplicação em planejamento. O sistema MUST gravar o status em análise. A tela MUST NOT apresentar notificação, fila ou área de análise depois desse envio.
+- Crítico: 4 faltas ou 90 dias.
+- Alerta: 3 faltas ou 60 dias.
+- Observação: 2 faltas ou 30 dias.
+- Um encontro sem registro de frequência para a pessoa conta como falta.
 
-#### Scenario: Solicitação de análise
-- **GIVEN** multiplicação em planejamento
-- **WHEN** a pessoa escolhe solicitar análise
-- **THEN** o sistema informa que a multiplicação foi enviada para análise
-- **AND** o status passa a em análise
+#### Scenario: Interrupção da sequência
+- **WHEN** uma pessoa com faltas consecutivas tem falta justificada no encontro mais recente
+- **THEN** a justificativa interrompe a sequência de faltas.
 
-#### Scenario: Análise só em planejamento
-- **GIVEN** multiplicação em análise
-- **WHEN** o registro é apresentado
-- **THEN** o botão Solicitar análise não aparece
+### Requirement: Metas vigentes
 
-### Requirement: Finalizar multiplicação e criar a célula destino
-O líder e o auxiliar SHALL finalizar a multiplicação somente quando o status já for autorizada. A finalização MUST criar a célula destino, marcar o registro como finalizado e manter os vínculos da origem. Esta aplicação MUST NOT oferecer ação para gravar o status autorizada.
+A Central SHALL consultar as metas já registradas cujo período inclua a data atual no fuso de São Paulo. O progresso compara o valor alcançado ao esperado e tem limite de 100%.
 
-#### Scenario: Finalização de multiplicação autorizada
-- **GIVEN** multiplicação já no status autorizada
-- **WHEN** a pessoa escolhe Multiplicar
-- **THEN** o sistema cria a célula destino
-- **AND** a multiplicação passa a finalizada
-- **AND** informa que a multiplicação foi finalizada e a nova célula criada
-- **AND** os vínculos da célula de origem permanecem
+#### Scenario: Meta superada
+- **WHEN** a célula alcança 12 de uma meta de 10
+- **THEN** o valor alcançado permanece 12 e o progresso é 100%.
 
-#### Scenario: Multiplicar só quando autorizada
-- **GIVEN** multiplicação em planejamento ou em análise
-- **WHEN** o registro é apresentado
-- **THEN** o botão Multiplicar não aparece
+### Requirement: Índice de saúde da célula
 
-#### Scenario: Célula destino com o nome planejado
-- **GIVEN** multiplicação autorizada com nome da nova célula
-- **WHEN** a finalização é concluída
-- **THEN** a célula destino nasce com esse nome e status ativa
+A Central MUST calcular a saúde com pesos de 50% para presença, 30% para pastoreio e 20% para metas.
 
-#### Scenario: Célula destino sem nome
-- **GIVEN** multiplicação autorizada sem nome da nova célula
-- **WHEN** a finalização é concluída
-- **THEN** a célula destino nasce com o nome Nova celula
+- Sem frequência no último encontro ou sem metas vigentes, o respectivo pilar vale 100.
+- O pastoreio usa como denominador o total de frequências do último encontro. Cada pessoa em estado crítico reduz o numerador.
+- Faixas: florescendo a partir de 85, saudável de 70 até abaixo de 85, atenção de 50 até abaixo de 70 e crítica abaixo de 50.
 
-### Requirement: Excluir multiplicação
-O líder e o auxiliar SHALL excluir uma multiplicação visível, em qualquer status, depois de confirmar. O diálogo MUST informar que o planejamento será excluído permanentemente. Depois da confirmação, a multiplicação MUST deixar de aparecer na lista. Quando já existir célula destino, essa célula MUST deixar de aparecer como célula ativa da listagem.
+#### Scenario: Limite entre faixas
+- **WHEN** a saúde da célula atinge exatamente 70 pontos
+- **THEN** a classificação é saudável.
 
-#### Scenario: Exclusão de planejamento
-- **GIVEN** multiplicação em planejamento
-- **WHEN** a pessoa confirma a exclusão
-- **THEN** o sistema informa que a multiplicação foi excluída
-- **AND** o registro deixa de aparecer na lista
+## Limitação atual
 
-#### Scenario: Exclusão com célula destino
-- **GIVEN** multiplicação finalizada com célula destino
-- **WHEN** a pessoa confirma a exclusão
-- **THEN** a multiplicação deixa de aparecer na lista
-- **AND** a célula destino deixa de aparecer como célula ativa
-
-#### Scenario: Texto do diálogo de exclusão da multiplicação
-- **GIVEN** multiplicação visível
-- **WHEN** a pessoa pede para excluir
-- **THEN** o diálogo informa que o planejamento de multiplicação será excluído permanentemente
-
-### Requirement: Abrir a Central da célula
-O líder e o auxiliar SHALL abrir a Central da célula da sessão e ver saúde, metas, membros em atenção e desempenho. Sem célula na sessão, a Central MUST informar que nenhuma célula vinculada foi encontrada e MUST NOT carregar esses indicadores. Os botões da Central MUST ser os mesmos para líder e auxiliar.
-
-#### Scenario: Líder abre a Central com célula
-- **GIVEN** líder autenticado com célula na sessão
-- **WHEN** a Central da célula é apresentada
-- **THEN** o sistema mostra saúde, metas, membros em atenção e desempenho da célula da sessão
-
-#### Scenario: Auxiliar abre a Central com célula
-- **GIVEN** auxiliar autenticado com célula na sessão
-- **WHEN** a Central da célula é apresentada
-- **THEN** os mesmos indicadores e os mesmos botões do líder são apresentados
-
-#### Scenario: Central sem célula na sessão
-- **GIVEN** líder ou auxiliar autenticado sem célula na sessão
-- **WHEN** a pessoa abre a Central da célula
-- **THEN** o sistema informa que nenhuma célula vinculada foi encontrada para o usuário logado
-- **AND** os indicadores da célula não são carregados
-
-### Requirement: Consultar desempenho de presença da célula
-A Central SHALL mostrar o cartão Desempenho da semana com os últimos cinco encontros da célula. Sem encontros, o cartão MUST informar que ainda não há encontros registrados. Com encontros, o cartão MUST mostrar presentes, faltas justificadas e faltas do último encontro. A tendência MUST comparar a média dos dois encontros mais recentes com a dos anteriores e MUST exigir pelo menos três encontros no recorte. Ver detalhes do encontro MUST abrir Encontros no último encontro.
-
-#### Scenario: Desempenho com encontros
-- **GIVEN** Central carregada com encontros da célula
-- **WHEN** o cartão Desempenho da semana é apresentado
-- **THEN** aparecem presentes, faltas justificadas e faltas do último encontro
-- **AND** o gráfico usa até os cinco encontros mais recentes
-
-#### Scenario: Desempenho sem encontros
-- **GIVEN** Central carregada sem encontros da célula
-- **WHEN** o cartão Desempenho da semana é apresentado
-- **THEN** o sistema informa que ainda não há encontros registrados
-- **AND** oferece lançar o primeiro encontro
-
-#### Scenario: Último encontro sem frequência
-- **GIVEN** último encontro sem linhas de frequência
-- **WHEN** o cartão Desempenho da semana é apresentado
-- **THEN** presentes, faltas justificadas e faltas aparecem zerados
-
-### Requirement: Destacar membros que precisam de atenção
-A Central SHALL destacar pessoas da consulta atual de atenção, com membros e visitantes e sem liderança. O cálculo MUST usar os últimos seis encontros e os limiares de faltas e de dias sem pastoreio. Sem encontros, a lista MUST ficar vazia.
-
-#### Scenario: Pessoa em atenção por faltas
-- **GIVEN** Central com encontros e pessoa da consulta de atenção com faltas consecutivas no limiar
-- **WHEN** o cartão de atenção é apresentado
-- **THEN** a pessoa aparece com a severidade correspondente
-- **AND** o motivo cita as faltas não justificadas seguidas
-- **AND** crítico vale com 4 faltas ou 90 dias sem pastoreio, alerta com 3 faltas ou 60 dias, e observação com 2 faltas ou 30 dias
-
-#### Scenario: Falta justificada interrompe a sequência
-- **GIVEN** pessoa da consulta de atenção com falta justificada no encontro mais recente da janela
-- **WHEN** o cartão de atenção é calculado
-- **THEN** a sequência de faltas consecutivas é interrompida
-
-#### Scenario: Encontro sem registro conta como falta
-- **GIVEN** pessoa da consulta de atenção sem registro de frequência em um encontro da janela
-- **WHEN** o cartão de atenção é calculado
-- **THEN** esse encontro conta como falta para essa pessoa
-
-#### Scenario: Consulta de atenção inclui saída e omite liderança
-- **GIVEN** Central com célula na sessão
-- **WHEN** o cartão de atenção é montado
-- **THEN** a consulta traz membros e visitantes
-- **AND** omite liderança
-- **AND** pode incluir pessoa que já tem data de saída
-
-#### Scenario: Sem encontros, lista de atenção vazia
-- **GIVEN** Central da célula sem encontros
-- **WHEN** o cartão de atenção é apresentado
-- **THEN** o sistema informa que não há membros destacados para atenção neste momento
-
-#### Scenario: Ver ficha a partir da atenção
-- **GIVEN** pessoa destacada no cartão de atenção
-- **WHEN** a pessoa autenticada escolhe ver ficha
-- **THEN** o sistema abre Membros com essa pessoa indicada
-
-#### Scenario: Mensagem sem telefone
-- **GIVEN** pessoa destacada sem telefone cadastrado
-- **WHEN** a pessoa autenticada escolhe enviar mensagem
-- **THEN** o sistema informa que o telefone não está cadastrado para este membro
-
-#### Scenario: Mensagem com telefone
-- **GIVEN** pessoa destacada com telefone cadastrado
-- **WHEN** a pessoa autenticada escolhe enviar mensagem
-- **THEN** o sistema abre o WhatsApp com o telefone em dígitos
-
-### Requirement: Consultar metas da célula no período vigente
-A Central SHALL listar as metas da célula cujo período contém a data de hoje no fuso de São Paulo. Cada meta MUST mostrar valor alcançado, valor esperado e percentual limitado a 100%. Sem metas no período, o cartão MUST informar que nenhuma meta está cadastrada. A Central MUST apresentar as metas já gravadas para consulta.
-
-#### Scenario: Metas do período atual
-- **GIVEN** Central com metas da célula no período vigente
-- **WHEN** o cartão Metas da célula é apresentado
-- **THEN** cada meta mostra o valor alcançado, o valor esperado e o percentual
-
-#### Scenario: Célula sem metas no período
-- **GIVEN** Central sem metas da célula no período vigente
-- **WHEN** o cartão Metas da célula é apresentado
-- **THEN** o sistema informa que nenhuma meta está cadastrada
-
-### Requirement: Consultar índice de saúde da célula
-A Central SHALL mostrar o índice de saúde da célula com presença, pastoreio e metas. Sem frequência ou sem metas, o pilar correspondente MUST valer 100. O cartão MUST mostrar a faixa, o versículo do dia e os detalhes dos três pilares.
-
-#### Scenario: Saúde com histórico
-- **GIVEN** Central carregada com célula na sessão
-- **WHEN** o cartão Saúde da célula é apresentado
-- **THEN** aparecem a mensagem da faixa, o versículo do dia e a ação Ver detalhes
-
-#### Scenario: Detalhes da saúde
-- **GIVEN** indicadores da Central já carregados
-- **WHEN** a pessoa escolhe Ver detalhes
-- **THEN** o sistema apresenta os pilares Presença, Pastoreio e Metas
-- **AND** os pesos são 50%, 30% e 20%
-
-#### Scenario: Saúde sem frequência e sem metas
-- **GIVEN** célula sem frequência no último encontro e sem metas no período
-- **WHEN** o índice de saúde é calculado
-- **THEN** os pilares de presença e de metas valem 100
-
-#### Scenario: Faixas da saúde
-- **GIVEN** índice de saúde calculado
-- **WHEN** o cartão Saúde da célula é apresentado
-- **THEN** a faixa é florescendo a partir de 85, saudável a partir de 70, atenção a partir de 50, e crítica abaixo disso
-
-#### Scenario: Denominador de pastoreio
-- **GIVEN** último encontro com linhas de frequência
-- **WHEN** o pilar de pastoreio é calculado
-- **THEN** o total usado é a quantidade de frequências desse encontro
-- **AND** cada pessoa em estado crítico reduz o numerador
+- O organograma, a seleção para multiplicação e a atenção pastoral podem incluir pessoas com data de saída registrada.
