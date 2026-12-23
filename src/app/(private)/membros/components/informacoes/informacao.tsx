@@ -12,11 +12,13 @@ import { EtapasTabs } from "./etapasTabs";
 import { ModalConfirmarDesvinculo } from "./ModalConfirmarDesvinculo";
 import { desvincularMembroDaCelula } from "@/app/actions/celulas";
 import { enqueueSnackbar } from "notistack";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 const MensagemNenhumMembroSelecionado = () => (
     <Box
         sx={{
-            border: "2px dashed #DEE3EA",
+            border: `2px dashed ${theme.palette.border.dashed}`,
             width: "100%",
             height: "100%",
             borderRadius: 3,
@@ -27,7 +29,7 @@ const MensagemNenhumMembroSelecionado = () => (
             gap: 2,
         }}
     >
-        <IconUserSearch size={48} stroke={1.5} color="#5A6A85" />
+        <IconUserSearch size={48} stroke={1.5} color={theme.palette.text.secondary} />
         <Typography sx={{ color: "text.secondary", fontSize: "16px" }}>
             Selecione um membro para visualizar suas informações
         </Typography>
@@ -121,8 +123,8 @@ export function Informacao({
             sx={{
                 borderRadius: 3,
                 overflow: "hidden",
-                boxShadow: "0 1px 3px rgba(0,0,0,0.07), 0 8px 24px rgba(0,0,0,0.04)",
-                bgcolor: "#fff",
+                boxShadow: `0 1px 3px ${alpha(theme.palette.common.black, 0.07)}, 0 8px 24px ${alpha(theme.palette.common.black, 0.04)}`,
+                bgcolor: theme.palette.background.paper,
                 width: "100%",
                 height: "100%",
                 ...sx,
@@ -131,7 +133,7 @@ export function Informacao({
             <Box
                 sx={{
                     height: { xs: 80, md: 100 },
-                    background: "linear-gradient(135deg, #4A6499 0%, #5E79B3 40%, #7B95CC 100%)",
+                    background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 40%, ${theme.palette.primary.light} 100%)`,
                     position: "relative",
                 }}
             >
@@ -148,8 +150,8 @@ export function Informacao({
                         <IconButton
                             onClick={onBack}
                             sx={{
-                                color: "#fff",
-                                "&:hover": { bgcolor: "rgba(255,255,255,0.15)" },
+                                color: theme.palette.common.white,
+                                "&:hover": { bgcolor: alpha(theme.palette.common.white, 0.15) },
                             }}
                         >
                             <IconArrowLeft size={22} />
@@ -158,7 +160,7 @@ export function Informacao({
                             sx={{
                                 fontSize: "0.9rem",
                                 fontWeight: 600,
-                                color: "rgba(255,255,255,0.9)",
+                                color: alpha(theme.palette.common.white, 0.9),
                                 cursor: "pointer",
                             }}
                             onClick={onBack}
@@ -181,8 +183,8 @@ export function Informacao({
                             <IconButton
                                 onClick={() => setModalAberto(true)}
                                 sx={{
-                                    color: "#fff",
-                                    "&:hover": { bgcolor: "rgba(255,255,255,0.15)" },
+                                    color: theme.palette.common.white,
+                                    "&:hover": { bgcolor: alpha(theme.palette.common.white, 0.15) },
                                 }}
                             >
                                 <IconUserMinus size={20} />
@@ -193,8 +195,8 @@ export function Informacao({
                         <IconButton
                             onClick={handleEditar}
                             sx={{
-                                color: "#fff",
-                                "&:hover": { bgcolor: "rgba(255,255,255,0.15)" },
+                                color: theme.palette.common.white,
+                                "&:hover": { bgcolor: alpha(theme.palette.common.white, 0.15) },
                             }}
                         >
                             <IconPencil size={20} />

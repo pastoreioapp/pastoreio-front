@@ -1,4 +1,6 @@
 import type { SaudeCelulaResult } from "@/modules/celulas/application/saude-dtos";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 export type SaudeVariante = "boa" | "media" | "ruim";
 
@@ -30,37 +32,37 @@ export function variantePorClasse(classe: SaudeCelulaResult["classe"]): SaudeVar
 export const SAUDE_VARIANTES: Record<SaudeVariante, SaudeVarianteTokens> = {
     boa: {
         variante: "boa",
-        background: "linear-gradient(180deg, #7FB77E 0%, #4A845D 100%)",
-        chipBg: "rgba(255,255,255,0.2)",
-        versiculoColor: "#F4F4F4",
-        divisorColor: "rgba(255,255,255,0.3)",
-        linkColor: "#FFFFFF",
+        background: `linear-gradient(180deg, ${theme.palette.success.main} 0%, ${theme.palette.status.successMuted} 100%)`,
+        chipBg: alpha(theme.palette.common.white, 0.2),
+        versiculoColor: theme.palette.saude.boaTexto,
+        divisorColor: alpha(theme.palette.common.white, 0.3),
+        linkColor: theme.palette.common.white,
         icone: {
-            src: "/images/saude-celula/saude-boa.svg",
+            src: "/images/icons/saude-boa.svg",
             alt: "Broto crescendo, indicando célula saudável",
         },
     },
     media: {
         variante: "media",
-        background: "linear-gradient(180deg, #F9A825 0%, #C17900 100%)",
-        chipBg: "rgba(255,255,255,0.22)",
-        versiculoColor: "#FFF5E0",
-        divisorColor: "rgba(255,255,255,0.32)",
-        linkColor: "#FFFFFF",
+        background: `linear-gradient(180deg, ${theme.palette.saude.mediaInicio} 0%, ${theme.palette.saude.mediaFim} 100%)`,
+        chipBg: alpha(theme.palette.common.white, 0.22),
+        versiculoColor: theme.palette.saude.mediaTexto,
+        divisorColor: alpha(theme.palette.common.white, 0.32),
+        linkColor: theme.palette.common.white,
         icone: {
-            src: "/images/saude-celula/saude-media.svg",
+            src: "/images/icons/saude-media.svg",
             alt: "Sol entre nuvens, indicando célula em atenção",
         },
     },
     ruim: {
         variante: "ruim",
-        background: "linear-gradient(180deg, #E57373 0%, #B71C1C 100%)",
-        chipBg: "rgba(255,255,255,0.22)",
-        versiculoColor: "#FBE7E6",
-        divisorColor: "rgba(255,255,255,0.32)",
-        linkColor: "#FFFFFF",
+        background: `linear-gradient(180deg, ${theme.palette.status.dangerSoft} 0%, ${theme.palette.status.dangerDarker} 100%)`,
+        chipBg: alpha(theme.palette.common.white, 0.22),
+        versiculoColor: theme.palette.saude.ruimTexto,
+        divisorColor: alpha(theme.palette.common.white, 0.32),
+        linkColor: theme.palette.common.white,
         icone: {
-            src: "/images/saude-celula/saude-ruim.svg",
+            src: "/images/icons/saude-ruim.svg",
             alt: "Tempestade com raio e chuva, indicando célula em estado crítico",
         },
     },

@@ -3,7 +3,6 @@ export interface FrequenciaDoMembroDto {
   data: string;
   tipo: string;
   tipoLabel: string;
-  cor: string;
   presente: boolean;
   titulo: string;
   descricao: string | null;

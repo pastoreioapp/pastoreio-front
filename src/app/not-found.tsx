@@ -1,126 +1,51 @@
-import { Box, Typography, Button } from "@mui/material";
+"use client";
+
 import Image from "next/image";
+import Link from "next/link";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import { poppins } from "@/ui/utils/fonts";
+import PublicLayout from "./(public)/layout";
+import { PainelPublico } from "./(public)/components/PainelPublico";
+import { botaoPrimarioSx } from "./(public)/components/estilos";
 
 export default function NotFound() {
     return (
-        <Box
-            sx={{
-                position: "relative",
-                minHeight: "100vh",
-                width: "100vw",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                overflow: "hidden",
-                background:
-                    "linear-gradient(180deg, #FFFFFF 50%, #DCE9F9 100%)",
-            }}
-        >
+        <PublicLayout>
+            {/* "404" com a ovelha no lugar do zero. */}
             <Box
-                sx={{
-                    position: "absolute",
-                    left: { xs: 20, md: 60 },
-                    top: { xs: 20, md: 40 },
-                }}
-            >
-                <Image
-                    src="/images/logos/logo-escura.svg"
-                    alt="Pastoreio"
-                    width={180}
-                    height={45}
-                    style={{ width: "auto", height: "auto" }}
-                />
-            </Box>
-
-            <Box
+                aria-hidden="true"
                 sx={{
                     display: "flex",
-                    flexDirection: { xs: "column", md: "row" },
                     alignItems: "center",
                     justifyContent: "center",
-                    gap: { xs: 4, md: 2 },
-                    padding: 4,
-                    maxWidth: "1100px",
-                    width: "100%",
+                    gap: 1,
+                    mb: { xs: 2, sm: 3 },
+                    color: "primary.main",
+                    fontFamily: poppins.style.fontFamily,
+                    fontSize: { xs: "5.5rem", sm: "7.5rem" },
+                    fontWeight: 700,
+                    lineHeight: 1,
+                    "& img": { width: "auto", height: { xs: 160, sm: 208 } },
+                    "@media (max-height: 640px)": {
+                        mb: 1,
+                        fontSize: "4rem",
+                        "& img": { height: 112 },
+                    },
                 }}
             >
-                <Box sx={{ flexShrink: 0, display: { xs: "none", md: "block" } }}>
-                    <Image
-                        src="/images/not-found/ovelha.svg"
-                        alt="Ovelha triste"
-                        width={420}
-                        height={450}
-                        style={{ maxWidth: "100%", height: "auto" }}
-                    />
-                </Box>
-
-                <Box
-                    sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        textAlign: "center",
-                        maxWidth: "650px",
-                    }}
-                >
-                    <Box sx={{marginLeft: "30px"}}>
-                        <Image
-                            src="/images/not-found/numero.svg"
-                            alt="404"
-                            width={650}
-                            height={180}
-                            style={{ maxWidth: "100%", height: "auto" }}
-                        />
-                    </Box>
-
-                    <Typography
-                        variant="h1"
-                        sx={{
-                            color: "#173D8A",
-                            fontWeight: 900,
-                            fontSize: { xs: "28px", md: "30px" },
-                            marginBottom: 2,
-                            marginTop: 2,
-                        }}
-                    >
-                        Página não encontrada
-                    </Typography>
-
-                    <Typography
-                        variant="body1"
-                        sx={{
-                            color: "#1B212D",
-                            fontSize: { xs: "16px", md: "18px" },
-                            marginBottom: 4,
-                            lineHeight: 1.5,
-                        }}
-                    >
-                        Desculpe, a página que você está procurando não existe
-                        ou
-                        <br />
-                        foi movida. Volte para a página inicial.
-                    </Typography>
-
-                    <Button
-                        variant="contained"
-                        href="/dashboard"
-                        sx={{
-                            backgroundColor: "#214487",
-                            color: "#fff",
-                            padding: "14px 72px",
-                            borderRadius: "50px",
-                            textTransform: "none",
-                            fontSize: "16px",
-                            boxShadow: "0px 4px 14px rgba(23, 61, 138, 0.3)",
-                            "&:hover": {
-                                backgroundColor: "#102a5e",
-                            },
-                        }}
-                    >
-                        Voltar ao início
-                    </Button>
-                </Box>
+                <span>4</span>
+                <Image src="/images/icons/ovelha-not-found.svg" alt="" width={162} height={208} priority />
+                <span>4</span>
             </Box>
-        </Box>
+            <PainelPublico
+                titulo="Página não encontrada"
+                descricao="Ela pode ter sido movida ou não existe mais."
+            >
+                <Button fullWidth component={Link} href="/dashboard" variant="contained" sx={botaoPrimarioSx}>
+                    Voltar ao início
+                </Button>
+            </PainelPublico>
+        </PublicLayout>
     );
 }

@@ -34,6 +34,8 @@ import { getInitials } from "@/ui/utils/getInitials";
 import { getPerfilLabel } from "@/ui/utils/getPerfilLabel";
 import { resizeImage } from "@/ui/utils/imageUtils";
 import { ModalHeader } from "@/ui/components/modal/ModalHeader";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 interface UserProfileDialogProps {
     open: boolean;
@@ -249,7 +251,7 @@ export default function UserProfileDialog({
             "& .MuiOutlinedInput-root": {
                 borderRadius: "8px",
                 "& fieldset": {
-                    borderColor: "rgba(0, 0, 0, 0.12)",
+                    borderColor: alpha(theme.palette.common.black, 0.12),
                 },
                 "&:hover fieldset": {
                     borderColor: `${theme.palette.primary.dark} !important`,
@@ -258,21 +260,21 @@ export default function UserProfileDialog({
                     borderColor: `${theme.palette.primary.main} !important`,
                 },
                 "&.Mui-disabled": {
-                    backgroundColor: "rgba(0, 0, 0, 0.04)",
+                    backgroundColor: alpha(theme.palette.common.black, 0.04),
                     "& fieldset": {
-                        borderColor: "rgba(0, 0, 0, 0.12) !important",
+                        borderColor: `${alpha(theme.palette.common.black, 0.12)} !important`,
                     },
                 },
             },
             "& .MuiInputBase-input": {
-                color: "rgba(0, 0, 0, 0.87)",
+                color: alpha(theme.palette.common.black, 0.87),
                 "&.Mui-disabled": {
-                    color: "rgba(0, 0, 0, 0.38)",
-                    WebkitTextFillColor: "rgba(0, 0, 0, 0.38)",
+                    color: alpha(theme.palette.common.black, 0.38),
+                    WebkitTextFillColor: alpha(theme.palette.common.black, 0.38),
                 },
                 "&::placeholder": {
                     opacity: "1 !important",
-                    color: "rgba(0, 0, 0, 0.4) !important",
+                    color: `${alpha(theme.palette.common.black, 0.4)} !important`,
                 },
             },
         },
@@ -293,8 +295,8 @@ export default function UserProfileDialog({
             sx={{
                 "& .MuiDialog-paper": {
                     borderRadius: 3,
-                    backgroundColor: "#fff",
-                    color: "#000",
+                    backgroundColor: theme.palette.background.paper,
+                    color: theme.palette.text.primary,
                     overflow: "hidden",
                 },
             }}
@@ -322,9 +324,9 @@ export default function UserProfileDialog({
                             fontSize: 34,
                             fontWeight: 600,
                             bgcolor: theme.palette.primary.main,
-                            color: "#fff",
+                            color: theme.palette.common.white,
                             mb: 1,
-                            boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                            boxShadow: `0 4px 12px ${alpha(theme.palette.common.black, 0.1)}`,
                         }}
                     >
                         {!avatarUrl &&
@@ -340,9 +342,9 @@ export default function UserProfileDialog({
                                     position: "absolute",
                                     top: 70,
                                     right: "calc(50% - 48px)",
-                                    backgroundColor: "#fff",
+                                    backgroundColor: theme.palette.background.paper,
                                     border: `1px solid ${theme.palette.divider}`,
-                                    "&:hover": { backgroundColor: "#f5f5f5" },
+                                    "&:hover": { backgroundColor: theme.palette.surface.muted },
                                     boxShadow: 1,
                                 }}
                             >
@@ -370,8 +372,8 @@ export default function UserProfileDialog({
                     <Typography
                         variant="body2"
                         sx={{
-                            color: "#fff",
-                            backgroundColor: "#5E79B3",
+                            color: theme.palette.common.white,
+                            backgroundColor: theme.palette.primary.main,
                             px: 2,
                             py: 0.5,
                             borderRadius: 1,

@@ -9,6 +9,8 @@ import type {
 import { BRAND, BRAND_HOVER, CARD_STYLE, DANGER, SUCCESS, WARNING, FOCUS_OUTLINE } from "../lib/tokens";
 import { rotularTendencia } from "../lib/tendencia-labels";
 import { MiniChart } from "./MiniChart";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 type Props = {
     pulso: PulsoSemanaResult;
@@ -18,13 +20,13 @@ type Props = {
 const TENDENCIA_CORES: Record<TendenciaDirecao, string> = {
     subida: SUCCESS,
     queda: DANGER,
-    estavel: "#5C5F68",
+    estavel: theme.palette.text.soft,
 };
 
 const TENDENCIA_BG: Record<TendenciaDirecao, string> = {
     subida: `${SUCCESS}14`,
     queda: `${DANGER}14`,
-    estavel: "rgba(92, 95, 104, 0.08)",
+    estavel: alpha(theme.palette.text.soft, 0.08),
 };
 
 function TendenciaIcon({ direcao }: { direcao: TendenciaDirecao }) {
@@ -41,7 +43,7 @@ function KpiTile({ label, valor, accent }: { label: string; valor: number; accen
                 display: "flex",
                 alignItems: "center",
                 gap: 1.25,
-                bgcolor: "#F8F9FB",
+                bgcolor: theme.palette.surface.soft,
                 borderRadius: 2,
                 pl: 1.5,
                 pr: 1.5,
@@ -51,7 +53,7 @@ function KpiTile({ label, valor, accent }: { label: string; valor: number; accen
                 overflow: "hidden",
                 transition: "background-color 0.2s ease",
                 "&:hover": {
-                    bgcolor: "#F1F4F9",
+                    bgcolor: theme.palette.surface.panel,
                 },
                 "&::before": {
                     content: '""',
@@ -69,7 +71,7 @@ function KpiTile({ label, valor, accent }: { label: string; valor: number; accen
                 sx={{
                     fontSize: "1.25rem",
                     fontWeight: 700,
-                    color: "#2F323A",
+                    color: theme.palette.text.title,
                     lineHeight: 1.1,
                     minWidth: 26,
                     textAlign: "right",
@@ -80,7 +82,7 @@ function KpiTile({ label, valor, accent }: { label: string; valor: number; accen
             <Typography
                 sx={{
                     fontSize: "0.72rem",
-                    color: "#5C5F68",
+                    color: theme.palette.text.soft,
                     lineHeight: 1.25,
                     flex: 1,
                     fontWeight: 500,
@@ -117,7 +119,7 @@ export function PulsoSemanaCard({ pulso, onVerDetalhes }: Props) {
                     sx={{
                         fontSize: { xs: "1.05rem", md: "1.2rem" },
                         fontWeight: 600,
-                        color: "#2F323A",
+                        color: theme.palette.text.title,
                     }}
                 >
                     Desempenho da semana
@@ -131,7 +133,7 @@ export function PulsoSemanaCard({ pulso, onVerDetalhes }: Props) {
                     sx={{
                         textTransform: "none",
                         bgcolor: BRAND,
-                        color: "#fff",
+                        color: theme.palette.common.white,
                         fontWeight: 700,
                         fontSize: "0.8rem",
                         px: 2,
@@ -163,7 +165,7 @@ export function PulsoSemanaCard({ pulso, onVerDetalhes }: Props) {
                 transition: "transform 0.2s ease, box-shadow 0.2s ease",
                 "&:hover": {
                     transform: "translateY(-2px)",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.06)",
+                    boxShadow: `0 4px 12px ${alpha(theme.palette.common.black, 0.08)}, 0 8px 24px ${alpha(theme.palette.common.black, 0.06)}`,
                 },
             }}
         >
@@ -181,7 +183,7 @@ export function PulsoSemanaCard({ pulso, onVerDetalhes }: Props) {
                     sx={{
                         fontSize: { xs: "1.05rem", md: "1.2rem" },
                         fontWeight: 600,
-                        color: "#2F323A",
+                        color: theme.palette.text.title,
                     }}
                 >
                     Desempenho da semana
@@ -214,7 +216,7 @@ export function PulsoSemanaCard({ pulso, onVerDetalhes }: Props) {
             >
                 {/* gráfico */}
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography sx={{ fontSize: "0.8rem", color: "#5C5F68" }}>
+                    <Typography sx={{ fontSize: "0.8rem", color: theme.palette.text.soft }}>
                         Presenças nos últimos encontros
                     </Typography>
                     <MiniChart historico={pulso.historico} />
@@ -252,17 +254,17 @@ export function PulsoSemanaCard({ pulso, onVerDetalhes }: Props) {
                         sx={{
                             textTransform: "none",
                             bgcolor: BRAND,
-                            color: "#fff",
+                            color: theme.palette.common.white,
                             fontWeight: 700,
                             fontSize: "0.8rem",
                             px: 2,
                             py: 1.25,
                             borderRadius: 2,
-                            boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+                            boxShadow: `0 1px 2px ${alpha(theme.palette.common.black, 0.05)}`,
                             mt: { xs: 0.5, md: "auto" },
                             "&:hover": {
                                 bgcolor: BRAND_HOVER,
-                                boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
+                                boxShadow: `0 1px 2px ${alpha(theme.palette.common.black, 0.08)}`,
                             },
                             ...FOCUS_OUTLINE,
                         }}

@@ -1,6 +1,8 @@
 import type { Encontro } from "@/modules/celulas/domain/encontro";
 import { Box, ListItemButton, Typography } from "@mui/material";
 import { formatarDataCompleta } from "@/ui/utils/datas";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 export function EncontroListItem({
     encontro,
@@ -20,8 +22,8 @@ export function EncontroListItem({
             onClick={onClick}
             selected={selected}
             sx={{
-                border: "1px solid #ECECEC",
-                bgcolor: selected ? "rgba(94, 121, 179, 0.1)" : "#fff",
+                border: `1px solid ${theme.palette.border.main}`,
+                bgcolor: selected ? alpha(theme.palette.primary.main, 0.1) : theme.palette.background.paper,
                 borderRadius: "7px",
                 mb: 1.5,
                 py: 1.5,
@@ -31,12 +33,12 @@ export function EncontroListItem({
                 maxWidth: { xs: "100%", md: "330px" },
                 transition: "background-color 0.2s ease-in-out",
                 "&:hover": {
-                    backgroundColor: "rgba(94, 121, 179, 0.06)",
+                    backgroundColor: alpha(theme.palette.primary.main, 0.06),
                 },
                 "&.Mui-selected": {
-                    bgcolor: "rgba(94, 121, 179, 0.1)",
+                    bgcolor: alpha(theme.palette.primary.main, 0.1),
                     "&:hover": {
-                        bgcolor: "rgba(94, 121, 179, 0.1)",
+                        bgcolor: alpha(theme.palette.primary.main, 0.1),
                     },
                 },
             }}
@@ -46,10 +48,10 @@ export function EncontroListItem({
                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <Box
                         sx={{
-                            bgcolor: "#5E79B3",
+                            bgcolor: theme.palette.primary.main,
                             py: 0.3,
                             px: 1,
-                            color: "#fff",
+                            color: theme.palette.common.white,
                             borderRadius: 1,
                             width: "fit-content",
                         }}
@@ -61,7 +63,7 @@ export function EncontroListItem({
                     <Typography
                         fontSize={12}
                         fontWeight={600}
-                        sx={{ color: "#757575" }}
+                        sx={{ color: theme.palette.text.caption }}
                     >
                         {dataFormatada}
                     </Typography>

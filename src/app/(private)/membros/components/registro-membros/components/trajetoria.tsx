@@ -11,6 +11,8 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { IconCheck } from "@tabler/icons-react";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 type TrajetoriaItem = {
     id?: number;
@@ -111,7 +113,7 @@ function AnelProgresso({
     const cor = concluida
         ? theme.palette.success.main
         : disabled
-          ? "#DDE3EA"
+          ? theme.palette.border.timeline
           : theme.palette.primary.main;
 
     return (
@@ -121,7 +123,7 @@ function AnelProgresso({
                 value={100}
                 size={56}
                 thickness={3}
-                sx={{ color: "#EAEEF2", position: "absolute" }}
+                sx={{ color: theme.palette.border.inactive, position: "absolute" }}
             />
 
             <CircularProgress
@@ -155,7 +157,7 @@ function AnelProgresso({
                             fontSize: "1rem",
                             fontWeight: 700,
                             color: disabled
-                                ? "#AEB7C4"
+                                ? theme.palette.border.slate
                                 : theme.palette.text.secondary,
                         }}
                     >
@@ -197,9 +199,9 @@ function EtapaCadastroCard({
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                bgcolor: isConcluida ? "#F1F8F1" : "#FAFBFC",
+                bgcolor: isConcluida ? theme.palette.status.successBg : theme.palette.surface.subtle,
                 border: isConcluida ? "2px solid" : "1px solid",
-                borderColor: isConcluida ? "#7fb77e4d" : "divider",
+                borderColor: isConcluida ? alpha(theme.palette.success.main, 0.3) : "divider",
                 p: 3,
                 opacity: disabled ? 0.62 : 1,
                 transition:
@@ -264,8 +266,8 @@ function EtapaCadastroCard({
                                     sx={{
                                         border: "1.5px solid",
                                         borderColor: disabled
-                                            ? "#DDE3EA"
-                                            : "#C5C5C5",
+                                            ? theme.palette.border.timeline
+                                            : theme.palette.border.strong,
                                         width: 16,
                                         height: 16,
                                         borderRadius: "4px",
@@ -277,7 +279,7 @@ function EtapaCadastroCard({
                                     sx={{
                                         fontSize: "1.25rem",
                                         color: disabled
-                                            ? "#DDE3EA"
+                                            ? theme.palette.border.timeline
                                             : theme.palette.success.main,
                                     }}
                                 />
@@ -311,9 +313,9 @@ function EtapaCadastroCard({
 
 function TrajetoriaStepper({ fasesList }: { fasesList: TrajetoriaFase[] }) {
     const stepperColors = {
-        greenPrimary: "#86C18B",
-        greyLine: "#E5E7EB",
-        lightGreyText: "#9CA3AF",
+        greenPrimary: theme.palette.status.successSoft,
+        greyLine: theme.palette.border.neutral,
+        lightGreyText: theme.palette.text.hint,
     };
 
     return (
@@ -370,9 +372,9 @@ function TrajetoriaStepper({ fasesList }: { fasesList: TrajetoriaFase[] }) {
                                 borderRadius: "50%",
                                 backgroundColor: fase.active
                                     ? stepperColors.greenPrimary
-                                    : "#F3F4F6",
+                                    : theme.palette.surface.chip,
                                 color: fase.active
-                                    ? "#FFFFFF"
+                                    ? theme.palette.common.white
                                     : stepperColors.lightGreyText,
                                 display: "flex",
                                 alignItems: "center",
@@ -380,7 +382,7 @@ function TrajetoriaStepper({ fasesList }: { fasesList: TrajetoriaFase[] }) {
                                 fontWeight: 700,
                                 zIndex: 1,
                                 boxShadow: fase.active
-                                    ? "0 6px 14px rgba(134, 193, 139, 0.28)"
+                                    ? `0 6px 14px ${alpha(theme.palette.status.successSoft, 0.28)}`
                                     : "none",
                                 transition: "all 0.4s ease-in-out",
                             }}

@@ -9,9 +9,3 @@ export const TIPO_FREQUENCIA_LABEL: Record<TipoFrequencia, string> = {
   [TipoFrequencia.CURSO]: "Curso",
   [TipoFrequencia.ACOMPANHAMENTO_PASTORAL]: "Acomp. Pastoral",
 };
-
-export const TIPO_FREQUENCIA_COR: Record<TipoFrequencia, string> = {
-  [TipoFrequencia.CELULA]: "#5E79B3",
-  [TipoFrequencia.CURSO]: "#E89B38",
-  [TipoFrequencia.ACOMPANHAMENTO_PASTORAL]: "#6BAF7B",
-};

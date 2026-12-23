@@ -12,8 +12,10 @@ import type { FrequenciaDoMembroDto } from "@/modules/frequencias/application/dt
 import {
     TipoFrequencia,
     TIPO_FREQUENCIA_LABEL,
-    TIPO_FREQUENCIA_COR,
 } from "@/modules/frequencias/domain/tipo-frequencia";
+import { getTipoFrequenciaCor } from "../../lib/getTipoFrequenciaCor";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 type Props = {
     frequencias: FrequenciaDoMembroDto[];
@@ -22,7 +24,7 @@ type Props = {
 const LEGENDA_TIPOS = Object.values(TipoFrequencia).map((tipo) => ({
     tipo,
     label: TIPO_FREQUENCIA_LABEL[tipo],
-    cor: TIPO_FREQUENCIA_COR[tipo],
+    cor: getTipoFrequenciaCor(tipo),
 }));
 
 function hexToRgba(hex: string, alpha: number): string {
@@ -33,32 +35,35 @@ function hexToRgba(hex: string, alpha: number): string {
 }
 
 function toEvents(frequencias: FrequenciaDoMembroDto[]): EventInput[] {
-    return frequencias.map((f) => ({
-        id: f.id,
-        title: f.tipoLabel,
-        date: f.data,
-        backgroundColor: f.presente ? f.cor : hexToRgba(f.cor, 0.12),
-        borderColor: f.presente ? f.cor : hexToRgba(f.cor, 0.4),
-        textColor: f.presente ? "#fff" : f.cor,
-        extendedProps: { dto: f },
-    }));
+    return frequencias.map((f) => {
+        const cor = getTipoFrequenciaCor(f.tipo);
+        return {
+            id: f.id,
+            title: f.tipoLabel,
+            date: f.data,
+            backgroundColor: f.presente ? cor : hexToRgba(cor, 0.12),
+            borderColor: f.presente ? cor : hexToRgba(cor, 0.4),
+            textColor: f.presente ? theme.palette.common.white : cor,
+            extendedProps: { dto: f },
+        };
+    });
 }
 
 function getCalendarStyles(compact: boolean) {
     return {
         ".fc": {
             fontFamily: "inherit",
-            "--fc-border-color": "#EEF0F4",
-            "--fc-today-bg-color": "rgba(94, 121, 179, 0.05)",
-            "--fc-neutral-bg-color": "#FAFBFC",
+            "--fc-border-color": theme.palette.border.light,
+            "--fc-today-bg-color": alpha(theme.palette.primary.main, 0.05),
+            "--fc-neutral-bg-color": theme.palette.surface.subtle,
             "--fc-page-bg-color": "transparent",
             "--fc-button-bg-color": "transparent",
-            "--fc-button-border-color": "#DEE3EA",
-            "--fc-button-text-color": "#5A6A85",
-            "--fc-button-hover-bg-color": "rgba(94, 121, 179, 0.08)",
-            "--fc-button-hover-border-color": "#5E79B3",
-            "--fc-button-active-bg-color": "rgba(94, 121, 179, 0.12)",
-            "--fc-button-active-border-color": "#5E79B3",
+            "--fc-button-border-color": theme.palette.border.dashed,
+            "--fc-button-text-color": theme.palette.text.secondary,
+            "--fc-button-hover-bg-color": alpha(theme.palette.primary.main, 0.08),
+            "--fc-button-hover-border-color": theme.palette.primary.main,
+            "--fc-button-active-bg-color": alpha(theme.palette.primary.main, 0.12),
+            "--fc-button-active-border-color": theme.palette.primary.main,
         },
 
         ".fc .fc-toolbar": {
@@ -69,7 +74,7 @@ function getCalendarStyles(compact: boolean) {
             fontSize: compact ? "0.9rem" : "1.05rem",
             fontWeight: 600,
             textTransform: "capitalize" as const,
-            color: "#000",
+            color: theme.palette.text.primary,
         },
         ".fc .fc-button": {
             fontSize: compact ? "0.72rem" : "0.78rem",
@@ -80,17 +85,17 @@ function getCalendarStyles(compact: boolean) {
             boxShadow: "none !important",
         },
         ".fc .fc-button-primary:hover": {
-            backgroundColor: "rgba(94, 121, 179, 0.08)",
-            borderColor: "#5E79B3",
-            color: "#5E79B3",
+            backgroundColor: alpha(theme.palette.primary.main, 0.08),
+            borderColor: theme.palette.primary.main,
+            color: theme.palette.primary.main,
         },
         ".fc .fc-button-primary:not(:disabled).fc-button-active, .fc .fc-button-primary:not(:disabled):active": {
-            backgroundColor: "rgba(94, 121, 179, 0.12)",
-            borderColor: "#5E79B3",
-            color: "#5E79B3",
+            backgroundColor: alpha(theme.palette.primary.main, 0.12),
+            borderColor: theme.palette.primary.main,
+            color: theme.palette.primary.main,
         },
         ".fc .fc-button-primary:focus": {
-            boxShadow: "0 0 0 2px rgba(94, 121, 179, 0.2) !important",
+            boxShadow: `0 0 0 2px ${alpha(theme.palette.primary.main, 0.2)} !important`,
         },
         ".fc .fc-button-group > .fc-button": {
             borderRadius: "6px",
@@ -98,14 +103,14 @@ function getCalendarStyles(compact: boolean) {
         },
 
         ".fc .fc-col-header-cell": {
-            backgroundColor: "#FAFBFC",
-            borderBottom: "1px solid #EEF0F4",
+            backgroundColor: theme.palette.surface.subtle,
+            borderBottom: `1px solid ${theme.palette.border.light}`,
         },
         ".fc .fc-col-header-cell-cushion": {
             textTransform: "capitalize" as const,
             fontSize: compact ? "0.68rem" : "0.75rem",
             fontWeight: 600,
-            color: "#5A6A85",
+            color: theme.palette.text.secondary,
             padding: compact ? "5px 2px" : "8px 4px",
             textDecoration: "none !important",
         },
@@ -114,18 +119,18 @@ function getCalendarStyles(compact: boolean) {
             transition: "background-color 0.12s ease",
             cursor: "pointer",
             "&:hover": {
-                backgroundColor: "rgba(94, 121, 179, 0.03)",
+                backgroundColor: alpha(theme.palette.primary.main, 0.03),
             },
         },
         ".fc .fc-daygrid-day-number": {
             fontSize: compact ? "0.7rem" : "0.78rem",
             fontWeight: 500,
-            color: "#5A6A85",
+            color: theme.palette.text.secondary,
             padding: compact ? "3px 4px" : "6px 8px",
             textDecoration: "none !important",
         },
         ".fc .fc-day-today .fc-daygrid-day-number": {
-            color: "#5E79B3",
+            color: theme.palette.primary.main,
             fontWeight: 700,
         },
         ".fc .fc-day-other .fc-daygrid-day-number": {
@@ -152,13 +157,13 @@ function getCalendarStyles(compact: boolean) {
         ".fc .fc-daygrid-more-link": {
             fontSize: compact ? "0.62rem" : "0.7rem",
             fontWeight: 600,
-            color: "#5E79B3",
+            color: theme.palette.primary.main,
         },
 
         ".fc .fc-scrollgrid": {
             borderRadius: "8px",
             overflow: "hidden",
-            border: "1px solid #EEF0F4",
+            border: `1px solid ${theme.palette.border.light}`,
         },
         ".fc table": {
             borderCollapse: "separate" as const,
@@ -267,7 +272,7 @@ export function FrequenciaCalendario({ frequencias }: Props) {
             sx={{
                 borderRadius: 3,
                 p: { xs: 1.5, md: 3 },
-                bgcolor: "#fff",
+                bgcolor: theme.palette.background.paper,
                 overflow: "hidden",
             }}
         >
@@ -304,7 +309,7 @@ export function FrequenciaCalendario({ frequencias }: Props) {
                     gap: { xs: 1.5, md: 3 },
                     mt: 2,
                     pt: 1.5,
-                    borderTop: "1px solid #EEF0F4",
+                    borderTop: `1px solid ${theme.palette.border.light}`,
                     flexWrap: "wrap",
                 }}
             >
@@ -330,17 +335,17 @@ export function FrequenciaCalendario({ frequencias }: Props) {
                         alignItems: "center",
                         gap: 1,
                         pl: { xs: 0, md: 1.5 },
-                        borderLeft: { xs: "none", md: "1px solid #ECECEC" },
+                        borderLeft: { xs: "none", md: `1px solid ${theme.palette.border.main}` },
                     }}
                 >
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                        <Box sx={{ width: 6, height: 6, borderRadius: "50%", bgcolor: "#5A6A85" }} />
+                        <Box sx={{ width: 6, height: 6, borderRadius: "50%", bgcolor: theme.palette.text.secondary }} />
                         <Typography sx={{ fontSize: { xs: "0.62rem", md: "0.68rem" }, color: "text.secondary" }}>
                             Presente
                         </Typography>
                     </Box>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                        <Box sx={{ width: 6, height: 6, borderRadius: "50%", border: "1.5px solid #5A6A85", bgcolor: "transparent" }} />
+                        <Box sx={{ width: 6, height: 6, borderRadius: "50%", border: `1.5px solid ${theme.palette.text.secondary}`, bgcolor: "transparent" }} />
                         <Typography sx={{ fontSize: { xs: "0.62rem", md: "0.68rem" }, color: "text.secondary" }}>
                             Ausente
                         </Typography>

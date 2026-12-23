@@ -7,6 +7,7 @@ import "reactflow/dist/style.css";
 import { PessoaNode } from "./PessoaNode";
 import { useTopAlignedViewport } from "../hooks/useTopAlignedViewport";
 import type { OrganogramaNodeData } from "../lib/types";
+import { theme } from "@/ui/utils/theme";
 
 const ReactFlow = dynamic(
     () => import("reactflow").then((mod) => mod.default),
@@ -41,17 +42,17 @@ export function OrganogramaFlow({ nodes, edges }: OrganogramaFlowProps) {
                         animated: false,
                         style: {
                             strokeWidth: 2,
-                            stroke: "#D3D3D3",
+                            stroke: theme.palette.border.connector,
                         },
                         markerEnd: {
                             type: MarkerType.ArrowClosed,
                             width: 18,
                             height: 18,
-                            color: "#D3D3D3",
+                            color: theme.palette.border.connector,
                         },
                     }}
                 >
-                    <Background gap={24} size={1} color="#E6ECF5" />
+                    <Background gap={24} size={1} color={theme.palette.border.flow} />
                     <Controls />
                 </ReactFlow>
             </ReactFlowProvider>

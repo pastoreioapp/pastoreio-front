@@ -3,6 +3,7 @@ import { Box, Tab } from "@mui/material";
 import { useState } from "react";
 import { Frequencia } from "./frequencia";
 import type { Encontro } from "@/modules/celulas/domain/encontro";
+import { theme } from "@/ui/utils/theme";
 
 const STYLE_TAB = {
     fontSize: { xs: "14px", md: "16px" },
@@ -12,7 +13,7 @@ const STYLE_TAB = {
     padding: { xs: 1.5, md: 2.5 },
     color: "text.secondary",
     "&.Mui-selected": {
-        color: "#000",
+        color: theme.palette.text.primary,
     },
 };
 
@@ -41,7 +42,7 @@ export function EtapasTabs({ data }: { data: Encontro["frequencia"] }) {
                         onChange={(e, v) => setTab(v)}
                         TabIndicatorProps={{
                             sx: {
-                                backgroundColor: "#5E79B3",
+                                backgroundColor: theme.palette.primary.main,
                                 borderRadius: "1.5px",
                             },
                         }}

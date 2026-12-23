@@ -3,169 +3,142 @@
 import {
     Box,
     Drawer,
-    List,
-    ListItemIcon,
-    ListItemText,
-    ListItemButton,
     IconButton,
+    Paper,
+    Tooltip,
     Typography,
+    useMediaQuery,
 } from "@mui/material";
-import { IconX } from "@tabler/icons-react";
+import { alpha } from "@mui/material/styles";
+import {
+    IconLayoutSidebarLeftCollapse,
+    IconLayoutSidebarLeftExpand,
+    IconX,
+} from "@tabler/icons-react";
 import Link from "next/link";
 import Image from "next/image";
-import { MenuItemType, getAccessibleMenuSections } from "./MenuItems";
-import { usePathname } from "next/navigation";
-import { poppins } from "@/ui/utils/fonts";
+import { Logo } from "@/ui/components/ui/Logo";
 import { useAppAuthentication } from "@/ui/hooks/useAppAuthentication";
+import { useSidebarPreference } from "@/ui/hooks/useSidebarPreference";
+import { poppins } from "@/ui/utils/fonts";
+import { theme } from "@/ui/utils/theme";
+import { getAccessibleMenuSections } from "./MenuItems";
+import { PaisagemSidebar } from "./PaisagemSidebar";
+import { SidebarNavigation } from "./SidebarNavigation";
 
-interface SidebarProps {
+type Props = {
+    isMobile: boolean;
     mobileOpen: boolean;
-    onDrawerToggle: () => void;
-}
+    onClose: () => void;
+};
 
 const SIDEBAR_WIDTH = 264;
-const CONTENT_PADDING_X = 2;
+const COLLAPSED_WIDTH = 80;
+// Altura interna do Header no desktop: 90px menos as bordas de 1px (em cima e embaixo).
+// Se o padding do Header mudar, ajuste aqui para manter os dois alinhados.
+const HEADER_HEIGHT = 88;
+const SHORT_SCREEN = "@media (max-height: 680px)";
+// Abaixo desta altura o versículo não cabe junto com os links sem criar rolagem.
+const VERSE_HIDDEN = "@media (max-height: 740px)";
 
-const BRAND = "#5E79B3";
-const BRAND_DARK = "#4A6499";
-const TEXT_MUTED = "#5B6478";
-const TEXT_SUBTLE = "#98A2B3";
-const BORDER = "#E9EDF5";
+const panelStyle = {
+    overflow: "hidden",
+    // Mantém a paisagem (zIndex -1) dentro do painel.
+    isolation: "isolate",
+    color: theme.palette.common.white,
+    backgroundColor: theme.palette.accent.blueDeep,
+    boxShadow: `0 1px 2px ${alpha(theme.palette.shadow, 0.04)}, 0 8px 24px ${alpha(theme.palette.primary.main, 0.08)}`,
+    "& :focus-visible, & .Mui-focusVisible": {
+        outline: `2px solid ${theme.palette.common.white}`,
+        outlineOffset: -2,
+    },
+};
 
-const PAPER_SHADOW =
-    "0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(94, 121, 179, 0.08)";
-
-const NavItem = ({
-    item,
-    selected,
-    onNavigate,
-}: {
-    item: MenuItemType;
-    selected: boolean;
-    onNavigate?: () => void;
-}) => {
-    const Icon = item.icon;
+function SidebarHeader({ collapsed, canGoHome, onToggle, onClose }: {
+    collapsed: boolean;
+    canGoHome: boolean;
+    onToggle: () => void;
+    onClose?: () => void;
+}) {
+    const label = onClose ? "Fechar menu" : collapsed ? "Expandir menu" : "Recolher menu";
+    const Icon = onClose ? IconX : collapsed ? IconLayoutSidebarLeftExpand : IconLayoutSidebarLeftCollapse;
+    const logo = <Logo variant="white" iconOnly={collapsed} />;
 
     return (
-        <ListItemButton
-            component={Link}
-            href={item.href}
-            selected={selected}
-            onClick={onNavigate}
+        <Box
             sx={{
-                position: "relative",
-                borderRadius: "10px",
-                mb: 0.5,
-                py: 1.25,
-                px: 1.5,
-                gap: 1.5,
-                color: TEXT_MUTED,
-                transition: "background-color 0.2s ease-in-out, color 0.2s ease-in-out",
-                "& .MuiListItemIcon-root": {
-                    minWidth: "auto",
-                    color: "inherit",
-                },
-                "& .MuiListItemText-root": { my: 0 },
-                "& .MuiListItemText-primary": {
-                    fontFamily: poppins.style.fontFamily,
-                    fontSize: "0.9rem",
-                    fontWeight: 500,
-                    whiteSpace: "nowrap",
-                    color: "inherit",
-                },
-                "&:hover": {
-                    backgroundColor: "rgba(94, 121, 179, 0.06)",
-                    color: "#1B212D",
-                },
-                "&.Mui-selected": {
-                    backgroundColor: "rgba(94, 121, 179, 0.1)",
-                    color: BRAND_DARK,
-                    "&:hover": { backgroundColor: "rgba(94, 121, 179, 0.1)" },
-                    "& .MuiListItemText-primary": { fontWeight: 600 },
-                    "&::before": {
-                        content: '""',
-                        position: "absolute",
-                        left: (theme) => `-${theme.spacing(CONTENT_PADDING_X)}`,
-                        top: 8,
-                        bottom: 8,
-                        width: 3,
-                        borderRadius: "0 3px 3px 0",
-                        backgroundColor: BRAND,
-                    },
-                },
+                display: "flex",
+                flexDirection: collapsed ? "column" : "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexShrink: 0,
+                minHeight: { xs: 88, md: HEADER_HEIGHT },
+                pl: collapsed ? 1 : 3,
+                pr: collapsed ? 1 : 2,
             }}
         >
-            <ListItemIcon>
-                <Icon size={20} stroke={1.75} />
-            </ListItemIcon>
-            <ListItemText primary={item.title} />
-        </ListItemButton>
-    );
-};
-
-const SidebarSections = ({ onNavigate }: { onNavigate?: () => void }) => {
-    const pathname = usePathname();
-    const { loggedUser } = useAppAuthentication();
-    const sections = getAccessibleMenuSections(loggedUser?.perfis);
-
-    return (
-        <Box component="nav">
-            {sections.map((section) => (
-                <Box key={section.title} sx={{ mt: 2.5 }}>
-                    <Typography
+            <Box
+                sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    flexShrink: 0,
+                    height: { xs: 64, md: HEADER_HEIGHT },
+                }}
+            >
+                {canGoHome ? (
+                    <Box
+                        component={Link}
+                        href="/dashboard"
+                        onClick={onClose}
+                        aria-label="pastore.io: ir para a visão geral"
                         sx={{
-                            px: 1.5,
-                            mb: 1,
-                            fontFamily: poppins.style.fontFamily,
-                            fontSize: "0.7rem",
-                            fontWeight: 600,
-                            letterSpacing: "0.08em",
-                            textTransform: "uppercase",
-                            color: TEXT_SUBTLE,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            minWidth: 44,
+                            minHeight: 44,
+                            borderRadius: 2,
+                            textDecoration: "none",
                         }}
                     >
-                        {section.title}
-                    </Typography>
-                    <List disablePadding>
-                        {section.items.map((item) => (
-                            <NavItem
-                                key={item.id}
-                                item={item}
-                                selected={
-                                    pathname === item.href ||
-                                    pathname.startsWith(`${item.href}/`)
-                                }
-                                onNavigate={onNavigate}
-                            />
-                        ))}
-                    </List>
-                </Box>
-            ))}
+                        {logo}
+                    </Box>
+                ) : logo}
+            </Box>
+            <Tooltip title={onClose ? "" : label} placement="right">
+                <IconButton
+                    onClick={onClose ?? onToggle}
+                    aria-label={label}
+                    aria-controls={onClose ? undefined : "navegacao-principal"}
+                    aria-expanded={onClose ? undefined : !collapsed}
+                    sx={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: 3,
+                        color: alpha(theme.palette.common.white, 0.8),
+                        "&:hover": {
+                            backgroundColor: alpha(theme.palette.common.white, 0.1),
+                            color: theme.palette.common.white,
+                        },
+                    }}
+                >
+                    <Icon size={22} stroke={1.75} aria-hidden="true" />
+                </IconButton>
+            </Tooltip>
         </Box>
     );
-};
+}
 
-const LogoArea = () => (
-    <Box sx={{ display: "flex", justifyContent: "center", px: CONTENT_PADDING_X }}>
-        <Image
-            src="/images/logos/Logo.svg"
-            alt="pastore.io"
-            width={124}
-            height={114}
-            priority
-        />
-    </Box>
-);
 
 const VersiculoCard = () => (
-    <Box sx={{ px: CONTENT_PADDING_X, pt: 1 }}>
+    <Box sx={{ mt: "auto", px: 1, pt: 1, [VERSE_HIDDEN]: { display: "none" } }}>
         <Box
             sx={{
                 position: "relative",
                 overflow: "visible",
                 borderRadius: "16px",
-                border: "1px solid #E3E9F6",
-                background: "linear-gradient(135deg, #EEF2FB 0%, #F8FAFE 100%)",
+                border: `1px solid ${alpha(theme.palette.common.white, 0.25)}`,
+                backgroundColor: alpha(theme.palette.accent.blueDeep, 0.85),
                 p: 2,
                 pr: 8,
                 pb: 2.5,
@@ -177,7 +150,7 @@ const VersiculoCard = () => (
                     fontSize: "0.78rem",
                     lineHeight: 1.5,
                     fontWeight: 500,
-                    color: "#475069",
+                    color: alpha(theme.palette.common.white, 0.92),
                 }}
             >
                 “Procure conhecer o estado das tuas ovelhas e cuide dos seus rebanhos.”
@@ -188,7 +161,7 @@ const VersiculoCard = () => (
                     fontFamily: poppins.style.fontFamily,
                     fontSize: "0.75rem",
                     fontWeight: 700,
-                    color: "#1B212D",
+                    color: theme.palette.common.white,
                 }}
             >
                 Provérbios 27:23
@@ -197,133 +170,108 @@ const VersiculoCard = () => (
                 sx={{
                     position: "absolute",
                     right: -32,
-                    bottom: -12,
-                    width: 132,
-                    height: 132,
+                    bottom: 0,
+                    width: 120,
+                    height: 120,
                     pointerEvents: "none",
                 }}
             >
                 <Image
-                    src="/images/cards/ovelha-mascote.png"
+                    src="/images/icons/ovelha-mascote.svg"
                     alt=""
-                    width={132}
-                    height={132}
+                    width={120}
+                    height={120}
                 />
             </Box>
         </Box>
     </Box>
 );
 
-const SidebarContent = ({
-    onNavigate,
-    onClose,
-}: {
-    onNavigate?: () => void;
-    onClose?: () => void;
-}) => (
-    <Box
-        sx={{
-            position: "relative",
-            height: "100%",
-            display: "flex",
-            flexDirection: "column",
-            bgcolor: "#FFFFFF",
-            py: 3,
-        }}
-    >
-        {onClose && (
-            <IconButton
-                onClick={onClose}
-                aria-label="Fechar menu"
-                sx={{
-                    position: "absolute",
-                    top: 8,
-                    right: 8,
-                    color: TEXT_MUTED,
-                    zIndex: 1,
-                    "&:hover": { backgroundColor: "rgba(94, 121, 179, 0.08)" },
-                }}
-            >
-                <IconX size={20} />
-            </IconButton>
-        )}
-        <LogoArea />
-        <Box
-            sx={{
-                flexGrow: 1,
-                overflowY: "auto",
-                overflowX: "hidden",
-                px: CONTENT_PADDING_X,
-                pb: 2,
-                "&::-webkit-scrollbar": { width: "6px" },
-                "&::-webkit-scrollbar-thumb": {
-                    backgroundColor: "#D5DBE7",
-                    borderRadius: "10px",
-                },
-            }}
-        >
-            <SidebarSections onNavigate={onNavigate} />
-        </Box>
-        <VersiculoCard />
-    </Box>
-);
+export function Sidebar({ isMobile, mobileOpen, onClose }: Props) {
+    const { loggedUser } = useAppAuthentication();
+    const sections = getAccessibleMenuSections(loggedUser?.perfis);
+    const canGoHome = sections.some(({ items }) => items.some(({ href }) => href === "/dashboard"));
+    const preference = useSidebarPreference(loggedUser?.id);
+    const collapsed = !isMobile && preference.collapsed;
+    const onNavigate = isMobile ? onClose : undefined;
+    const duration = useMediaQuery("(prefers-reduced-motion: reduce)") ? 0 : 200;
 
-export function Sidebar({ mobileOpen, onDrawerToggle }: SidebarProps) {
-    return (
+    const content = (
         <>
+            <PaisagemSidebar collapsed={collapsed} duration={duration} />
+            <SidebarHeader
+                collapsed={collapsed}
+                canGoHome={canGoHome}
+                onToggle={preference.toggleCollapsed}
+                onClose={onNavigate}
+            />
             <Box
                 sx={{
-                    width: { xs: 0, md: SIDEBAR_WIDTH },
-                    flexShrink: 0,
-                    display: { xs: "none", md: "block" },
-                }}
-            >
-                <Drawer
-                    anchor="left"
-                    open
-                    variant="permanent"
-                    sx={{
-                        "& .MuiDrawer-paper": {
-                            position: "fixed",
-                            top: 0,
-                            left: 0,
-                            margin: { md: "27px 0 27px 50px" },
-                            height: "calc(100% - 54px)",
-                        },
-                    }}
-                    PaperProps={{
-                        sx: {
-                            width: SIDEBAR_WIDTH,
-                            overflowX: "hidden",
-                            backgroundColor: "#FFFFFF",
-                            border: `1px solid ${BORDER}`,
-                            borderRadius: "24px",
-                            boxShadow: PAPER_SHADOW,
-                        },
-                    }}
-                >
-                    <SidebarContent />
-                </Drawer>
-            </Box>
-            <Drawer
-                anchor="left"
-                open={mobileOpen}
-                onClose={onDrawerToggle}
-                variant="temporary"
-                ModalProps={{ keepMounted: true }}
-                sx={{
-                    display: { xs: "block", md: "none" },
-                    "& .MuiDrawer-paper": {
-                        width: SIDEBAR_WIDTH,
-                        borderRight: "none",
-                        overflowX: "hidden",
-                        backgroundColor: "#FFFFFF",
-                        boxShadow: PAPER_SHADOW,
+                    display: "flex",
+                    flexDirection: "column",
+                    flex: 1,
+                    minHeight: 0,
+                    overflowY: "auto",
+                    overflowX: "hidden",
+                    overscrollBehavior: "contain",
+                    px: collapsed ? 1.5 : 2,
+                    pt: 1,
+                    pb: 2,
+                    gap: 2.5,
+                    [SHORT_SCREEN]: { pb: 1, gap: 1.5 },
+                    "&::-webkit-scrollbar": { width: "6px" },
+                    "&::-webkit-scrollbar-thumb": {
+                        backgroundColor: alpha(theme.palette.common.white, 0.3),
+                        borderRadius: 3,
                     },
                 }}
             >
-                <SidebarContent onNavigate={onDrawerToggle} onClose={onDrawerToggle} />
-            </Drawer>
+                <SidebarNavigation sections={sections} collapsed={collapsed} onNavigate={onNavigate} />
+                {!collapsed && <VersiculoCard />}
+            </Box>
         </>
+    );
+
+    if (isMobile) {
+        return (
+            <Drawer
+                variant="temporary"
+                open={mobileOpen}
+                onClose={onClose}
+                transitionDuration={duration}
+                ModalProps={{ keepMounted: true }}
+                PaperProps={{
+                    id: "menu-lateral",
+                    role: "dialog",
+                    "aria-modal": true,
+                    "aria-label": "Menu principal",
+                    sx: { ...panelStyle, width: SIDEBAR_WIDTH, maxWidth: "100%" },
+                }}
+            >
+                {content}
+            </Drawer>
+        );
+    }
+
+    return (
+        <Paper
+            component="aside"
+            elevation={0}
+            sx={{
+                ...panelStyle,
+                display: { xs: "none", md: "flex" },
+                flexDirection: "column",
+                flexShrink: 0,
+                alignSelf: "flex-start",
+                position: "sticky",
+                top: "var(--shell-gap)",
+                height: "calc(100dvh - 2 * var(--shell-gap))",
+                width: collapsed ? COLLAPSED_WIDTH : SIDEBAR_WIDTH,
+                transition: theme.transitions.create("width", { duration }),
+                borderRadius: 6,
+            }}
+        >
+            {content}
+        </Paper>
     );
 }

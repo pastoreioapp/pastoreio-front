@@ -4,6 +4,8 @@ import { Box, Tooltip, Typography } from "@mui/material";
 import type { HistoricoEncontroDto } from "@/modules/celulas/application/dashboard-dtos";
 import { BRAND } from "../lib/tokens";
 import { formatarDataCurta, formatarDataExtensa } from "@/ui/utils/datas";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 type Props = {
     historico: HistoricoEncontroDto[];
@@ -62,7 +64,7 @@ export function MiniChart({ historico }: Props) {
                                     textAlign: "center",
                                     fontSize: "0.7rem",
                                     fontWeight: eUltimo ? 700 : 600,
-                                    color: eUltimo ? BRAND : "#2F323A",
+                                    color: eUltimo ? BRAND : theme.palette.text.title,
                                     lineHeight: 1,
                                     mb: "3px",
                                     pointerEvents: "none",
@@ -82,7 +84,7 @@ export function MiniChart({ historico }: Props) {
                                         borderRadius: "3px 3px 0 0",
                                         bgcolor: eUltimo
                                             ? BRAND
-                                            : "rgba(94, 121, 179, 0.25)",
+                                            : alpha(theme.palette.primary.main, 0.25),
                                         transition: "background-color 0.2s ease",
                                         cursor: "default",
                                     }}
@@ -100,7 +102,7 @@ export function MiniChart({ historico }: Props) {
                         right: 0,
                         bottom: `${mediaPct}%`,
                         height: 0,
-                        borderBottom: "1.5px dashed rgba(94, 121, 179, 0.35)",
+                        borderBottom: `1.5px dashed ${alpha(theme.palette.primary.main, 0.35)}`,
                         zIndex: 0,
                         pointerEvents: "none",
                     }}
@@ -145,7 +147,7 @@ export function MiniChart({ historico }: Props) {
                                 <Box
                                     sx={{
                                         bgcolor: BRAND,
-                                        color: "#fff",
+                                        color: theme.palette.common.white,
                                         fontSize: "0.55rem",
                                         fontWeight: 700,
                                         textTransform: "uppercase",

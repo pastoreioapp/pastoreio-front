@@ -6,6 +6,7 @@ import { IconPlus } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 import type { MembroDaCelulaListItemDto } from "@/modules/celulas/application/dtos";
 import { MembroListItem } from "./membroListItem";
+import { theme } from "@/ui/utils/theme";
 
 export function Filtro({
     data,
@@ -53,19 +54,19 @@ export function Filtro({
                         height: "40px",
                         "& .MuiOutlinedInput-root": {
                             height: "40px",
-                            backgroundColor: "#F8F8F8",
+                            backgroundColor: theme.palette.surface.input,
                             borderRadius: 2,
                             "& fieldset": {
-                                borderColor: "#F5F5F5",
+                                borderColor: theme.palette.border.input,
                             },
                             "&:hover fieldset": {
-                                borderColor: "#E0E0E0",
+                                borderColor: theme.palette.border.hover,
                             },
                             "&.Mui-focused fieldset": {
-                                borderColor: "#5E79B3",
+                                borderColor: theme.palette.primary.main,
                             },
                             "& .MuiInputBase-input::placeholder": {
-                                color: "#929EAE",
+                                color: theme.palette.text.placeholder,
                                 opacity: 1,
                                 fontSize: ".9rem",
                             },
@@ -78,7 +79,7 @@ export function Filtro({
                                     sx={{
                                         width: 24,
                                         height: 24,
-                                        color: "#929EAE",
+                                        color: theme.palette.text.placeholder,
                                     }}
                                 />
                             </InputAdornment>
@@ -90,10 +91,10 @@ export function Filtro({
                     sx={{
                         width: 40,
                         height: 40,
-                        bgcolor: "#5E79B3",
-                        color: "#fff",
+                        bgcolor: theme.palette.primary.main,
+                        color: theme.palette.common.white,
                         borderRadius: 2,
-                        "&:hover": { bgcolor: "#4A6499" },
+                        "&:hover": { bgcolor: theme.palette.primary.dark },
                     }}
                 >
                     <IconPlus size={20} />
@@ -122,11 +123,11 @@ export function Filtro({
                         width: "6px",
                     },
                     "&::-webkit-scrollbar-thumb": {
-                        backgroundColor: "#C9C9C9",
+                        backgroundColor: theme.palette.surface.scrollbar,
                         borderRadius: "10px",
                     },
                     "&::-webkit-scrollbar-track": {
-                        backgroundColor: "#F5F5F5",
+                        backgroundColor: theme.palette.surface.muted,
                     },
                 }}
             >

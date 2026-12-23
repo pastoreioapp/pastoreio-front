@@ -3,6 +3,8 @@ import { IconArrowRight } from "@tabler/icons-react";
 import type { SaudeCelulaResult } from "@/modules/celulas/application/saude-dtos";
 import { FOCUS_OUTLINE } from "../lib/tokens";
 import { SAUDE_VARIANTES, variantePorClasse } from "../lib/saude-variantes";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 type Props = {
     titulo: string;
@@ -35,16 +37,16 @@ export function SaudeCelulaCard({
                 overflow: "visible",
                 borderRadius: 3,
                 background: tokens.background,
-                color: "#fff",
+                color: theme.palette.common.white,
                 p: { xs: 3, md: 3.5 },
                 height: "450px",
                 display: "flex",
                 flexDirection: "column",
-                boxShadow: "0 1px 3px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.06)",
+                boxShadow: `0 1px 3px ${alpha(theme.palette.common.black, 0.08)}, 0 8px 24px ${alpha(theme.palette.common.black, 0.06)}`,
                 transition: "transform 0.2s ease, box-shadow 0.2s ease",
                 "&:hover": {
                     transform: "translateY(-2px)",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.12), 0 8px 24px rgba(0,0,0,0.08)",
+                    boxShadow: `0 4px 12px ${alpha(theme.palette.common.black, 0.12)}, 0 8px 24px ${alpha(theme.palette.common.black, 0.08)}`,
                 },
             }}
         >

@@ -39,6 +39,8 @@ import type {
 } from "@/modules/celulas/application/dtos";
 import { useCelulas } from "../hooks/useCelulas";
 import { ModalCadastroCelula } from "./ModalCadastroCelula";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 const PAGE_SIZE = 10;
 const TODOS = "Todos";
@@ -50,11 +52,11 @@ const FILTER_SELECT_SX = {
   minWidth: { xs: "100%", sm: 160 },
   "& .MuiOutlinedInput-root": {
     height: 40,
-    backgroundColor: "#F8F8F8",
+    backgroundColor: theme.palette.surface.input,
     borderRadius: 2,
-    "& fieldset": { borderColor: "#F5F5F5" },
-    "&:hover fieldset": { borderColor: "#E0E0E0" },
-    "&.Mui-focused fieldset": { borderColor: "#5E79B3" },
+    "& fieldset": { borderColor: theme.palette.border.input },
+    "&:hover fieldset": { borderColor: theme.palette.border.hover },
+    "&.Mui-focused fieldset": { borderColor: theme.palette.primary.main },
   },
   "& .MuiInputLabel-root": {
     fontSize: "0.9rem",
@@ -75,8 +77,8 @@ function StatusBadge({ ativa }: { ativa: boolean }) {
       sx={{
         fontWeight: 600,
         fontSize: "0.75rem",
-        bgcolor: ativa ? "rgba(46, 125, 50, 0.12)" : "rgba(211, 47, 47, 0.12)",
-        color: ativa ? "#2E7D32" : "#C62828",
+        bgcolor: ativa ? alpha(theme.palette.status.successDark, 0.12) : alpha(theme.palette.status.danger, 0.12),
+        color: ativa ? theme.palette.status.successDark : theme.palette.status.dangerDark,
         borderRadius: 2,
       }}
     />
@@ -169,11 +171,11 @@ export function CelulasScreen() {
       }}
     >
       <Typography
-        component="h1"
+        component="h2"
         sx={{
-          fontSize: { xs: "1.25rem", md: "1.5rem" },
+          fontSize: { xs: "1.1rem", md: "1.25rem" },
           fontWeight: 700,
-          color: "#000",
+          color: theme.palette.text.primary,
           mb: 3,
           flexShrink: 0,
         }}
@@ -197,13 +199,13 @@ export function CelulasScreen() {
             minWidth: { xs: "100%", md: 240 },
             "& .MuiOutlinedInput-root": {
               height: 40,
-              backgroundColor: "#F8F8F8",
+              backgroundColor: theme.palette.surface.input,
               borderRadius: 2,
-              "& fieldset": { borderColor: "#F5F5F5" },
-              "&:hover fieldset": { borderColor: "#E0E0E0" },
-              "&.Mui-focused fieldset": { borderColor: "#5E79B3" },
+              "& fieldset": { borderColor: theme.palette.border.input },
+              "&:hover fieldset": { borderColor: theme.palette.border.hover },
+              "&.Mui-focused fieldset": { borderColor: theme.palette.primary.main },
               "& .MuiInputBase-input::placeholder": {
-                color: "#929EAE",
+                color: theme.palette.text.placeholder,
                 opacity: 1,
                 fontSize: ".9rem",
               },
@@ -212,7 +214,7 @@ export function CelulasScreen() {
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <Search sx={{ width: 24, height: 24, color: "#929EAE" }} />
+                <Search sx={{ width: 24, height: 24, color: theme.palette.text.placeholder }} />
               </InputAdornment>
             ),
           }}
@@ -263,11 +265,11 @@ export function CelulasScreen() {
             height: 40,
             px: 2.5,
             borderRadius: 2,
-            bgcolor: "#5E79B3",
+            bgcolor: theme.palette.primary.main,
             textTransform: "none",
             fontWeight: 600,
             whiteSpace: "nowrap",
-            "&:hover": { bgcolor: "#4A6499" },
+            "&:hover": { bgcolor: theme.palette.primary.dark },
           }}
         >
           Nova Célula
@@ -293,7 +295,7 @@ export function CelulasScreen() {
                     fontWeight: 700,
                     fontSize: "0.8rem",
                     color: "text.secondary",
-                    borderBottom: "1px solid #ECECEC",
+                    borderBottom: `1px solid ${theme.palette.border.main}`,
                     whiteSpace: "nowrap",
                   }}
                 >
@@ -317,22 +319,22 @@ export function CelulasScreen() {
                   key={celula.id}
                   hover
                   sx={{
-                    "& td": { borderBottom: "1px solid #ECECEC" },
+                    "& td": { borderBottom: `1px solid ${theme.palette.border.main}` },
                   }}
                 >
-                  <TableCell sx={{ fontWeight: 600, color: "#000" }}>
+                  <TableCell sx={{ fontWeight: 600, color: theme.palette.text.primary }}>
                     {celula.nome}
                   </TableCell>
-                  <TableCell sx={{ color: "#000" }}>
+                  <TableCell sx={{ color: theme.palette.text.primary }}>
                     {celula.liderNome ?? "—"}
                   </TableCell>
-                  <TableCell sx={{ color: "#000" }}>
+                  <TableCell sx={{ color: theme.palette.text.primary }}>
                     {celula.rede ?? "—"}
                   </TableCell>
                   <TableCell>
                     <StatusBadge ativa={celula.ativa} />
                   </TableCell>
-                  <TableCell sx={{ color: "#000" }}>
+                  <TableCell sx={{ color: theme.palette.text.primary }}>
                     {celula.totalMembros}
                   </TableCell>
                   <TableCell>
@@ -342,7 +344,7 @@ export function CelulasScreen() {
                         onClick={() => router.push(`/celulas/${celula.id}`)}
                         sx={{
                           borderRadius: 1.5,
-                          color: "#5E79B3",
+                          color: theme.palette.primary.main,
                           fontSize: "0.8rem",
                           gap: 0.5,
                           px: 1,
@@ -364,7 +366,7 @@ export function CelulasScreen() {
                         onClick={emBreve}
                         sx={{
                           borderRadius: 1.5,
-                          color: "#5E79B3",
+                          color: theme.palette.primary.main,
                           fontSize: "0.8rem",
                           gap: 0.5,
                           px: 1,
@@ -417,8 +419,8 @@ export function CelulasScreen() {
               borderRadius: 1.5,
             },
             "& .Mui-selected": {
-              bgcolor: "#5E79B3 !important",
-              color: "#fff",
+              bgcolor: `${theme.palette.primary.main} !important`,
+              color: theme.palette.common.white,
             },
           }}
         />

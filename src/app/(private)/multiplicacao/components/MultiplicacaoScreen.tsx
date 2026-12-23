@@ -35,6 +35,8 @@ import {
 } from "@/app/actions/multiplicacao";
 import { useMultiplicacao } from "../hooks/useMultiplicacao";
 import { ModalCadastroMultiplicacao } from "./ModalCadastroMultiplicacao";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 const STATUS_LABEL: Record<StatusMultiplicacao, string> = {
   [StatusMultiplicacao.EM_PLANEJAMENTO]: "Em planejamento",
@@ -181,7 +183,7 @@ export function MultiplicacaoScreen() {
         }}
       >
         <Box>
-          <Typography sx={{ fontSize: "1.35rem", fontWeight: 800, color: "#111827" }}>
+          <Typography sx={{ fontSize: "1.35rem", fontWeight: 800, color: theme.palette.text.heading }}>
             Multiplicacao da celula
           </Typography>
           <Typography sx={{ color: "text.secondary", fontSize: "0.95rem", mt: 0.5 }}>
@@ -197,8 +199,8 @@ export function MultiplicacaoScreen() {
           }}
           disabled={membros.length === 0 || celulaId == null}
           sx={{
-            bgcolor: "#5E79B3",
-            "&:hover": { bgcolor: "#4A6499" },
+            bgcolor: theme.palette.primary.main,
+            "&:hover": { bgcolor: theme.palette.primary.dark },
             borderRadius: 2,
             fontWeight: 700,
             textTransform: "none",
@@ -231,14 +233,14 @@ export function MultiplicacaoScreen() {
           variant="outlined"
           sx={{
             borderRadius: 2,
-            borderColor: "#ECECEC",
+            borderColor: theme.palette.border.main,
             p: { xs: 3, md: 4 },
             textAlign: "center",
-            bgcolor: "#FAFBFC",
+            bgcolor: theme.palette.surface.subtle,
           }}
         >
-          <IconUsersGroup size={44} stroke={1.5} color="#5E79B3" />
-          <Typography sx={{ mt: 1.5, fontWeight: 700, color: "#111827" }}>
+          <IconUsersGroup size={44} stroke={1.5} color={theme.palette.primary.main} />
+          <Typography sx={{ mt: 1.5, fontWeight: 700, color: theme.palette.text.heading }}>
             Nenhuma multiplicacao registrada
           </Typography>
           <Typography sx={{ mt: 0.5, color: "text.secondary", fontSize: "0.9rem" }}>
@@ -261,7 +263,7 @@ export function MultiplicacaoScreen() {
               <Paper
                 key={multiplicacao.id}
                 variant="outlined"
-                sx={{ borderRadius: 2, borderColor: "#ECECEC", p: 2.5 }}
+                sx={{ borderRadius: 2, borderColor: theme.palette.border.main, p: 2.5 }}
               >
                 <Box
                   sx={{
@@ -272,7 +274,7 @@ export function MultiplicacaoScreen() {
                   }}
                 >
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography sx={{ fontWeight: 800, color: "#111827" }}>
+                    <Typography sx={{ fontWeight: 800, color: theme.palette.text.heading }}>
                       {multiplicacao.celulaDestinoNome ??
                         multiplicacao.nomeCelulaDestino ??
                         "Nova celula planejada"}
@@ -295,8 +297,8 @@ export function MultiplicacaoScreen() {
                       sx={{
                         height: 8,
                         borderRadius: 999,
-                        bgcolor: "#EEF2F7",
-                        "& .MuiLinearProgress-bar": { bgcolor: "#5E79B3" },
+                        bgcolor: theme.palette.surface.progressTrack,
+                        "& .MuiLinearProgress-bar": { bgcolor: theme.palette.primary.main },
                       }}
                     />
                     <Stack direction="row" gap={1} flexWrap="wrap" sx={{ mt: 1.5 }}>
@@ -327,8 +329,8 @@ export function MultiplicacaoScreen() {
                           disabled={processandoId === multiplicacao.id}
                           onClick={() => void handleSolicitarAnalise(multiplicacao.id)}
                           sx={{
-                            bgcolor: "#5E79B3",
-                            "&:hover": { bgcolor: "#4A6499" },
+                            bgcolor: theme.palette.primary.main,
+                            "&:hover": { bgcolor: theme.palette.primary.dark },
                             borderRadius: 2,
                             fontWeight: 700,
                             textTransform: "none",
@@ -390,7 +392,7 @@ export function MultiplicacaoScreen() {
                       label={membro.nome ?? `Membro #${membro.membroId}`}
                       variant="outlined"
                       color={membro.liderNovaCelula ? "primary" : "default"}
-                      sx={{ borderColor: "#E5E7EB", maxWidth: "100%" }}
+                      sx={{ borderColor: theme.palette.border.neutral, maxWidth: "100%" }}
                     />
                   ))}
                 </Box>
@@ -472,7 +474,7 @@ function StatusProgress({ status }: { status: StatusMultiplicacao }) {
             right: "12.5%",
             height: 3,
             borderRadius: 999,
-            bgcolor: "#E5E7EB",
+            bgcolor: theme.palette.border.neutral,
           },
         }}
       >
@@ -495,7 +497,7 @@ function StatusProgress({ status }: { status: StatusMultiplicacao }) {
             >
               <Typography
                 sx={{
-                  color: active ? "#111827" : "text.secondary",
+                  color: active ? theme.palette.text.heading : "text.secondary",
                   fontSize: "0.76rem",
                   fontWeight: active ? 800 : 700,
                   lineHeight: 1.2,
@@ -513,14 +515,14 @@ function StatusProgress({ status }: { status: StatusMultiplicacao }) {
                   mt: 0.75,
                   display: "grid",
                   placeItems: "center",
-                  bgcolor: completed || active ? "#22C55E" : "#D1D5DB",
-                  color: "#fff",
+                  bgcolor: completed || active ? theme.palette.status.completed : theme.palette.border.disabled,
+                  color: theme.palette.common.white,
                   fontSize: "0.82rem",
                   fontWeight: 800,
-                  border: "3px solid #fff",
+                  border: `3px solid ${theme.palette.common.white}`,
                   boxShadow: active
-                    ? "0 0 0 3px rgba(34, 197, 94, 0.18)"
-                    : "0 1px 3px rgba(17, 24, 39, 0.12)",
+                    ? `0 0 0 3px ${alpha(theme.palette.status.completed, 0.18)}`
+                    : `0 1px 3px ${alpha(theme.palette.text.heading, 0.12)}`,
                 }}
               >
                 {completed ? "✓" : index + 1}
@@ -532,14 +534,14 @@ function StatusProgress({ status }: { status: StatusMultiplicacao }) {
                   py: 0.35,
                   borderRadius: 1,
                   bgcolor: active
-                    ? "#FEF3C7"
+                    ? theme.palette.status.pendingBg
                     : completed
-                      ? "#DCFCE7"
-                      : "#F3F4F6",
+                      ? theme.palette.status.completedBg
+                      : theme.palette.surface.chip,
                   color: active
-                    ? "#92400E"
+                    ? theme.palette.status.pendingText
                     : completed
-                      ? "#166534"
+                      ? theme.palette.status.completedText
                       : "text.secondary",
                   fontSize: "0.7rem",
                   fontWeight: 800,
@@ -560,12 +562,12 @@ function ResumoCard({ label, value }: { label: string; value: number }) {
   return (
     <Paper
       variant="outlined"
-      sx={{ borderRadius: 2, borderColor: "#ECECEC", p: 2, bgcolor: "#FAFBFC" }}
+      sx={{ borderRadius: 2, borderColor: theme.palette.border.main, p: 2, bgcolor: theme.palette.surface.subtle }}
     >
       <Typography sx={{ color: "text.secondary", fontSize: "0.78rem", fontWeight: 700 }}>
         {label}
       </Typography>
-      <Typography sx={{ color: "#111827", fontSize: "1.7rem", fontWeight: 800, mt: 0.5 }}>
+      <Typography sx={{ color: theme.palette.text.heading, fontSize: "1.7rem", fontWeight: 800, mt: 0.5 }}>
         {value}
       </Typography>
     </Paper>

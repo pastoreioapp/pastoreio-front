@@ -16,6 +16,7 @@ import dayjs, { Dayjs } from "dayjs";
 import "dayjs/locale/pt-br";
 import { PapelCelula } from "@/modules/celulas/domain/papel-celula";
 import { getFuncaoLabel } from "../../../lib/getFuncaoLabel";
+import { theme } from "@/ui/utils/theme";
 
 export const applyPhoneMask = (value: string) => {
     const cleaned = value.replace(/\D/g, "");
@@ -32,14 +33,14 @@ const SectionTitle = ({ title }: { title: string }) => (
             sx={{
                 width: 4,
                 height: 20,
-                bgcolor: "#3b5998",
+                bgcolor: theme.palette.primary.main,
                 mr: 1.5,
                 borderRadius: 1,
             }}
         />
         <Typography
             variant="subtitle1"
-            sx={{ color: "#3b5998", fontWeight: 700 }}
+            sx={{ color: theme.palette.primary.main, fontWeight: 700 }}
         >
             {title}
         </Typography>
@@ -66,7 +67,7 @@ const CustomInput = ({
             sx={{
                 fontSize: "0.75rem",
                 fontWeight: 700,
-                color: error ? "#d32f2f" : "#4B5563",
+                color: error ? theme.palette.status.danger : theme.palette.text.body,
                 mb: 1,
                 textTransform: "uppercase",
             }}
@@ -91,29 +92,29 @@ const CustomInput = ({
                 helperText={helperText}
                 sx={{
                     "& .MuiOutlinedInput-root": {
-                        backgroundColor: "#F4F6F8",
+                        backgroundColor: theme.palette.surface.hover,
                         padding: "5px",
                         borderRadius: "8px",
                         "& fieldset": {
-                            border: error ? "1px solid #d32f2f" : "none",
+                            border: error ? `1px solid ${theme.palette.status.danger}` : "none",
                         },
                         "&:hover fieldset": {
-                            border: error ? "1px solid #d32f2f" : "none",
+                            border: error ? `1px solid ${theme.palette.status.danger}` : "none",
                         },
                         "&.Mui-focused fieldset": {
-                            border: error ? "1px solid #d32f2f" : "none",
+                            border: error ? `1px solid ${theme.palette.status.danger}` : "none",
                         },
                         "&.Mui-disabled": {
-                            backgroundColor: "#EEF1F5",
+                            backgroundColor: theme.palette.surface.avatar,
                             opacity: 0.75,
                             cursor: "not-allowed",
                         },
                     },
                     "& .MuiInputBase-input": {
-                        color: "#1F2937",
-                        "&::placeholder": { color: "#9CA3AF", opacity: 1 },
+                        color: theme.palette.text.dark,
+                        "&::placeholder": { color: theme.palette.text.hint, opacity: 1 },
                         "&.Mui-disabled": {
-                            WebkitTextFillColor: "#9CA3AF",
+                            WebkitTextFillColor: theme.palette.text.hint,
                             cursor: "not-allowed",
                         },
                     },
@@ -187,11 +188,11 @@ export function Dados({ data, onChange }: DadosProps) {
     };
 
     const selectStyles = {
-        backgroundColor: "#F4F6F8",
+        backgroundColor: theme.palette.surface.hover,
         padding: "5px",
         borderRadius: "8px",
         "& .MuiOutlinedInput-notchedOutline": { border: "none" },
-        color: "#4B5563",
+        color: theme.palette.text.body,
     };
 
     return (
@@ -239,7 +240,7 @@ export function Dados({ data, onChange }: DadosProps) {
                                     sx: {
                                         "& .MuiInputBase-root, & .MuiOutlinedInput-root, & .MuiPickersInputBase-root, & .MuiPickersOutlinedInput-root":
                                         {
-                                            backgroundColor: "#F4F6F8",
+                                            backgroundColor: theme.palette.surface.hover,
                                             borderRadius: "8px",
                                             minHeight: "48px",
                                             height: "48px",
@@ -248,38 +249,38 @@ export function Dados({ data, onChange }: DadosProps) {
 
                                             "& fieldset": {
                                                 border: errors.nascimento
-                                                    ? "1px solid #d32f2f"
+                                                    ? `1px solid ${theme.palette.status.danger}`
                                                     : "none",
                                             },
 
                                             "&:hover fieldset": {
                                                 border: errors.nascimento
-                                                    ? "1px solid #d32f2f"
+                                                    ? `1px solid ${theme.palette.status.danger}`
                                                     : "none",
                                             },
 
                                             "&.Mui-focused fieldset": {
                                                 border: errors.nascimento
-                                                    ? "1px solid #d32f2f"
+                                                    ? `1px solid ${theme.palette.status.danger}`
                                                     : "none",
                                             },
                                         },
 
                                         "& .MuiInputBase-input": {
-                                            color: "#1F2937",
+                                            color: theme.palette.text.dark,
                                             padding: "0 14px 0 16px",
                                             height: "100%",
                                             boxSizing: "border-box",
 
                                             "&::placeholder": {
-                                                color: "#9CA3AF",
+                                                color: theme.palette.text.hint,
                                                 opacity: 1,
                                             },
                                         },
 
                                         "& .MuiPickersInputBase-sectionsContainer":
                                         {
-                                            color: "#1F2937",
+                                            color: theme.palette.text.dark,
                                             padding: "0 14px 0 16px",
                                             height: "100%",
                                             display: "flex",
@@ -292,7 +293,7 @@ export function Dados({ data, onChange }: DadosProps) {
                                         },
 
                                         "& .MuiIconButton-root": {
-                                            color: "#6B7280",
+                                            color: theme.palette.text.muted,
                                             padding: "6px",
                                             mr: 0.5,
                                         },

@@ -1,4 +1,5 @@
 import { PapelCelula } from "@/modules/celulas/domain/papel-celula";
+import { theme } from "@/ui/utils/theme";
 
 const FUNCAO_LABELS: Record<PapelCelula, string> = {
     [PapelCelula.LIDER_CELULA]: "Líder de Célula",
@@ -8,13 +9,13 @@ const FUNCAO_LABELS: Record<PapelCelula, string> = {
 };
 
 const FUNCAO_CORES: Record<PapelCelula, { bgcolor: string; color: string }> = {
-    [PapelCelula.LIDER_CELULA]: { bgcolor: "#5E79B3", color: "#fff" },
-    [PapelCelula.AUXILIAR_CELULA]: { bgcolor: "#5E79B3", color: "#fff" },
-    [PapelCelula.MEMBRO]: { bgcolor: "#DCE8E6", color: "#1B212D" },
-    [PapelCelula.VISITANTE]: { bgcolor: "#FFE0B2", color: "#7A4B00" },
+    [PapelCelula.LIDER_CELULA]: { bgcolor: theme.palette.primary.main, color: theme.palette.common.white },
+    [PapelCelula.AUXILIAR_CELULA]: { bgcolor: theme.palette.primary.main, color: theme.palette.common.white },
+    [PapelCelula.MEMBRO]: { bgcolor: theme.palette.surface.sage, color: theme.palette.text.strong },
+    [PapelCelula.VISITANTE]: { bgcolor: theme.palette.visitor.chip, color: theme.palette.visitor.text },
 };
 
-const CORES_FALLBACK = { bgcolor: "#DCE8E6", color: "#1B212D" } as const;
+const CORES_FALLBACK = { bgcolor: theme.palette.surface.sage, color: theme.palette.text.strong } as const;
 
 export function getFuncaoCores(
     funcao: PapelCelula | null | undefined

@@ -38,6 +38,7 @@ import type {
 import { PapelCelula } from "@/modules/celulas/domain/papel-celula";
 import { parseStatusTurma, StatusTurma } from "@/modules/cursos/domain/status-turma";
 import { ModalHeader } from "@/ui/components/modal/ModalHeader";
+import { theme } from "@/ui/utils/theme";
 
 interface RegisterMembroProps {
     open: boolean;
@@ -431,8 +432,8 @@ export function RegisterMembro({
             sx={{
                 "& .MuiDialog-paper": {
                     borderRadius: 3,
-                    backgroundColor: "#fff",
-                    color: "#000",
+                    backgroundColor: theme.palette.background.paper,
+                    color: theme.palette.text.primary,
                     overflow: "hidden",
                 },
             }}
@@ -453,7 +454,7 @@ export function RegisterMembro({
                     sx={{
                         borderTop: 1,
                         borderBottom: 1,
-                        borderColor: "#c4c6d121",
+                        borderColor: theme.palette.border.faint,
                         px: 4,
                     }}
                 >
@@ -541,13 +542,13 @@ export function RegisterMembro({
             ) : null}
             <Box
                 sx={{
-                    backgroundColor: "#F4F6F8",
+                    backgroundColor: theme.palette.surface.hover,
                     px: 4,
                     py: 3,
                     display: "flex",
                     justifyContent: "flex-end",
                     gap: 2,
-                    borderTop: "1px solid #E5E7EB",
+                    borderTop: `1px solid ${theme.palette.border.neutral}`,
                 }}
             >
                 <Button
@@ -557,7 +558,7 @@ export function RegisterMembro({
                     sx={{
                         textTransform: "none",
                         fontWeight: 600,
-                        color: "#4B5563",
+                        color: theme.palette.text.body,
                     }}
                 >
                     Cancelar
@@ -567,7 +568,8 @@ export function RegisterMembro({
                     disabled={isSaving}
                     variant="contained"
                     sx={{
-                        backgroundColor: "#425B93",
+                        backgroundColor: theme.palette.primary.main,
+                        "&:hover": { backgroundColor: theme.palette.primary.dark },
                         textTransform: "none",
                         fontWeight: 600,
                         borderRadius: 2,

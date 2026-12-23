@@ -8,21 +8,27 @@ import {
 } from "@tabler/icons-react";
 import {
   APP_ROUTE_ACCESS,
-  AppRoutePath,
   hasRequiredRole,
+  type AppRoutePath,
   type RouteAccessConfig,
 } from "@/modules/controleacesso/domain/navigation";
-import React from "react";
+import type { ElementType } from "react";
 
-type MenuIconType = React.ElementType<{
+type MenuIconType = ElementType<{
   size?: string | number;
   stroke?: string | number;
   variant?: string;
 }>;
 
-export interface MenuItemType extends RouteAccessConfig {
+interface BaseMenuItem extends RouteAccessConfig {
   id: string;
   icon: MenuIconType;
+}
+
+export interface MenuItemType extends BaseMenuItem {
+  /** Título da rota, exibido no Header. Pode diferir do `title`, que é o nome no menu. */
+  headerTitle: string;
+  description: string;
 }
 
 export interface MenuSectionType {
@@ -39,18 +45,27 @@ const MENU_ITEM_ICONS: Record<AppRoutePath, MenuIconType> = {
   "/celulas": IconUsersGroup,
 };
 
-const MENU_SECTIONS: { title: string; hrefs: AppRoutePath[] }[] = [
+const MENU_SECTIONS: {
+  title: string;
+  items: { href: AppRoutePath; label?: string; description: string }[];
+}[] = [
   {
-    title: "Células",
-    hrefs: ["/dashboard","/membros", "/encontros", "/organograma", "/multiplicacao"],
+    title: "Minha célula",
+    items: [
+      { href: "/dashboard", label: "Visão geral", description: "Visão geral do rebanho" },
+      { href: "/membros", description: "Acompanhe as pessoas da sua célula" },
+      { href: "/encontros", description: "Registre encontros e frequências" },
+      { href: "/organograma", description: "Veja a estrutura da sua célula" },
+      { href: "/multiplicacao", description: "Planeje a formação de novas células" },
+    ],
   },
   {
     title: "Secretaria",
-    hrefs: [ "/celulas"]
+    items: [{ href: "/celulas", label: "Gerenciar células", description: "Consulte e cadastre células" }],
   },
 ];
 
-export const Menuitems: MenuItemType[] = APP_ROUTE_ACCESS.map((route) => ({
+const Menuitems: BaseMenuItem[] = APP_ROUTE_ACCESS.map((route) => ({
   id: route.href,
   title: route.title,
   href: route.href,
@@ -58,9 +73,9 @@ export const Menuitems: MenuItemType[] = APP_ROUTE_ACCESS.map((route) => ({
   icon: MENU_ITEM_ICONS[route.href],
 }));
 
-export function getAccessibleMenuItems(
+function getAccessibleMenuItems(
   userRoles: readonly string[] | undefined,
-): MenuItemType[] {
+): BaseMenuItem[] {
   return Menuitems.filter((item) =>
     hasRequiredRole(userRoles, item.allowedRoles),
   );
@@ -69,19 +84,27 @@ export function getAccessibleMenuItems(
 export function getAccessibleMenuSections(
   userRoles: readonly string[] | undefined,
 ): MenuSectionType[] {
-  const accessibleItems = getAccessibleMenuItems(userRoles);
+  const byPath = new Map(
+    getAccessibleMenuItems(userRoles).map((item) => [item.href, item]),
+  );
 
-  return MENU_SECTIONS.map((section) => ({
-    title: section.title,
-    items: accessibleItems.filter((item) => section.hrefs.includes(item.href)),
+  return MENU_SECTIONS.map(({ title, items }) => ({
+    title,
+    items: items.flatMap(({ href, label, description }) => {
+      const item = byPath.get(href);
+      return item
+        ? [{ ...item, title: label ?? item.title, headerTitle: item.title, description }]
+        : [];
+    }),
   })).filter((section) => section.items.length > 0);
 }
 
-export function getAccessibleMenuItemByPath(
+/** Item do menu correspondente à rota atual. */
+export function getCurrentPage(
   pathname: string,
   userRoles: readonly string[] | undefined,
 ): MenuItemType | undefined {
-  return getAccessibleMenuItems(userRoles).find(
-    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
-  );
+  return getAccessibleMenuSections(userRoles)
+    .flatMap(({ items }) => items)
+    .find(({ href }) => pathname === href || pathname.startsWith(`${href}/`));
 }

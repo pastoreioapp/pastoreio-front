@@ -7,52 +7,53 @@ import { Handle, Position } from "reactflow";
 import type { NodeProps } from "reactflow";
 import { ORGANOGRAMA_CARD_WIDTH } from "../lib/layout";
 import type { OrganogramaNodeData } from "../lib/types";
+import { theme } from "@/ui/utils/theme";
 
 function getNodePalette(data: OrganogramaNodeData) {
     if (data.isLeader) {
         return {
-            cardBg: "#5E79B3",
-            textColor: "#FFFFFF",
-            avatarBg: "#F5F5F5",
-            avatarColor: "#5E79B3",
-            avatarBorder: "#DBDBDB",
-            chipBg: "#DCE8E6",
-            chipColor: "#1B212D",
+            cardBg: theme.palette.primary.main,
+            textColor: theme.palette.common.white,
+            avatarBg: theme.palette.surface.muted,
+            avatarColor: theme.palette.primary.main,
+            avatarBorder: theme.palette.border.avatar,
+            chipBg: theme.palette.surface.sage,
+            chipColor: theme.palette.text.strong,
         };
     }
 
     if (data.isAuxiliar) {
         return {
-            cardBg: "#DCE8E6",
-            textColor: "#1B212D",
-            avatarBg: "#5E79B3",
-            avatarColor: "#FFFFFF",
-            avatarBorder: "#DCE8E6",
-            chipBg: "#5E79B3",
-            chipColor: "#FFFFFF",
+            cardBg: theme.palette.surface.sage,
+            textColor: theme.palette.text.strong,
+            avatarBg: theme.palette.primary.main,
+            avatarColor: theme.palette.common.white,
+            avatarBorder: theme.palette.surface.sage,
+            chipBg: theme.palette.primary.main,
+            chipColor: theme.palette.common.white,
         };
     }
 
     if (data.isVisitante) {
         return {
-            cardBg: "#FFF4E5",
-            textColor: "#7A4B00",
-            avatarBg: "#FFB74D",
-            avatarColor: "#FFFFFF",
-            avatarBorder: "#FFE0B2",
-            chipBg: "#FFE0B2",
-            chipColor: "#7A4B00",
+            cardBg: theme.palette.visitor.bg,
+            textColor: theme.palette.visitor.text,
+            avatarBg: theme.palette.visitor.main,
+            avatarColor: theme.palette.common.white,
+            avatarBorder: theme.palette.visitor.chip,
+            chipBg: theme.palette.visitor.chip,
+            chipColor: theme.palette.visitor.text,
         };
     }
 
     return {
-        cardBg: "#F5F5F5",
-        textColor: "#1B212D",
-        avatarBg: "#5E79B3",
-        avatarColor: "#FFFFFF",
-        avatarBorder: "#DCE8E6",
-        chipBg: "#DCE8E6",
-        chipColor: "#1B212D",
+        cardBg: theme.palette.surface.muted,
+        textColor: theme.palette.text.strong,
+        avatarBg: theme.palette.primary.main,
+        avatarColor: theme.palette.common.white,
+        avatarBorder: theme.palette.surface.sage,
+        chipBg: theme.palette.surface.sage,
+        chipColor: theme.palette.text.strong,
     };
 }
 

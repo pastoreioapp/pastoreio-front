@@ -2,6 +2,8 @@ import { CheckCircle } from "@mui/icons-material";
 import { Box, Checkbox, CircularProgress, Paper, Stack, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { IconCheck } from "@tabler/icons-react";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 function AnelProgresso({
     valor,
@@ -22,7 +24,7 @@ function AnelProgresso({
                 value={100}
                 size={56}
                 thickness={3}
-                sx={{ color: "#EAEEF2", position: "absolute" }}
+                sx={{ color: theme.palette.border.inactive, position: "absolute" }}
             />
             <CircularProgress
                 variant="determinate"
@@ -89,9 +91,9 @@ export function EtapaCard({
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                bgcolor: isConcluida ? "#F1F8F1" : "#FAFBFC",
+                bgcolor: isConcluida ? theme.palette.status.successBg : theme.palette.surface.subtle,
                 border: isConcluida ? "2px solid" : "1px solid",
-                borderColor: isConcluida ? "#7fb77e4d" : "divider",
+                borderColor: isConcluida ? alpha(theme.palette.success.main, 0.3) : "divider",
                 p: 3,
                 transition: "border-color 0.3s, background-color 0.3s",
             }}
@@ -145,7 +147,7 @@ export function EtapaCard({
                                 <Box
                                     sx={{
                                         border: "1.5px solid",
-                                        borderColor: "#C5C5C5",
+                                        borderColor: theme.palette.border.strong,
                                         width: 16,
                                         height: 16,
                                         borderRadius: "4px",

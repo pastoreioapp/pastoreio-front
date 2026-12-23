@@ -19,6 +19,8 @@ import {
 } from "@tabler/icons-react";
 import type { Encontro } from "@/modules/celulas/domain/encontro";
 import type { Frequencia as FrequenciaDomain } from "@/modules/celulas/domain/frequencia";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 type Situacao = "Presente" | "Justificado" | "Faltou";
 type FiltroAtivo = "todos" | "presentes" | "justificados" | "faltas";
@@ -30,20 +32,20 @@ const SITUACAO_CONFIG: Record<
 > = {
     Presente: {
         label: "Presente",
-        cor: "#16A34A",
-        bgCor: "rgba(22, 163, 74, 0.1)",
+        cor: theme.palette.status.present,
+        bgCor: alpha(theme.palette.status.present, 0.1),
         Icon: IconCircleCheckFilled,
     },
     Justificado: {
         label: "Justificado",
-        cor: "#F59E0B",
-        bgCor: "rgba(245, 158, 11, 0.1)",
+        cor: theme.palette.status.justified,
+        bgCor: alpha(theme.palette.status.justified, 0.1),
         Icon: IconAlertCircleFilled,
     },
     Faltou: {
         label: "Faltou",
-        cor: "#EF4444",
-        bgCor: "rgba(239, 68, 68, 0.1)",
+        cor: theme.palette.status.absent,
+        bgCor: alpha(theme.palette.status.absent, 0.1),
         Icon: IconCircleXFilled,
     },
 };
@@ -105,7 +107,7 @@ export function Frequencia({ data }: { data: Encontro["frequencia"] }) {
         return (
             <Box
                 sx={{
-                    border: "2px dashed #DEE3EA",
+                    border: `2px dashed ${theme.palette.border.dashed}`,
                     borderRadius: 3,
                     py: 6,
                     px: 3,
@@ -119,7 +121,7 @@ export function Frequencia({ data }: { data: Encontro["frequencia"] }) {
                     mx: "auto",
                 }}
             >
-                <IconUsersGroup size={48} stroke={1.5} color="#5A6A85" />
+                <IconUsersGroup size={48} stroke={1.5} color={theme.palette.text.secondary} />
                 <Typography sx={{ color: "text.secondary", fontSize: "16px" }}>
                     Nenhum registro de frequência para este encontro.
                 </Typography>
@@ -144,8 +146,8 @@ export function Frequencia({ data }: { data: Encontro["frequencia"] }) {
                     titulo="Total"
                     valor={totais.total}
                     icone={<IconUsersGroup size={18} />}
-                    cor="#5E79B3"
-                    bgCor="rgba(94, 121, 179, 0.1)"
+                    cor={theme.palette.primary.main}
+                    bgCor={alpha(theme.palette.primary.main, 0.1)}
                 />
                 <ResumoCard
                     titulo="Presentes"
@@ -191,7 +193,7 @@ export function Frequencia({ data }: { data: Encontro["frequencia"] }) {
                     <Typography
                         sx={{
                             fontSize: "0.85rem",
-                            color: "#000",
+                            color: theme.palette.text.primary,
                             fontWeight: 700,
                         }}
                     >
@@ -205,7 +207,7 @@ export function Frequencia({ data }: { data: Encontro["frequencia"] }) {
                     aria-valuemax={100}
                     sx={{
                         height: 6,
-                        bgcolor: "#F5F5F5",
+                        bgcolor: theme.palette.surface.muted,
                         borderRadius: 999,
                         overflow: "hidden",
                     }}
@@ -214,7 +216,7 @@ export function Frequencia({ data }: { data: Encontro["frequencia"] }) {
                         sx={{
                             height: "100%",
                             width: `${totais.taxaPresenca}%`,
-                            bgcolor: "#5E79B3",
+                            bgcolor: theme.palette.primary.main,
                             transition: "width 0.3s ease",
                         }}
                     />
@@ -232,15 +234,15 @@ export function Frequencia({ data }: { data: Encontro["frequencia"] }) {
                     sx={{
                         "& .MuiOutlinedInput-root": {
                             height: "40px",
-                            backgroundColor: "#F8F8F8",
+                            backgroundColor: theme.palette.surface.input,
                             borderRadius: 2,
-                            "& fieldset": { borderColor: "#F5F5F5" },
-                            "&:hover fieldset": { borderColor: "#E0E0E0" },
+                            "& fieldset": { borderColor: theme.palette.border.input },
+                            "&:hover fieldset": { borderColor: theme.palette.border.hover },
                             "&.Mui-focused fieldset": {
-                                borderColor: "#5E79B3",
+                                borderColor: theme.palette.primary.main,
                             },
                             "& .MuiInputBase-input::placeholder": {
-                                color: "#929EAE",
+                                color: theme.palette.text.placeholder,
                                 opacity: 1,
                                 fontSize: ".9rem",
                             },
@@ -253,7 +255,7 @@ export function Frequencia({ data }: { data: Encontro["frequencia"] }) {
                                     sx={{
                                         width: 22,
                                         height: 22,
-                                        color: "#929EAE",
+                                        color: theme.palette.text.placeholder,
                                     }}
                                 />
                             </InputAdornment>
@@ -304,8 +306,8 @@ export function Frequencia({ data }: { data: Encontro["frequencia"] }) {
                 sx={{
                     borderRadius: 3,
                     overflow: "hidden",
-                    bgcolor: "#fff",
-                    borderColor: "#ECECEC",
+                    bgcolor: theme.palette.background.paper,
+                    borderColor: theme.palette.border.main,
                 }}
             >
                 {itensVisiveis.length === 0 ? (
@@ -363,10 +365,10 @@ function FrequenciaItem({
                 gap: 1.5,
                 px: { xs: 1.5, sm: 2.5 },
                 py: 1.5,
-                borderBottom: isUltimo ? "none" : "1px solid #ECECEC",
+                borderBottom: isUltimo ? "none" : `1px solid ${theme.palette.border.main}`,
                 transition: "background-color 0.15s ease",
                 "&:hover": {
-                    bgcolor: "rgba(94, 121, 179, 0.03)",
+                    bgcolor: alpha(theme.palette.primary.main, 0.03),
                 },
             }}
         >
@@ -374,7 +376,7 @@ function FrequenciaItem({
                 <Typography
                     sx={{
                         fontSize: "0.95rem",
-                        color: "#000",
+                        color: theme.palette.text.primary,
                         fontWeight: 500,
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -473,8 +475,8 @@ function ResumoCard({
                 display: "flex",
                 alignItems: "center",
                 gap: 1.25,
-                bgcolor: "#fff",
-                borderColor: "#ECECEC",
+                bgcolor: theme.palette.background.paper,
+                borderColor: theme.palette.border.main,
             }}
         >
             <Box
@@ -509,7 +511,7 @@ function ResumoCard({
                     sx={{
                         fontSize: "1.4rem",
                         fontWeight: 700,
-                        color: "#000",
+                        color: theme.palette.text.primary,
                         lineHeight: 1.2,
                     }}
                 >
@@ -533,7 +535,7 @@ function FiltroChip({
     cor?: string;
     onClick: () => void;
 }) {
-    const corBase = cor ?? "#5E79B3";
+    const corBase = cor ?? theme.palette.primary.main;
     return (
         <Chip
             label={`${label} · ${contagem}`}
@@ -545,12 +547,12 @@ function FiltroChip({
                 height: 30,
                 borderRadius: 999,
                 cursor: "pointer",
-                bgcolor: ativo ? corBase : "#F5F5F5",
-                color: ativo ? "#fff" : "text.secondary",
-                border: ativo ? `1px solid ${corBase}` : "1px solid #ECECEC",
+                bgcolor: ativo ? corBase : theme.palette.surface.muted,
+                color: ativo ? theme.palette.common.white : "text.secondary",
+                border: ativo ? `1px solid ${corBase}` : `1px solid ${theme.palette.border.main}`,
                 transition: "all 0.15s ease",
                 "&:hover": {
-                    bgcolor: ativo ? corBase : "#ECECEC",
+                    bgcolor: ativo ? corBase : theme.palette.border.main,
                 },
                 "& .MuiChip-label": {
                     px: 1.25,

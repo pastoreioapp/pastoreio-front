@@ -3,6 +3,9 @@
 import { Box, Chip, Popover, Typography } from "@mui/material";
 import { IconCheck, IconX } from "@tabler/icons-react";
 import type { FrequenciaDoMembroDto } from "@/modules/frequencias/application/dtos";
+import { getTipoFrequenciaCor } from "../../lib/getTipoFrequenciaCor";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 type Props = {
     anchorEl: HTMLElement | null;
@@ -40,7 +43,7 @@ export function FrequenciaPopover({ anchorEl, open, onClose, eventos }: Props) {
                         p: 2.5,
                         minWidth: 280,
                         maxWidth: 360,
-                        boxShadow: "0 4px 20px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04)",
+                        boxShadow: `0 4px 20px ${alpha(theme.palette.common.black, 0.08)}, 0 1px 4px ${alpha(theme.palette.common.black, 0.04)}`,
                     },
                 },
             }}
@@ -75,8 +78,8 @@ export function FrequenciaPopover({ anchorEl, open, onClose, eventos }: Props) {
                             pr: 1.5,
                             py: 1.25,
                             borderRadius: "0 8px 8px 0",
-                            bgcolor: "#FAFBFC",
-                            borderLeft: `3px solid ${ev.cor}`,
+                            bgcolor: theme.palette.surface.subtle,
+                            borderLeft: `3px solid ${getTipoFrequenciaCor(ev.tipo)}`,
                         }}
                     >
                         <Box display="flex" alignItems="center" justifyContent="space-between">
@@ -84,7 +87,7 @@ export function FrequenciaPopover({ anchorEl, open, onClose, eventos }: Props) {
                                 sx={{
                                     fontSize: "0.78rem",
                                     fontWeight: 600,
-                                    color: ev.cor,
+                                    color: getTipoFrequenciaCor(ev.tipo),
                                 }}
                             >
                                 {ev.tipoLabel}
@@ -102,9 +105,9 @@ export function FrequenciaPopover({ anchorEl, open, onClose, eventos }: Props) {
                                     fontSize: "0.65rem",
                                     fontWeight: 500,
                                     bgcolor: ev.presente
-                                        ? "rgba(107, 175, 123, 0.12)"
-                                        : "rgba(211, 47, 47, 0.08)",
-                                    color: ev.presente ? "#3d7a4d" : "#c62828",
+                                        ? alpha(theme.palette.status.successAlt, 0.12)
+                                        : alpha(theme.palette.status.danger, 0.08),
+                                    color: ev.presente ? theme.palette.status.successDeep : theme.palette.status.dangerDark,
                                     "& .MuiChip-icon": {
                                         color: "inherit",
                                         marginLeft: "4px",
@@ -116,7 +119,7 @@ export function FrequenciaPopover({ anchorEl, open, onClose, eventos }: Props) {
                             />
                         </Box>
 
-                        <Typography sx={{ fontSize: "0.82rem", fontWeight: 500, color: "#000" }}>
+                        <Typography sx={{ fontSize: "0.82rem", fontWeight: 500, color: theme.palette.text.primary }}>
                             {ev.titulo}
                         </Typography>
 

@@ -7,6 +7,8 @@ import {
     ListItemButton,
     Typography,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 export function MembroListItem({
     membro,
@@ -22,8 +24,8 @@ export function MembroListItem({
             onClick={onClick}
             selected={selected}
             sx={{
-                border: "1px solid #ECECEC",
-                bgcolor: selected ? "rgba(94, 121, 179, 0.1)" : "#fff",
+                border: `1px solid ${theme.palette.border.main}`,
+                bgcolor: selected ? alpha(theme.palette.primary.main, 0.1) : theme.palette.background.paper,
                 borderRadius: "7px",
                 mb: 1.5,
                 py: 1.5,
@@ -33,12 +35,12 @@ export function MembroListItem({
                 maxWidth: { xs: "100%", md: "330px" },
                 transition: "background-color 0.2s ease-in-out",
                 "&:hover": {
-                    backgroundColor: "rgba(94, 121, 179, 0.06)",
+                    backgroundColor: alpha(theme.palette.primary.main, 0.06),
                 },
                 "&.Mui-selected": {
-                    bgcolor: "rgba(94, 121, 179, 0.1)",
+                    bgcolor: alpha(theme.palette.primary.main, 0.1),
                     "&:hover": {
-                        bgcolor: "rgba(94, 121, 179, 0.1)",
+                        bgcolor: alpha(theme.palette.primary.main, 0.1),
                     },
                 },
             }}
@@ -46,7 +48,7 @@ export function MembroListItem({
             <ListItemAvatar>
                 <Avatar
                     src={membro.avatarUrl || undefined}
-                    sx={{ width: 60, height: 60, bgcolor: "#5E79B3", color: "#fff" }}
+                    sx={{ width: 60, height: 60, bgcolor: theme.palette.primary.main, color: theme.palette.common.white }}
                 >
                     {membro.nome ? membro.nome.charAt(0).toUpperCase() : "?"}
                 </Avatar>

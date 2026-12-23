@@ -29,6 +29,8 @@ import type {
   MultiplicacaoListItemDto,
 } from "@/modules/multiplicacao/application/dtos";
 import { ModalHeader } from "@/ui/components/modal/ModalHeader";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 type Props = {
   open: boolean;
@@ -41,13 +43,13 @@ type Props = {
 
 const inputSx = {
   "& .MuiOutlinedInput-root": {
-    backgroundColor: "#F8F8F8",
+    backgroundColor: theme.palette.surface.input,
     borderRadius: 2,
-    "& fieldset": { borderColor: "#F5F5F5" },
-    "&:hover fieldset": { borderColor: "#E0E0E0" },
-    "&.Mui-focused fieldset": { borderColor: "#5E79B3" },
+    "& fieldset": { borderColor: theme.palette.border.input },
+    "&:hover fieldset": { borderColor: theme.palette.border.hover },
+    "&.Mui-focused fieldset": { borderColor: theme.palette.primary.main },
   },
-  "& .MuiInputLabel-root.Mui-focused": { color: "#5E79B3" },
+  "& .MuiInputLabel-root.Mui-focused": { color: theme.palette.primary.main },
 } as const;
 
 export function ModalCadastroMultiplicacao({
@@ -270,7 +272,7 @@ export function ModalCadastroMultiplicacao({
           }}
         >
           <Box>
-            <Typography sx={{ fontWeight: 800, color: "#111827" }}>
+            <Typography sx={{ fontWeight: 800, color: theme.palette.text.heading }}>
               Membros da celula atual
             </Typography>
             <Typography sx={{ color: "text.secondary", fontSize: "0.86rem" }}>
@@ -287,7 +289,7 @@ export function ModalCadastroMultiplicacao({
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <Search sx={{ color: "#929EAE" }} />
+                  <Search sx={{ color: theme.palette.text.placeholder }} />
                 </InputAdornment>
               ),
             }}
@@ -298,7 +300,7 @@ export function ModalCadastroMultiplicacao({
           variant="outlined"
           sx={{
             borderRadius: 2,
-            borderColor: "#ECECEC",
+            borderColor: theme.palette.border.main,
             overflow: "hidden",
             maxHeight: 360,
             overflowY: "auto",
@@ -325,8 +327,8 @@ export function ModalCadastroMultiplicacao({
                       borderBottom:
                         index === membrosVisiveis.length - 1
                           ? "none"
-                          : "1px solid #ECECEC",
-                      bgcolor: checked ? "rgba(94, 121, 179, 0.06)" : "#fff",
+                          : `1px solid ${theme.palette.border.main}`,
+                      bgcolor: checked ? alpha(theme.palette.primary.main, 0.06) : theme.palette.background.paper,
                     }}
                   >
                     <Checkbox
@@ -334,17 +336,17 @@ export function ModalCadastroMultiplicacao({
                       checked={checked}
                       tabIndex={-1}
                       disableRipple
-                      sx={{ color: "#5E79B3", "&.Mui-checked": { color: "#5E79B3" } }}
+                      sx={{ color: theme.palette.primary.main, "&.Mui-checked": { color: theme.palette.primary.main } }}
                     />
                     <ListItemAvatar>
-                      <Avatar sx={{ bgcolor: "#EEF2FF", color: "#5E79B3", fontWeight: 800 }}>
+                      <Avatar sx={{ bgcolor: theme.palette.surface.brandSoft, color: theme.palette.primary.main, fontWeight: 800 }}>
                         {nome.trim()[0]?.toUpperCase() ?? "?"}
                       </Avatar>
                     </ListItemAvatar>
                     <ListItemText
                       primary={nome}
                       secondary={membro.funcao ?? "MEMBRO"}
-                      primaryTypographyProps={{ fontWeight: 700, color: "#111827" }}
+                      primaryTypographyProps={{ fontWeight: 700, color: theme.palette.text.heading }}
                       secondaryTypographyProps={{ fontSize: "0.78rem" }}
                     />
                   </ListItemButton>
@@ -355,7 +357,7 @@ export function ModalCadastroMultiplicacao({
         </Paper>
       </DialogContent>
 
-      <DialogActions sx={{ borderTop: "1px solid #ECECEC", px: 3, py: 2, gap: 1 }}>
+      <DialogActions sx={{ borderTop: `1px solid ${theme.palette.border.main}`, px: 3, py: 2, gap: 1 }}>
         <Button
           color="inherit"
           onClick={onClose}
@@ -369,8 +371,8 @@ export function ModalCadastroMultiplicacao({
           onClick={handleSubmit}
           disabled={salvando}
           sx={{
-            bgcolor: "#5E79B3",
-            "&:hover": { bgcolor: "#4A6499" },
+            bgcolor: theme.palette.primary.main,
+            "&:hover": { bgcolor: theme.palette.primary.dark },
             borderRadius: 2,
             fontWeight: 700,
             textTransform: "none",

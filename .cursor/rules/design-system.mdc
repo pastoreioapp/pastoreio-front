@@ -11,11 +11,18 @@ Este documento define os **padrões visuais oficiais** do sistema. Toda tela nov
 
 ## 1. Paleta de Cores
 
+> **Regra obrigatória:** todas as cores são definidas em `src/ui/utils/theme.ts`. Nunca escreva `#hex` ou `rgba(...)` em componentes. Os valores hexadecimais deste guia servem apenas de referência visual.
+>
+> - Cor do tema: `theme.palette.primary.main`
+> - Transparência: `alpha(theme.palette.primary.main, 0.1)`
+> - Cor nova: crie um token em `theme.ts` antes de usar
+> - `theme.ts` só pode ser importado em Client Components (`"use client"`)
+
 ### 1.1 Brand
 
 | Token | Valor | Uso |
 |-------|-------|-----|
-| Brand principal | `#5E79B3` | Botões primários, indicador de tab, avatar fallback, foco de input, badges |
+| Brand principal | `#5B73A8` | Botões primários, indicador de tab, avatar fallback, foco de input, badges |
 | Brand hover | `#4A6499` | Hover de botões primários |
 | Brand light | `#7B95CC` | Extremidade clara do gradient |
 
@@ -35,15 +42,15 @@ Este documento define os **padrões visuais oficiais** do sistema. Toda tela nov
 
 | Token | Valor | Uso |
 |-------|-------|-----|
-| Selected background | `rgba(94, 121, 179, 0.1)` | Item de lista selecionado |
-| Hover background | `rgba(94, 121, 179, 0.06)` | Item de lista ao passar o mouse |
+| Selected background | `rgba(91, 115, 168, 0.1)` | Item de lista selecionado |
+| Hover background | `rgba(91, 115, 168, 0.06)` | Item de lista ao passar o mouse |
 | Hover sobre banner | `rgba(255, 255, 255, 0.15)` | Botões brancos sobre gradient |
 
 ### 1.4 Texto
 
 | Token | Valor | Uso |
 |-------|-------|-----|
-| Texto primário | `#000` | Corpo de texto, nomes |
+| Texto primário | `#1B212D` | Corpo de texto, nomes |
 | Texto secundário | `text.secondary` (MUI) | Labels, contadores, tabs inativas, títulos de grupo |
 | Texto desabilitado | `text.disabled` (MUI) | Valores ausentes ("—") |
 | Placeholder | `#929EAE` | Placeholder de inputs e ícone de busca |
@@ -52,7 +59,7 @@ Este documento define os **padrões visuais oficiais** do sistema. Toda tela nov
 ### 1.5 Gradient (banner de detalhe)
 
 ```typescript
-background: "linear-gradient(135deg, #4A6499 0%, #5E79B3 40%, #7B95CC 100%)"
+background: "linear-gradient(135deg, #4A6499 0%, #5B73A8 40%, #7B95CC 100%)"
 ```
 
 Usado no topo de cards de detalhe. A altura varia conforme o contexto:
@@ -146,7 +153,7 @@ Padrão para telas que exibem uma lista à esquerda e detalhes à direita.
                 borderRadius: 2,
                 "& fieldset": { borderColor: "#F5F5F5" },
                 "&:hover fieldset": { borderColor: "#E0E0E0" },
-                "&.Mui-focused fieldset": { borderColor: "#5E79B3" },
+                "&.Mui-focused fieldset": { borderColor: "#5B73A8" },
                 "& .MuiInputBase-input::placeholder": {
                     color: "#929EAE",
                     opacity: 1,
@@ -167,7 +174,7 @@ Padrão para telas que exibem uma lista à esquerda e detalhes à direita.
         sx={{
             width: 40,
             height: 40,
-            bgcolor: "#5E79B3",
+            bgcolor: "#5B73A8",
             color: "#fff",
             borderRadius: 2,
             "&:hover": { bgcolor: "#4A6499" },
@@ -220,7 +227,7 @@ Sempre exiba a contagem. Quando há filtro ativo, mostre "X de Y".
     selected={selected}
     sx={{
         border: "1px solid #ECECEC",
-        bgcolor: selected ? "rgba(94, 121, 179, 0.1)" : "#fff",
+        bgcolor: selected ? "rgba(91, 115, 168, 0.1)" : "#fff",
         borderRadius: "7px",
         mb: 1.5,
         py: 1.5,
@@ -229,10 +236,10 @@ Sempre exiba a contagem. Quando há filtro ativo, mostre "X de Y".
         width: "100%",
         maxWidth: { xs: "100%", md: "330px" },
         transition: "background-color 0.2s ease-in-out",
-        "&:hover": { backgroundColor: "rgba(94, 121, 179, 0.06)" },
+        "&:hover": { backgroundColor: "rgba(91, 115, 168, 0.06)" },
         "&.Mui-selected": {
-            bgcolor: "rgba(94, 121, 179, 0.1)",
-            "&:hover": { bgcolor: "rgba(94, 121, 179, 0.1)" },
+            bgcolor: "rgba(91, 115, 168, 0.1)",
+            "&:hover": { bgcolor: "rgba(91, 115, 168, 0.1)" },
         },
     }}
 >
@@ -242,7 +249,7 @@ Sempre exiba a contagem. Quando há filtro ativo, mostre "X de Y".
 
 - **Nunca** use `Divider` dentro de list items — a hierarquia tipográfica (nome 16px vs badge 0.7rem) já diferencia os níveis.
 - **Nunca** defina `height` fixo — deixe o conteúdo + padding ditar a altura.
-- Avatar fallback (quando aplicável): `bgcolor: "#5E79B3"`, `color: "#fff"`.
+- Avatar fallback (quando aplicável): `bgcolor: "#5B73A8"`, `color: "#fff"`.
 
 ---
 
@@ -290,7 +297,7 @@ Sempre presente no topo. Botões de ação ficam posicionados dentro do banner:
 
 - Título: `fontSize: "0.8rem"`, `fontWeight: 700`, `textTransform: "uppercase"`, `letterSpacing: "0.05em"`, `color: "text.secondary"`, `mb: 2`.
 - Labels: `variant="body2"`, `color: "text.secondary"`, `fontWeight: 600`.
-- Valores: `fontSize: ".9rem"`, cor `#000` quando preenchido, `text.disabled` quando vazio (exibir "—").
+- Valores: `fontSize: ".9rem"`, cor `#1B212D` quando preenchido, `text.disabled` quando vazio (exibir "—").
 - Nunca use `Divider` abaixo do título — o espaço (`mb: 2`) e a diferença tipográfica já criam separação.
 
 ---
@@ -334,7 +341,7 @@ const STYLE_TAB = {
     minWidth: "unset",
     padding: { xs: 1.5, md: 2.5 },
     color: "text.secondary",
-    "&.Mui-selected": { color: "#000" },
+    "&.Mui-selected": { color: "#1B212D" },
 };
 ```
 
@@ -343,13 +350,13 @@ const STYLE_TAB = {
 ```typescript
 TabIndicatorProps={{
     sx: {
-        backgroundColor: "#5E79B3",
+        backgroundColor: "#5B73A8",
         borderRadius: "1.5px",
     },
 }}
 ```
 
-- Sempre use a cor brand (`#5E79B3`) — nunca cinza.
+- Sempre use a cor brand (`#5B73A8`) — nunca cinza.
 - Tabs inativas: `text.secondary` — nunca `#C5C5C5`.
 
 ### 9.3 Container das tabs
@@ -376,7 +383,7 @@ TabIndicatorProps={{
 Ao criar ou refatorar uma tela, verifique:
 
 - [ ] Spacing usa sistema MUI (múltiplos de 8px), sem valores literais em pixels
-- [ ] Estados de seleção e hover usam cores derivadas do brand (`rgba(94, 121, 179, ...)`)
+- [ ] Estados de seleção e hover usam cores derivadas do brand (`rgba(91, 115, 168, ...)`)
 - [ ] Não há `Divider` dentro de list items
 - [ ] Itens de lista não têm `height` fixo
 - [ ] Lista usa `maxHeight: "calc(100vh - Xpx)"`, não altura fixa
@@ -384,6 +391,6 @@ Ao criar ou refatorar uma tela, verifique:
 - [ ] Card de detalhe tem `boxShadow` e `borderRadius: 3`
 - [ ] Banner gradient está presente no topo do card de detalhe
 - [ ] Botões de ação ficam no banner, não em barras separadas
-- [ ] Tabs usam indicador brand (`#5E79B3`), não cinza
+- [ ] Tabs usam indicador brand (`#5B73A8`), não cinza
 - [ ] Grupos de informação usam `Paper variant="outlined"` com `bgcolor: "#FAFBFC"`
 - [ ] Títulos de grupo são uppercase, `0.8rem`, `fontWeight: 700`

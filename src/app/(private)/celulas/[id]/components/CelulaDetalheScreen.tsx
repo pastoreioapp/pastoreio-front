@@ -40,6 +40,8 @@ import { ModalConfirmarDesvinculo } from "@/app/(private)/membros/components/inf
 import { desvincularMembroDaCelula } from "@/app/actions/celulas";
 import { PapelCelula } from "@/modules/celulas/domain/papel-celula";
 import { useCelulaDetalhe } from "../hooks/useCelulaDetalhe";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 const FUNCOES_DESVINCULAVEIS = [
   PapelCelula.MEMBRO,
@@ -61,8 +63,8 @@ function StatusBadge({ ativa }: { ativa: boolean }) {
       sx={{
         fontWeight: 600,
         fontSize: "0.75rem",
-        bgcolor: ativa ? "rgba(46, 125, 50, 0.12)" : "rgba(211, 47, 47, 0.12)",
-        color: ativa ? "#2E7D32" : "#C62828",
+        bgcolor: ativa ? alpha(theme.palette.status.successDark, 0.12) : alpha(theme.palette.status.danger, 0.12),
+        color: ativa ? theme.palette.status.successDark : theme.palette.status.dangerDark,
         borderRadius: 2,
       }}
     />
@@ -84,7 +86,7 @@ function InfoItem({ label, value }: { label: string; value: ReactNode }) {
       >
         {label}
       </Typography>
-      <Typography sx={{ fontSize: ".95rem", color: "#000" }}>
+      <Typography sx={{ fontSize: ".95rem", color: theme.palette.text.primary }}>
         {value}
       </Typography>
     </Box>
@@ -223,7 +225,7 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
           sx={{
             mb: 2,
             textTransform: "none",
-            color: "#5E79B3",
+            color: theme.palette.primary.main,
           }}
         >
           Voltar
@@ -250,7 +252,7 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
           alignSelf: "flex-start",
           mb: 2,
           textTransform: "none",
-          color: "#5E79B3",
+          color: theme.palette.primary.main,
           fontWeight: 600,
           flexShrink: 0,
         }}
@@ -259,11 +261,11 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
       </Button>
 
       <Typography
-        component="h1"
+        component="h2"
         sx={{
-          fontSize: { xs: "1.25rem", md: "1.5rem" },
+          fontSize: { xs: "1.1rem", md: "1.25rem" },
           fontWeight: 700,
-          color: "#000",
+          color: theme.palette.text.primary,
           mb: 2,
           flexShrink: 0,
         }}
@@ -276,7 +278,7 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
         sx={{
           borderRadius: 3,
           p: 2.5,
-          bgcolor: "#FAFBFC",
+          bgcolor: theme.palette.surface.subtle,
           mb: 3,
           flexShrink: 0,
         }}
@@ -322,7 +324,7 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
         sx={{
           fontSize: "1.1rem",
           fontWeight: 700,
-          color: "#000",
+          color: theme.palette.text.primary,
           mb: 2,
           flexShrink: 0,
         }}
@@ -349,13 +351,13 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
             minWidth: { xs: "100%", md: 240 },
             "& .MuiOutlinedInput-root": {
               height: 40,
-              backgroundColor: "#F8F8F8",
+              backgroundColor: theme.palette.surface.input,
               borderRadius: 2,
-              "& fieldset": { borderColor: "#F5F5F5" },
-              "&:hover fieldset": { borderColor: "#E0E0E0" },
-              "&.Mui-focused fieldset": { borderColor: "#5E79B3" },
+              "& fieldset": { borderColor: theme.palette.border.input },
+              "&:hover fieldset": { borderColor: theme.palette.border.hover },
+              "&.Mui-focused fieldset": { borderColor: theme.palette.primary.main },
               "& .MuiInputBase-input::placeholder": {
-                color: "#929EAE",
+                color: theme.palette.text.placeholder,
                 opacity: 1,
                 fontSize: ".9rem",
               },
@@ -364,7 +366,7 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <Search sx={{ width: 24, height: 24, color: "#929EAE" }} />
+                <Search sx={{ width: 24, height: 24, color: theme.palette.text.placeholder }} />
               </InputAdornment>
             ),
           }}
@@ -377,11 +379,11 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
             height: 40,
             px: 2.5,
             borderRadius: 2,
-            bgcolor: "#5E79B3",
+            bgcolor: theme.palette.primary.main,
             textTransform: "none",
             fontWeight: 600,
             whiteSpace: "nowrap",
-            "&:hover": { bgcolor: "#4A6499" },
+            "&:hover": { bgcolor: theme.palette.primary.dark },
           }}
         >
           Cadastrar Novo Membro
@@ -409,9 +411,9 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
                     fontWeight: 700,
                     fontSize: "0.8rem",
                     color: "text.secondary",
-                    borderBottom: "1px solid #ECECEC",
+                    borderBottom: `1px solid ${theme.palette.border.main}`,
                     whiteSpace: "nowrap",
-                    bgcolor: "#F8F8F8",
+                    bgcolor: theme.palette.surface.input,
                   }}
                 >
                   {header}
@@ -438,16 +440,16 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
                   onClick={() => setMembroDetalhe(membro)}
                   sx={{
                     cursor: "pointer",
-                    bgcolor: lider ? "rgba(94, 121, 179, 0.08)" : undefined,
-                    "& td": { borderBottom: "1px solid #ECECEC" },
+                    bgcolor: lider ? alpha(theme.palette.primary.main, 0.08) : undefined,
+                    "& td": { borderBottom: `1px solid ${theme.palette.border.main}` },
                     "&:hover": {
                       bgcolor: lider
-                        ? "rgba(94, 121, 179, 0.14)"
+                        ? alpha(theme.palette.primary.main, 0.14)
                         : undefined,
                     },
                   }}
                 >
-                  <TableCell sx={{ fontWeight: lider ? 700 : 600, color: "#000" }}>
+                  <TableCell sx={{ fontWeight: lider ? 700 : 600, color: theme.palette.text.primary }}>
                     <Box
                       sx={{
                         display: "flex",
@@ -474,8 +476,8 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
                             height: 20,
                             fontSize: "0.68rem",
                             fontWeight: 700,
-                            bgcolor: "#5E79B3",
-                            color: "#fff",
+                            bgcolor: theme.palette.primary.main,
+                            color: theme.palette.common.white,
                             flexShrink: 0,
                           }}
                         />
@@ -502,9 +504,9 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
                           width: 32,
                           height: 32,
                           borderRadius: 1.5,
-                          bgcolor: "#5E79B3",
-                          color: "#fff",
-                          "&:hover": { bgcolor: "#4A6499" },
+                          bgcolor: theme.palette.primary.main,
+                          color: theme.palette.common.white,
+                          "&:hover": { bgcolor: theme.palette.primary.dark },
                         }}
                       >
                         <IconEye size={16} />
@@ -516,9 +518,9 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
                           width: 32,
                           height: 32,
                           borderRadius: 1.5,
-                          bgcolor: "#5E79B3",
-                          color: "#fff",
-                          "&:hover": { bgcolor: "#4A6499" },
+                          bgcolor: theme.palette.primary.main,
+                          color: theme.palette.common.white,
+                          "&:hover": { bgcolor: theme.palette.primary.dark },
                         }}
                       >
                         <IconPencil size={16} />
@@ -530,9 +532,9 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
                           width: 32,
                           height: 32,
                           borderRadius: 1.5,
-                          bgcolor: "#D32F2F",
-                          color: "#fff",
-                          "&:hover": { bgcolor: "#B71C1C" },
+                          bgcolor: theme.palette.status.danger,
+                          color: theme.palette.common.white,
+                          "&:hover": { bgcolor: theme.palette.status.dangerDarker },
                         }}
                       >
                         <IconTrash size={16} />
@@ -560,7 +562,7 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
-            bgcolor: "#fff",
+            bgcolor: theme.palette.background.paper,
           },
         }}
       >
@@ -572,10 +574,10 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
               minHeight: 0,
               "&::-webkit-scrollbar": { width: "6px" },
               "&::-webkit-scrollbar-thumb": {
-                backgroundColor: "#C9C9C9",
+                backgroundColor: theme.palette.surface.scrollbar,
                 borderRadius: "10px",
               },
-              "&::-webkit-scrollbar-track": { backgroundColor: "#F5F5F5" },
+              "&::-webkit-scrollbar-track": { backgroundColor: theme.palette.surface.muted },
             }}
           >
             <Informacao
@@ -639,8 +641,8 @@ export function CelulaDetalheScreen({ celulaId }: Props) {
               borderRadius: 1.5,
             },
             "& .Mui-selected": {
-              bgcolor: "#5E79B3 !important",
-              color: "#fff",
+              bgcolor: `${theme.palette.primary.main} !important`,
+              color: theme.palette.common.white,
             },
           }}
         />

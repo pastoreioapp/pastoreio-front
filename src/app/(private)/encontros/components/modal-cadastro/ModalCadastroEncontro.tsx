@@ -42,6 +42,8 @@ import {
     type LinhaFrequenciaForm,
     type SituacaoFrequencia,
 } from "./frequencia-form-helpers";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 interface ModalCadastroEncontroProps {
     open: boolean;
@@ -91,49 +93,49 @@ const SITUACAO_CONFIG: Record<
 > = {
     presente: {
         label: "Presente",
-        cor: "#16A34A",
-        bgCor: "rgba(22, 163, 74, 0.1)",
+        cor: theme.palette.status.present,
+        bgCor: alpha(theme.palette.status.present, 0.1),
     },
     justificado: {
         label: "Justif.",
-        cor: "#F59E0B",
-        bgCor: "rgba(245, 158, 11, 0.1)",
+        cor: theme.palette.status.justified,
+        bgCor: alpha(theme.palette.status.justified, 0.1),
     },
     faltou: {
         label: "Faltou",
-        cor: "#EF4444",
-        bgCor: "rgba(239, 68, 68, 0.1)",
+        cor: theme.palette.status.absent,
+        bgCor: alpha(theme.palette.status.absent, 0.1),
     },
 };
 
 const inputSx = {
     "& .MuiOutlinedInput-root": {
-        backgroundColor: "#F8F8F8",
+        backgroundColor: theme.palette.surface.input,
         borderRadius: 2,
-        "& fieldset": { borderColor: "#F5F5F5" },
-        "&:hover fieldset": { borderColor: "#E0E0E0" },
-        "&.Mui-focused fieldset": { borderColor: "#5E79B3" },
+        "& fieldset": { borderColor: theme.palette.border.input },
+        "&:hover fieldset": { borderColor: theme.palette.border.hover },
+        "&.Mui-focused fieldset": { borderColor: theme.palette.primary.main },
         "& .MuiInputBase-input::placeholder": {
-            color: "#929EAE",
+            color: theme.palette.text.placeholder,
             opacity: 1,
             fontSize: ".9rem",
         },
     },
-    "& .MuiInputLabel-root.Mui-focused": { color: "#5E79B3" },
+    "& .MuiInputLabel-root.Mui-focused": { color: theme.palette.primary.main },
 } as const;
 
 const toggleSimNaoSx = {
     "& .MuiToggleButton-root": {
-        borderColor: "#ECECEC",
+        borderColor: theme.palette.border.main,
         color: "text.secondary",
         fontWeight: 600,
         textTransform: "none",
         py: 1,
         "&.Mui-selected": {
-            bgcolor: "rgba(94, 121, 179, 0.1)",
-            color: "#5E79B3",
-            borderColor: "#5E79B3",
-            "&:hover": { bgcolor: "rgba(94, 121, 179, 0.15)" },
+            bgcolor: alpha(theme.palette.primary.main, 0.1),
+            color: theme.palette.primary.main,
+            borderColor: theme.palette.primary.main,
+            "&:hover": { bgcolor: alpha(theme.palette.primary.main, 0.15) },
         },
     },
 } as const;
@@ -405,8 +407,8 @@ export function ModalCadastroEncontro({
 
             <Box
                 sx={{
-                    bgcolor: "#fff",
-                    borderBottom: "1px solid #ECECEC",
+                    bgcolor: theme.palette.background.paper,
+                    borderBottom: `1px solid ${theme.palette.border.main}`,
                     px: { xs: 3, md: 4 },
                     py: 2,
                 }}
@@ -418,20 +420,20 @@ export function ModalCadastroEncontro({
                             color: "text.secondary",
                             fontSize: "0.85rem",
                             fontWeight: 500,
-                            "&.Mui-active": { color: "#5E79B3", fontWeight: 600 },
-                            "&.Mui-completed": { color: "#5E79B3", fontWeight: 600 },
+                            "&.Mui-active": { color: theme.palette.primary.main, fontWeight: 600 },
+                            "&.Mui-completed": { color: theme.palette.primary.main, fontWeight: 600 },
                         },
                         "& .MuiStepIcon-root": {
-                            color: "#ECECEC",
-                            "&.Mui-active": { color: "#5E79B3" },
-                            "&.Mui-completed": { color: "#5E79B3" },
+                            color: theme.palette.border.main,
+                            "&.Mui-active": { color: theme.palette.primary.main },
+                            "&.Mui-completed": { color: theme.palette.primary.main },
                         },
                         "& .MuiStepConnector-line": {
-                            borderColor: "#ECECEC",
+                            borderColor: theme.palette.border.main,
                         },
                         "& .Mui-active .MuiStepConnector-line, & .Mui-completed .MuiStepConnector-line":
                             {
-                                borderColor: "#5E79B3",
+                                borderColor: theme.palette.primary.main,
                             },
                     }}
                 >
@@ -631,7 +633,7 @@ export function ModalCadastroEncontro({
                                 gap={1.5}
                                 py={6}
                             >
-                                <CircularProgress size={32} sx={{ color: "#5E79B3" }} />
+                                <CircularProgress size={32} sx={{ color: theme.palette.primary.main }} />
                                 <Typography sx={{ color: "text.secondary", fontSize: "0.9rem" }}>
                                     Carregando membros...
                                 </Typography>
@@ -642,23 +644,23 @@ export function ModalCadastroEncontro({
                                     display: "flex",
                                     alignItems: "flex-start",
                                     gap: 1.5,
-                                    bgcolor: "rgba(239,68,68,0.08)",
-                                    border: "1px solid rgba(239,68,68,0.2)",
+                                    bgcolor: alpha(theme.palette.status.absent, 0.08),
+                                    border: `1px solid ${alpha(theme.palette.status.absent, 0.2)}`,
                                     borderRadius: 2,
                                     p: 2,
                                 }}
                             >
-                                <Box sx={{ color: "#EF4444", display: "flex", mt: "2px" }}>
+                                <Box sx={{ color: theme.palette.status.absent, display: "flex", mt: "2px" }}>
                                     <IconAlertCircleFilled size={18} />
                                 </Box>
-                                <Typography sx={{ color: "#B91C1C", fontSize: "0.9rem" }}>
+                                <Typography sx={{ color: theme.palette.status.dangerText, fontSize: "0.9rem" }}>
                                     {erroMembros}
                                 </Typography>
                             </Box>
                         ) : membros.length === 0 ? (
                             <Box
                                 sx={{
-                                    border: "2px dashed #DEE3EA",
+                                    border: `2px dashed ${theme.palette.border.dashed}`,
                                     borderRadius: 3,
                                     py: 6,
                                     px: 3,
@@ -669,7 +671,7 @@ export function ModalCadastroEncontro({
                                     gap: 1.5,
                                 }}
                             >
-                                <IconUsersGroup size={48} stroke={1.5} color="#5A6A85" />
+                                <IconUsersGroup size={48} stroke={1.5} color={theme.palette.text.secondary} />
                                 <Typography
                                     sx={{
                                         color: "text.secondary",
@@ -718,15 +720,15 @@ export function ModalCadastroEncontro({
                                         sx={{
                                             "& .MuiOutlinedInput-root": {
                                                 height: "40px",
-                                                backgroundColor: "#F8F8F8",
+                                                backgroundColor: theme.palette.surface.input,
                                                 borderRadius: 2,
-                                                "& fieldset": { borderColor: "#F5F5F5" },
-                                                "&:hover fieldset": { borderColor: "#E0E0E0" },
+                                                "& fieldset": { borderColor: theme.palette.border.input },
+                                                "&:hover fieldset": { borderColor: theme.palette.border.hover },
                                                 "&.Mui-focused fieldset": {
-                                                    borderColor: "#5E79B3",
+                                                    borderColor: theme.palette.primary.main,
                                                 },
                                                 "& .MuiInputBase-input::placeholder": {
-                                                    color: "#929EAE",
+                                                    color: theme.palette.text.placeholder,
                                                     opacity: 1,
                                                     fontSize: ".9rem",
                                                 },
@@ -739,7 +741,7 @@ export function ModalCadastroEncontro({
                                                         sx={{
                                                             width: 22,
                                                             height: 22,
-                                                            color: "#929EAE",
+                                                            color: theme.palette.text.placeholder,
                                                         }}
                                                     />
                                                 </InputAdornment>
@@ -753,7 +755,7 @@ export function ModalCadastroEncontro({
                                     variant="outlined"
                                     sx={{
                                         borderRadius: 3,
-                                        borderColor: "#ECECEC",
+                                        borderColor: theme.palette.border.main,
                                         overflow: "hidden",
                                     }}
                                 >
@@ -761,14 +763,14 @@ export function ModalCadastroEncontro({
                                         <TableHead>
                                             <TableRow
                                                 sx={{
-                                                    bgcolor: "#FAFBFC",
+                                                    bgcolor: theme.palette.surface.subtle,
                                                     "& .MuiTableCell-root": {
                                                         fontSize: "0.72rem",
                                                         fontWeight: 700,
                                                         textTransform: "uppercase",
                                                         letterSpacing: "0.04em",
                                                         color: "text.secondary",
-                                                        borderBottom: "1px solid #ECECEC",
+                                                        borderBottom: `1px solid ${theme.palette.border.main}`,
                                                     },
                                                 }}
                                             >
@@ -810,12 +812,12 @@ export function ModalCadastroEncontro({
                                                                     "background-color 0.15s ease",
                                                                 "&:hover": {
                                                                     bgcolor:
-                                                                        "rgba(94, 121, 179, 0.03)",
+                                                                        alpha(theme.palette.primary.main, 0.03),
                                                                 },
                                                                 "& .MuiTableCell-root": {
                                                                     borderBottom: isUltimo
                                                                         ? "none"
-                                                                        : "1px solid #ECECEC",
+                                                                        : `1px solid ${theme.palette.border.main}`,
                                                                 },
                                                             }}
                                                         >
@@ -823,7 +825,7 @@ export function ModalCadastroEncontro({
                                                                 <Typography
                                                                     sx={{
                                                                         fontSize: "0.95rem",
-                                                                        color: "#000",
+                                                                        color: theme.palette.text.primary,
                                                                         fontWeight: 500,
                                                                     }}
                                                                 >
@@ -878,7 +880,7 @@ export function ModalCadastroEncontro({
             </DialogContent>
             <DialogActions
                 sx={{
-                    borderTop: "1px solid #ECECEC",
+                    borderTop: `1px solid ${theme.palette.border.main}`,
                     px: { xs: 2.5, md: 3 },
                     py: 2,
                     gap: 1,
@@ -908,8 +910,8 @@ export function ModalCadastroEncontro({
                         variant="contained"
                         disabled={salvando}
                         sx={{
-                            bgcolor: "#5E79B3",
-                            "&:hover": { bgcolor: "#4A6499" },
+                            bgcolor: theme.palette.primary.main,
+                            "&:hover": { bgcolor: theme.palette.primary.dark },
                             borderRadius: 2,
                             fontWeight: 600,
                             textTransform: "none",
@@ -929,8 +931,8 @@ export function ModalCadastroEncontro({
                             membros.length === 0
                         }
                         sx={{
-                            bgcolor: "#5E79B3",
-                            "&:hover": { bgcolor: "#4A6499" },
+                            bgcolor: theme.palette.primary.main,
+                            "&:hover": { bgcolor: theme.palette.primary.dark },
                             borderRadius: 2,
                             fontWeight: 600,
                             textTransform: "none",
@@ -958,8 +960,8 @@ function InformacoesGroup({
             sx={{
                 borderRadius: 3,
                 p: 2.5,
-                bgcolor: "#FAFBFC",
-                borderColor: "#ECECEC",
+                bgcolor: theme.palette.surface.subtle,
+                borderColor: theme.palette.border.main,
             }}
         >
             <Typography
@@ -999,13 +1001,13 @@ function AcaoMassaChip({
                 height: 30,
                 borderRadius: 999,
                 cursor: "pointer",
-                bgcolor: "#F5F5F5",
+                bgcolor: theme.palette.surface.muted,
                 color: "text.secondary",
-                border: "1px solid #ECECEC",
+                border: `1px solid ${theme.palette.border.main}`,
                 transition: "all 0.15s ease",
                 "&:hover": {
                     bgcolor: cor,
-                    color: "#fff",
+                    color: theme.palette.common.white,
                     borderColor: cor,
                 },
                 "& .MuiChip-label": {
@@ -1043,7 +1045,7 @@ function SituacaoToggle({
             }}
             sx={{
                 "& .MuiToggleButton-root": {
-                    borderColor: "#ECECEC",
+                    borderColor: theme.palette.border.main,
                     color: "text.secondary",
                     fontWeight: 600,
                     textTransform: "none",
@@ -1051,7 +1053,7 @@ function SituacaoToggle({
                     px: 1.25,
                     py: 0.5,
                     "&:hover": {
-                        bgcolor: "rgba(94, 121, 179, 0.04)",
+                        bgcolor: alpha(theme.palette.primary.main, 0.04),
                     },
                 },
                 "& .MuiToggleButton-root[value='presente'].Mui-selected":

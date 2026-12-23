@@ -1,6 +1,8 @@
 import type { PapelCelula } from "@/modules/celulas/domain/papel-celula";
 import { getFuncaoCores, getFuncaoLabel } from "../../lib/getFuncaoLabel";
 import { Avatar, Box, Typography } from "@mui/material";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 export function InformacaoHeader({
     nome,
@@ -30,10 +32,10 @@ export function InformacaoHeader({
                     height: 96,
                     fontSize: 32,
                     fontWeight: 700,
-                    bgcolor: "#5E79B3",
-                    color: "#fff",
-                    border: "4px solid #fff",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
+                    bgcolor: theme.palette.primary.main,
+                    color: theme.palette.common.white,
+                    border: `4px solid ${theme.palette.common.white}`,
+                    boxShadow: `0 4px 12px ${alpha(theme.palette.common.black, 0.12)}`,
                 }}
             >
                 {displayNome.charAt(0) || "?"}
@@ -43,7 +45,7 @@ export function InformacaoHeader({
                     mt: 1.5,
                     fontSize: "1.125rem",
                     fontWeight: 700,
-                    color: "#000",
+                    color: theme.palette.text.primary,
                     textAlign: { xs: "center", md: "left" },
                 }}
             >

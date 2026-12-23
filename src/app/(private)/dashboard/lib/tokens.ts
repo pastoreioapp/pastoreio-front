@@ -1,12 +1,14 @@
 import type { SxProps, Theme } from "@mui/material";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
-export const BRAND = "#5E79B3";
-export const BRAND_HOVER = "#4A6499";
-export const BRAND_LIGHT = "#7B95CC";
+export const BRAND = theme.palette.primary.main;
+export const BRAND_HOVER = theme.palette.primary.dark;
+export const BRAND_LIGHT = theme.palette.primary.light;
 
-export const SUCCESS = "#4A845D";
-export const WARNING = "#D4831F";
-export const DANGER = "#A83836";
+export const SUCCESS = theme.palette.status.successMuted;
+export const WARNING = theme.palette.status.warningMuted;
+export const DANGER = theme.palette.status.dangerMuted;
 
 export const FOCUS_OUTLINE: SxProps<Theme> = {
     "&:focus-visible": {
@@ -16,9 +18,9 @@ export const FOCUS_OUTLINE: SxProps<Theme> = {
 };
 
 export const CARD_STYLE: SxProps<Theme> = {
-    bgcolor: "#fff",
-    border: "1px solid rgba(176, 177, 188, 0.25)",
+    bgcolor: theme.palette.background.paper,
+    border: `1px solid ${alpha(theme.palette.border.card, 0.25)}`,
     borderRadius: 3,
     p: { xs: 2.5, md: 3.5 },
-    boxShadow: "0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.03)",
+    boxShadow: `0 1px 3px ${alpha(theme.palette.common.black, 0.04)}, 0 8px 24px ${alpha(theme.palette.common.black, 0.03)}`,
 };

@@ -5,6 +5,8 @@ import {
 } from "./MembroAtencaoItem";
 import type { MembroAtencao, Severidade } from "./MembroAtencaoItem";
 import { CARD_STYLE, DANGER } from "../lib/tokens";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 type Props = {
     membros: MembroAtencao[];
@@ -62,7 +64,7 @@ export function MembrosAtencaoCard({
                     sx={{
                         fontSize: { xs: "1.05rem", md: "1.2rem" },
                         fontWeight: 600,
-                        color: "#2F323A",
+                        color: theme.palette.text.title,
                         lineHeight: 1.3,
                     }}
                 >
@@ -110,11 +112,11 @@ export function MembrosAtencaoCard({
                             width: 6,
                         },
                         "&::-webkit-scrollbar-thumb": {
-                            backgroundColor: "rgba(0,0,0,0.18)",
+                            backgroundColor: alpha(theme.palette.common.black, 0.18),
                             borderRadius: 3,
                         },
                         "&::-webkit-scrollbar-thumb:hover": {
-                            backgroundColor: "rgba(0,0,0,0.28)",
+                            backgroundColor: alpha(theme.palette.common.black, 0.28),
                         },
                     }}
                 >

@@ -1,7 +1,6 @@
 import {
   TipoFrequencia,
   TIPO_FREQUENCIA_LABEL,
-  TIPO_FREQUENCIA_COR,
 } from "../domain/tipo-frequencia";
 import type {
   FrequenciaCelulaRow,
@@ -16,7 +15,6 @@ export function toFrequenciasCelula(rows: FrequenciaCelulaRow[]): FrequenciaDoMe
     data: row.encontros.data,
     tipo: TipoFrequencia.CELULA,
     tipoLabel: TIPO_FREQUENCIA_LABEL[TipoFrequencia.CELULA],
-    cor: TIPO_FREQUENCIA_COR[TipoFrequencia.CELULA],
     presente: row.presente,
     titulo: row.encontros.tema,
     descricao: row.justificativa,
@@ -29,7 +27,6 @@ export function toFrequenciasCurso(rows: FrequenciaCursoRow[]): FrequenciaDoMemb
     data: row.aulas.data,
     tipo: TipoFrequencia.CURSO,
     tipoLabel: TIPO_FREQUENCIA_LABEL[TipoFrequencia.CURSO],
-    cor: TIPO_FREQUENCIA_COR[TipoFrequencia.CURSO],
     presente: row.presente,
     titulo: row.aulas.tema ?? "Aula",
     descricao: row.justificativa,
@@ -42,7 +39,6 @@ export function toAcompanhamentosPastorais(rows: AcompanhamentoPastoralRow[]): F
     data: row.acompanhamentos_pastorais.data,
     tipo: TipoFrequencia.ACOMPANHAMENTO_PASTORAL,
     tipoLabel: TIPO_FREQUENCIA_LABEL[TipoFrequencia.ACOMPANHAMENTO_PASTORAL],
-    cor: TIPO_FREQUENCIA_COR[TipoFrequencia.ACOMPANHAMENTO_PASTORAL],
     presente: true,
     titulo: row.acompanhamentos_pastorais.tipo ?? "Acompanhamento",
     descricao: row.acompanhamentos_pastorais.observacoes,

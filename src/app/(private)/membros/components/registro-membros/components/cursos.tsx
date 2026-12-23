@@ -14,9 +14,9 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs, { Dayjs } from "dayjs";
 import "dayjs/locale/pt-br";
 import { StatusTurma } from "@/modules/cursos/domain/status-turma";
+import { theme } from "@/ui/utils/theme";
 
-const successColor = "#7FB77E";
-const primaryColor = "#5B73A8";
+const successColor = theme.palette.success.main;
 
 export interface CursoCadastro {
     turmaId: number;
@@ -118,13 +118,13 @@ export function Cursos({ cursosList, setCursosList }: CursosProps) {
                                 p: 2,
                                 minHeight: 112,
                                 borderRadius: "12px",
-                                backgroundColor: "#F2F4F7",
+                                backgroundColor: theme.palette.surface.tag,
                                 display: "flex",
                                 flexDirection: "column",
                                 gap: 1.25,
                                 transition: "0.2s",
                                 "&:hover": {
-                                    backgroundColor: "#ECEEF2",
+                                    backgroundColor: theme.palette.surface.track,
                                 },
                             }}
                         >
@@ -133,7 +133,7 @@ export function Cursos({ cursosList, setCursosList }: CursosProps) {
                                 sx={{
                                     fontSize: "14px",
                                     fontWeight: 700,
-                                    color: "#191C1E",
+                                    color: theme.palette.text.emphasis,
                                     overflow: "hidden",
                                     textOverflow: "ellipsis",
                                     whiteSpace: "nowrap",
@@ -146,7 +146,7 @@ export function Cursos({ cursosList, setCursosList }: CursosProps) {
                                 title={curso.turmaNome}
                                 sx={{
                                     fontSize: "12px",
-                                    color: "#667085",
+                                    color: theme.palette.text.label,
                                     overflow: "hidden",
                                     textOverflow: "ellipsis",
                                     whiteSpace: "nowrap",
@@ -165,7 +165,7 @@ export function Cursos({ cursosList, setCursosList }: CursosProps) {
                                     <Typography
                                         sx={{
                                             fontSize: "12px",
-                                            color: "#667085",
+                                            color: theme.palette.text.label,
                                         }}
                                     >
                                         <span style={{ fontWeight: 900 }}>
@@ -232,13 +232,13 @@ export function Cursos({ cursosList, setCursosList }: CursosProps) {
                                         bgcolor:
                                             curso.status ===
                                                 StatusTurma.EM_ANDAMENTO
-                                                ? "#F59E0B"
+                                                ? theme.palette.status.justified
                                                 : undefined,
                                         "&:hover": {
                                             bgcolor:
                                                 curso.status ===
                                                     StatusTurma.EM_ANDAMENTO
-                                                    ? "#D97706"
+                                                    ? theme.palette.status.amber
                                                     : undefined,
                                         },
                                     }}
@@ -274,7 +274,7 @@ export function Cursos({ cursosList, setCursosList }: CursosProps) {
                                             bgcolor:
                                                 curso.status ===
                                                     StatusTurma.CONCLUIDO
-                                                    ? "#6AA66A"
+                                                    ? theme.palette.status.successHover
                                                     : undefined,
                                         },
                                     }}
@@ -303,13 +303,13 @@ export function Cursos({ cursosList, setCursosList }: CursosProps) {
                     <Typography
                         variant="h6"
                         fontWeight={700}
-                        color="#1F2937"
+                        color={theme.palette.text.dark}
                         mb={1}
                     >
                         Confirmar Conclusão
                     </Typography>
 
-                    <Typography variant="body2" color="#6B7280" mb={3}>
+                    <Typography variant="body2" color={theme.palette.text.muted} mb={3}>
                         Informe a data em que o curso foi concluído.
                     </Typography>
 
@@ -318,7 +318,7 @@ export function Cursos({ cursosList, setCursosList }: CursosProps) {
                             sx={{
                                 fontSize: "0.75rem",
                                 fontWeight: 700,
-                                color: "#4B5563",
+                                color: theme.palette.text.body,
                                 mb: 1,
                             }}
                         >
@@ -337,7 +337,7 @@ export function Cursos({ cursosList, setCursosList }: CursosProps) {
                                     sx: {
                                         "& .MuiInputBase-root, & .MuiOutlinedInput-root, & .MuiPickersInputBase-root, & .MuiPickersOutlinedInput-root":
                                         {
-                                            backgroundColor: "#F4F6F8",
+                                            backgroundColor: theme.palette.surface.hover,
                                             borderRadius: "8px",
                                             minHeight: "48px",
                                             height: "48px",
@@ -346,20 +346,20 @@ export function Cursos({ cursosList, setCursosList }: CursosProps) {
                                         },
 
                                         "& .MuiInputBase-input": {
-                                            color: "#1F2937",
+                                            color: theme.palette.text.dark,
                                             padding: "0 14px 0 16px",
                                             height: "100%",
                                             boxSizing: "border-box",
 
                                             "&::placeholder": {
-                                                color: "#9CA3AF",
+                                                color: theme.palette.text.hint,
                                                 opacity: 1,
                                             },
                                         },
 
                                         "& .MuiPickersInputBase-sectionsContainer":
                                         {
-                                            color: "#1F2937",
+                                            color: theme.palette.text.dark,
                                             padding: "0 14px 0 16px",
                                             height: "100%",
                                             display: "flex",
@@ -372,7 +372,7 @@ export function Cursos({ cursosList, setCursosList }: CursosProps) {
                                         },
 
                                         "& .MuiIconButton-root": {
-                                            color: "#6B7280",
+                                            color: theme.palette.text.muted,
                                             padding: "6px",
                                             mr: 0.5,
                                         },
@@ -388,7 +388,7 @@ export function Cursos({ cursosList, setCursosList }: CursosProps) {
                             sx={{
                                 textTransform: "none",
                                 fontWeight: 600,
-                                color: "#4B5563",
+                                color: theme.palette.text.body,
                             }}
                         >
                             Cancelar
@@ -399,13 +399,13 @@ export function Cursos({ cursosList, setCursosList }: CursosProps) {
                             disabled={!completionDate}
                             variant="contained"
                             sx={{
-                                backgroundColor: primaryColor,
+                                backgroundColor: theme.palette.primary.main,
                                 textTransform: "none",
                                 fontWeight: 600,
                                 borderRadius: 2,
                                 boxShadow: "none",
                                 "&:hover": {
-                                    backgroundColor: "#475D8C",
+                                    backgroundColor: theme.palette.primary.dark,
                                     boxShadow: "none",
                                 },
                             }}

@@ -28,6 +28,8 @@ import {
 } from "@/modules/celulas/application/saude-celula.calc";
 import { CARD_STYLE, DANGER, FOCUS_OUTLINE, SUCCESS, WARNING } from "../lib/tokens";
 import { SAUDE_VARIANTES, variantePorClasse } from "../lib/saude-variantes";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 type Props = {
     open: boolean;
@@ -175,7 +177,7 @@ function PilarRow({
                     {icone}
                 </Box>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "#2F323A" }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: theme.palette.text.title }}>
                         {titulo}
                     </Typography>
                     <Typography
@@ -225,7 +227,7 @@ function PilarRow({
                 }}
             />
 
-            <Typography sx={{ fontSize: "0.85rem", color: "#2F323A", lineHeight: 1.45 }}>
+            <Typography sx={{ fontSize: "0.85rem", color: theme.palette.text.title, lineHeight: 1.45 }}>
                 {descricao}
             </Typography>
             <Typography
@@ -285,7 +287,7 @@ export function SaudeCelulaDetalhesModal({
                 sx={{
                     position: "relative",
                     background: tokens.background,
-                    color: "#fff",
+                    color: theme.palette.common.white,
                     px: { xs: 3, md: 4 },
                     pt: { xs: 3, md: 3.5 },
                     pb: { xs: 3, md: 3.5 },
@@ -299,8 +301,8 @@ export function SaudeCelulaDetalhesModal({
                         position: "absolute",
                         top: 12,
                         right: 12,
-                        color: "#fff",
-                        "&:hover": { bgcolor: "rgba(255,255,255,0.15)" },
+                        color: theme.palette.common.white,
+                        "&:hover": { bgcolor: alpha(theme.palette.common.white, 0.15) },
                         ...FOCUS_OUTLINE,
                     }}
                 >
@@ -376,7 +378,7 @@ export function SaudeCelulaDetalhesModal({
                 sx={{
                     px: { xs: 2.5, md: 3.5 },
                     py: { xs: 2.5, md: 3 },
-                    bgcolor: "#F8F9FB",
+                    bgcolor: theme.palette.surface.soft,
                     display: "flex",
                     flexDirection: "column",
                     gap: 2,

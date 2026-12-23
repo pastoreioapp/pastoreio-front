@@ -2,6 +2,8 @@
 
 import { Box, IconButton, Typography } from "@mui/material";
 import { IconX } from "@tabler/icons-react";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 type Props = {
     titulo: React.ReactNode;
@@ -22,7 +24,7 @@ export function ModalHeader({
     return (
         <Box
             sx={{
-                background: "linear-gradient(135deg, #4A6499 0%, #5E79B3 40%, #7B95CC 100%)",
+                background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.main} 40%, ${theme.palette.primary.light} 100%)`,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -36,7 +38,7 @@ export function ModalHeader({
                     id={tituloId}
                     component="h2"
                     sx={{
-                        color: "#fff",
+                        color: theme.palette.common.white,
                         fontSize: { xs: "1.05rem", md: "1.15rem" },
                         fontWeight: 700,
                         lineHeight: 1.2,
@@ -47,7 +49,7 @@ export function ModalHeader({
                 {subtitulo ? (
                     <Typography
                         sx={{
-                            color: "rgba(255,255,255,0.85)",
+                            color: alpha(theme.palette.common.white, 0.85),
                             fontSize: "0.8rem",
                             mt: 0.25,
                         }}
@@ -61,9 +63,9 @@ export function ModalHeader({
                 disabled={fecharDesabilitado}
                 aria-label="Fechar"
                 sx={{
-                    color: "#fff",
-                    "&:hover": { bgcolor: "rgba(255,255,255,0.15)" },
-                    "&.Mui-disabled": { color: "rgba(255,255,255,0.5)" },
+                    color: theme.palette.common.white,
+                    "&:hover": { bgcolor: alpha(theme.palette.common.white, 0.15) },
+                    "&.Mui-disabled": { color: alpha(theme.palette.common.white, 0.5) },
                 }}
             >
                 <IconX size={20} />

@@ -2,6 +2,8 @@ import { Box, Chip, Paper, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { IconBook } from "@tabler/icons-react";
 import { StatusTurma } from "@/modules/cursos/domain/status-turma";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 type Props = {
     cursoNome: string;
@@ -69,21 +71,21 @@ function getDateInfo({
 function getStatusChipStyle(status: string) {
     if (status === StatusTurma.CONCLUIDO) {
         return {
-            color: "#FFFFFF",
-            backgroundColor: "#7FB77E",
+            color: theme.palette.common.white,
+            backgroundColor: theme.palette.success.main,
         };
     }
 
     if (status === StatusTurma.EM_ANDAMENTO) {
         return {
-            color: "#FFFFFF",
-            backgroundColor: "#F59E0B",
+            color: theme.palette.common.white,
+            backgroundColor: theme.palette.status.justified,
         };
     }
 
     return {
-        color: "#777777",
-        backgroundColor: "#00000010",
+        color: theme.palette.text.captionLight,
+        backgroundColor: alpha(theme.palette.common.black, 0.063),
     };
 }
 
@@ -114,14 +116,14 @@ export function CursoCard({
                 width: { xs: "100%", sm: "280px" },
                 minHeight: 150,
                 borderRadius: "12px",
-                backgroundColor: "#F2F4F7",
+                backgroundColor: theme.palette.surface.tag,
                 display: "flex",
                 flexDirection: "column",
                 gap: 1.35,
                 p: 2,
                 transition: "0.2s",
                 "&:hover": {
-                    backgroundColor: "#ECEEF2",
+                    backgroundColor: theme.palette.surface.track,
                 },
             }}
         >
@@ -148,7 +150,7 @@ export function CursoCard({
                     sx={{
                         fontSize: "14px",
                         fontWeight: 700,
-                        color: "#191C1E",
+                        color: theme.palette.text.emphasis,
                         lineHeight: 1.35,
                         wordBreak: "break-word",
                     }}
@@ -160,7 +162,7 @@ export function CursoCard({
             <Typography
                 sx={{
                     fontSize: "12px",
-                    color: "#667085",
+                    color: theme.palette.text.label,
                     lineHeight: 1.45,
                     wordBreak: "break-word",
                 }}
@@ -170,7 +172,7 @@ export function CursoCard({
                     sx={{
                         fontSize: "12px",
                         fontWeight: 900,
-                        color: "#667085",
+                        color: theme.palette.text.label,
                     }}
                 >
                     Turma:
@@ -182,7 +184,7 @@ export function CursoCard({
                 <Typography
                     sx={{
                         fontSize: "12px",
-                        color: "#667085",
+                        color: theme.palette.text.label,
                         lineHeight: 1.45,
                         wordBreak: "break-word",
                     }}
@@ -192,7 +194,7 @@ export function CursoCard({
                         sx={{
                             fontSize: "12px",
                             fontWeight: 900,
-                            color: "#667085",
+                            color: theme.palette.text.label,
                         }}
                     >
                         {dateInfo.label}

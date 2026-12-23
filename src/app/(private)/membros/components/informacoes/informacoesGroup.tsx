@@ -1,4 +1,5 @@
 import { Box, Paper, Typography } from "@mui/material";
+import { theme } from "@/ui/utils/theme";
 
 export function InformacoesGroup({
     titulo,
@@ -13,7 +14,7 @@ export function InformacoesGroup({
             sx={{
                 borderRadius: 3,
                 p: 2.5,
-                bgcolor: "#FAFBFC",
+                bgcolor: theme.palette.surface.subtle,
                 width: "100%",
                 height: "100%",
             }}
@@ -42,7 +43,7 @@ export function InformacoesGroup({
                         sx={{
                             fontSize: ".9rem",
                             width: "100%",
-                            color: campo.valor ? "#000" : "text.disabled",
+                            color: campo.valor ? theme.palette.text.primary : "text.disabled",
                             mt: 0.5,
                         }}
                     >

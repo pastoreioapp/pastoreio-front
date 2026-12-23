@@ -31,12 +31,14 @@ import {
 import UserProfileDialog from "./UserProfileDialog";
 import { useAppAuthentication } from "@/ui/hooks/useAppAuthentication";
 import { getPerfilLabel } from "@/ui/utils/getPerfilLabel";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 const onlineBadgeStyle = {
     "& .MuiBadge-badge": {
-        backgroundColor: "#44b700",
-        color: "#44b700",
-        boxShadow: "0 0 0 2px #fff",
+        backgroundColor: theme.palette.status.online,
+        color: theme.palette.status.online,
+        boxShadow: `0 0 0 2px ${theme.palette.common.white}`,
         "&::after": {
             position: "absolute",
             top: 0,
@@ -116,18 +118,18 @@ export function Profile({ onMenuItemClick }: ProfileProps) {
         py: 1,
         borderRadius: "8px",
         "&.Mui-selected, &:hover": {
-            backgroundColor: "rgba(94, 121, 179, 0.08)",
+            backgroundColor: alpha(theme.palette.primary.main, 0.08),
             "& .MuiListItemIcon-root, & .MuiTypography-root": {
-                color: "#4A6499",
+                color: theme.palette.primary.dark,
                 fontWeight: 500,
             },
         },
         "& .MuiListItemIcon-root": {
             minWidth: "40px",
-            color: "#484759",
+            color: theme.palette.text.menu,
         },
         "& .MuiTypography-root": {
-            color: "#484759",
+            color: theme.palette.text.menu,
             fontWeight: 500,
         },
     };
@@ -149,11 +151,11 @@ export function Profile({ onMenuItemClick }: ProfileProps) {
                     textTransform: "none",
                     padding: isMobile ? "4px" : "6px 10px 6px 6px",
                     borderRadius: "14px",
-                    backgroundColor: isOpen ? "rgba(94, 121, 179, 0.08)" : "transparent",
-                    color: "#1B212D",
+                    backgroundColor: isOpen ? alpha(theme.palette.primary.main, 0.08) : "transparent",
+                    color: theme.palette.text.strong,
                     minWidth: "auto",
                     "&:hover": {
-                        backgroundColor: "rgba(94, 121, 179, 0.08)",
+                        backgroundColor: alpha(theme.palette.primary.main, 0.08),
                     },
                 }}
             >
@@ -162,11 +164,11 @@ export function Profile({ onMenuItemClick }: ProfileProps) {
                     sx={{
                         width: { xs: 32, sm: 36, md: 40 },
                         height: { xs: 32, sm: 36, md: 40 },
-                        bgcolor: "#5E79B3",
+                        bgcolor: theme.palette.primary.main,
                         fontSize: { xs: "12px", sm: "13px", md: "14px" },
                         fontWeight: "600",
-                        color: "#fff",
-                        boxShadow: "0 0 0 2px #FFFFFF, 0 0 0 3px #E3E9F6",
+                        color: theme.palette.common.white,
+                        boxShadow: `0 0 0 2px ${theme.palette.common.white}, 0 0 0 3px ${theme.palette.border.brandSoft}`,
                     }}
                 >
                     {!avatarUrl &&
@@ -194,7 +196,7 @@ export function Profile({ onMenuItemClick }: ProfileProps) {
                                     fontSize: "0.9rem",
                                     fontWeight: 600,
                                     lineHeight: 1.3,
-                                    color: "#1B212D",
+                                    color: theme.palette.text.strong,
                                 }}
                             >
                                 {nomeCompleto}
@@ -206,7 +208,7 @@ export function Profile({ onMenuItemClick }: ProfileProps) {
                                         maxWidth: "100%",
                                         fontSize: "0.75rem",
                                         lineHeight: 1.3,
-                                        color: "#98A2B3",
+                                        color: theme.palette.text.subtle,
                                     }}
                                 >
                                     {perfilLabel}
@@ -215,7 +217,7 @@ export function Profile({ onMenuItemClick }: ProfileProps) {
                         </Box>
                         <IconChevronDown
                             size={18}
-                            color="#98A2B3"
+                            color={theme.palette.text.subtle}
                             style={{
                                 transition: "transform 0.2s ease-in-out",
                                 transform: isOpen
@@ -240,8 +242,8 @@ export function Profile({ onMenuItemClick }: ProfileProps) {
                         width: "260px",
                         mt: 1,
                         borderRadius: "16px",
-                        border: "1px solid #E9EDF5",
-                        boxShadow: "0 12px 32px rgba(16, 24, 40, 0.12)",
+                        border: `1px solid ${theme.palette.border.header}`,
+                        boxShadow: `0 12px 32px ${alpha(theme.palette.shadow, 0.12)}`,
                         padding: 1,
                     },
                 }}
@@ -265,12 +267,12 @@ export function Profile({ onMenuItemClick }: ProfileProps) {
                         <Avatar
                             src={avatarUrl || undefined}
                             sx={{
-                                bgcolor: "#5E79B3",
+                                bgcolor: theme.palette.primary.main,
                                 width: 48,
                                 height: 48,
                                 fontSize: "16px",
                                 fontWeight: "600",
-                                color: "#fff",
+                                color: theme.palette.common.white,
                             }}
                         >
                             {!avatarUrl &&
@@ -297,7 +299,7 @@ export function Profile({ onMenuItemClick }: ProfileProps) {
                         </Typography>
                         <Typography
                             variant="body2"
-                            color="#6b7280"
+                            color={theme.palette.text.muted}
                             title={usuario ? usuario.email : ""}
                             sx={{
                                 whiteSpace: "nowrap",
@@ -385,19 +387,19 @@ export function Profile({ onMenuItemClick }: ProfileProps) {
                         py: 1,
                         borderRadius: "8px",
                         "&:hover": {
-                            backgroundColor: "rgba(94, 121, 179, 0.08)",
+                            backgroundColor: alpha(theme.palette.primary.main, 0.08),
                         },
                         "& .MuiListItemIcon-root": {
                             justifyContent: "center",
                             minWidth: "auto",
                             paddingRight: 1,
-                            color: "#4A6499",
+                            color: theme.palette.primary.dark,
                         },
                         "& .MuiListItemText-root": {
                             flex: "none",
                         },
                         "& .MuiTypography-root": {
-                            color: "#4A6499",
+                            color: theme.palette.primary.dark,
                             fontWeight: 600,
                         },
                     }}

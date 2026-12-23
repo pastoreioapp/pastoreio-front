@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Box, Chip, LinearProgress, Typography } from "@mui/material";
 import { CARD_STYLE, SUCCESS, WARNING, DANGER } from "../lib/tokens";
+import { theme } from "@/ui/utils/theme";
 
 export type MetaCelula = {
     id: string;
@@ -50,12 +51,12 @@ function MetaItem({ meta }: { meta: MetaCelula }) {
                 }}
             >
                 <Typography
-                    sx={{ fontSize: "0.85rem", color: "#3F3F3F", fontWeight: 500 }}
+                    sx={{ fontSize: "0.85rem", color: theme.palette.text.titleNeutral, fontWeight: 500 }}
                 >
                     {meta.titulo}
                 </Typography>
                 <Typography
-                    sx={{ fontSize: "0.8rem", fontWeight: 600, color: "#5C5F68" }}
+                    sx={{ fontSize: "0.8rem", fontWeight: 600, color: theme.palette.text.soft }}
                 >
                     {formatarValor(meta.valorAtual, meta.formato, meta.unidade)}
                     {" / "}
@@ -68,7 +69,7 @@ function MetaItem({ meta }: { meta: MetaCelula }) {
                 sx={{
                     height: 8,
                     borderRadius: 999,
-                    bgcolor: "#EEF1F4",
+                    bgcolor: theme.palette.surface.iconBox,
                     transition: "none",
                     "& .MuiLinearProgress-bar": {
                         borderRadius: 999,
@@ -115,7 +116,7 @@ export function MetasCelulaCard({ metas }: {metas: MetaCelula[]}) {
                     sx={{
                         fontSize: { xs: "1.05rem", md: "1.2rem" },
                         fontWeight: 600,
-                        color: "#2F323A",
+                        color: theme.palette.text.title,
                     }}
                 >
                     Metas da célula
@@ -125,7 +126,7 @@ export function MetasCelulaCard({ metas }: {metas: MetaCelula[]}) {
             {metas.length === 0 ? (
                 <Box
                     sx={{
-                        border: "2px dashed #DEE3EA",
+                        border: `2px dashed ${theme.palette.border.dashed}`,
                         borderRadius: 3,
                         py: 3,
                         px: 1,

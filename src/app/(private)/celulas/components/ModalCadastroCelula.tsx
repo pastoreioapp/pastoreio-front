@@ -20,6 +20,8 @@ import { DIAS_SEMANA } from "@/modules/celulas/domain/dia-semana";
 import { REDES_CELULA } from "@/modules/celulas/domain/rede-celula";
 import type { MembroListItemDto } from "@/modules/secretaria/application/dtos";
 import { ModalHeader } from "@/ui/components/modal/ModalHeader";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 type Props = {
   open: boolean;
@@ -29,13 +31,13 @@ type Props = {
 
 const inputSx = {
   "& .MuiOutlinedInput-root": {
-    backgroundColor: "#F8F8F8",
+    backgroundColor: theme.palette.surface.input,
     borderRadius: 2,
-    "& fieldset": { borderColor: "#F5F5F5" },
-    "&:hover fieldset": { borderColor: "#E0E0E0" },
-    "&.Mui-focused fieldset": { borderColor: "#5E79B3" },
+    "& fieldset": { borderColor: theme.palette.border.input },
+    "&:hover fieldset": { borderColor: theme.palette.border.hover },
+    "&.Mui-focused fieldset": { borderColor: theme.palette.primary.main },
   },
-  "& .MuiInputLabel-root.Mui-focused": { color: "#5E79B3" },
+  "& .MuiInputLabel-root.Mui-focused": { color: theme.palette.primary.main },
 } as const;
 
 const selectMenuProps = {
@@ -43,17 +45,17 @@ const selectMenuProps = {
     sx: {
       borderRadius: 2,
       mt: 0.5,
-      boxShadow: "0 1px 3px rgba(0,0,0,0.07), 0 8px 24px rgba(0,0,0,0.04)",
+      boxShadow: `0 1px 3px ${alpha(theme.palette.common.black, 0.07)}, 0 8px 24px ${alpha(theme.palette.common.black, 0.04)}`,
       "& .MuiMenuItem-root": {
         fontSize: "0.9rem",
         "&.Mui-selected": {
-          bgcolor: "rgba(94, 121, 179, 0.1)",
+          bgcolor: alpha(theme.palette.primary.main, 0.1),
         },
         "&.Mui-selected:hover": {
-          bgcolor: "rgba(94, 121, 179, 0.1)",
+          bgcolor: alpha(theme.palette.primary.main, 0.1),
         },
         "&:hover": {
-          bgcolor: "rgba(94, 121, 179, 0.06)",
+          bgcolor: alpha(theme.palette.primary.main, 0.06),
         },
       },
     },
@@ -65,10 +67,10 @@ const listboxSx = {
   py: 0.5,
   "&::-webkit-scrollbar": { width: "6px" },
   "&::-webkit-scrollbar-thumb": {
-    backgroundColor: "#C9C9C9",
+    backgroundColor: theme.palette.surface.scrollbar,
     borderRadius: "10px",
   },
-  "&::-webkit-scrollbar-track": { backgroundColor: "#F5F5F5" },
+  "&::-webkit-scrollbar-track": { backgroundColor: theme.palette.surface.muted },
 } as const;
 
 const formInicial = {
@@ -270,7 +272,7 @@ export function ModalCadastroCelula({ open, onClose, onSave }: Props) {
                   borderRadius: 2,
                   mt: 0.5,
                   boxShadow:
-                    "0 1px 3px rgba(0,0,0,0.07), 0 8px 24px rgba(0,0,0,0.04)",
+                    `0 1px 3px ${alpha(theme.palette.common.black, 0.07)}, 0 8px 24px ${alpha(theme.palette.common.black, 0.04)}`,
                 },
               },
             }}
@@ -294,8 +296,8 @@ export function ModalCadastroCelula({ open, onClose, onSave }: Props) {
                     sx={{
                       width: 32,
                       height: 32,
-                      bgcolor: "#5E79B3",
-                      color: "#fff",
+                      bgcolor: theme.palette.primary.main,
+                      color: theme.palette.common.white,
                       fontSize: "0.85rem",
                       fontWeight: 700,
                     }}
@@ -307,7 +309,7 @@ export function ModalCadastroCelula({ open, onClose, onSave }: Props) {
                       sx={{
                         fontSize: "0.9rem",
                         fontWeight: 600,
-                        color: "#000",
+                        color: theme.palette.text.primary,
                         lineHeight: 1.3,
                       }}
                     >
@@ -388,7 +390,7 @@ export function ModalCadastroCelula({ open, onClose, onSave }: Props) {
         </Box>
       </DialogContent>
 
-      <DialogActions sx={{ borderTop: "1px solid #ECECEC", px: 3, py: 2, gap: 1 }}>
+      <DialogActions sx={{ borderTop: `1px solid ${theme.palette.border.main}`, px: 3, py: 2, gap: 1 }}>
         <Button
           color="inherit"
           onClick={onClose}
@@ -402,8 +404,8 @@ export function ModalCadastroCelula({ open, onClose, onSave }: Props) {
           onClick={() => void handleSubmit()}
           disabled={salvando}
           sx={{
-            bgcolor: "#5E79B3",
-            "&:hover": { bgcolor: "#4A6499" },
+            bgcolor: theme.palette.primary.main,
+            "&:hover": { bgcolor: theme.palette.primary.dark },
             borderRadius: 2,
             fontWeight: 700,
             textTransform: "none",

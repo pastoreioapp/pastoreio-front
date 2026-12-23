@@ -26,6 +26,8 @@ import {
 } from "@tabler/icons-react";
 import type { ReactElement } from "react";
 import { BRAND, BRAND_HOVER, DANGER, WARNING, FOCUS_OUTLINE } from "../lib/tokens";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 export type Severidade = "critico" | "alerta" | "observacao";
 
@@ -74,9 +76,9 @@ const ACAO_PRINCIPAL_SX = {
     "& .MuiListItemText-primary": {
         fontSize: "0.95rem",
         fontWeight: 600,
-        color: "#2F323A",
+        color: theme.palette.text.title,
     },
-    "&:hover, &.Mui-focusVisible": { bgcolor: "rgba(94, 121, 179, 0.1)" },
+    "&:hover, &.Mui-focusVisible": { bgcolor: alpha(theme.palette.primary.main, 0.1) },
 };
 
 const ACAO_SECUNDARIA_SX = {
@@ -122,8 +124,8 @@ export function MembroAtencaoItem({
                 gap: 2,
                 p: { xs: 2, md: 2.5 },
                 borderRadius: 2.5,
-                border: "1px solid #ECECEC",
-                bgcolor: "rgba(243, 243, 250, 0.3)",
+                border: `1px solid ${theme.palette.border.main}`,
+                bgcolor: alpha(theme.palette.surface.lavender, 0.3),
                 flexDirection: { xs: "column", sm: "row" },
                 alignItems: { xs: "stretch", sm: "stretch" },
                 flexShrink: 0,
@@ -162,7 +164,7 @@ export function MembroAtencaoItem({
                         width: 48,
                         height: 48,
                         bgcolor: BRAND,
-                        color: "#fff",
+                        color: theme.palette.common.white,
                         fontWeight: 600,
                         fontSize: "1rem",
                         flexShrink: 0,
@@ -178,7 +180,7 @@ export function MembroAtencaoItem({
                             sx={{
                                 fontSize: "1.05rem",
                                 fontWeight: 700,
-                                color: "#2F323A",
+                                color: theme.palette.text.title,
                             }}
                         >
                             {membro.nome}
@@ -205,7 +207,7 @@ export function MembroAtencaoItem({
                         sx={{
                             m: 0,
                             pl: 2,
-                            color: "#5C5F68",
+                            color: theme.palette.text.soft,
                             fontSize: "0.8rem",
                             lineHeight: 1.6,
                         }}
@@ -214,7 +216,7 @@ export function MembroAtencaoItem({
                             <Typography
                                 key={i}
                                 component="li"
-                                sx={{ fontSize: "0.9rem", color: "#3F4350" }}
+                                sx={{ fontSize: "0.9rem", color: theme.palette.text.titleSoft }}
                             >
                                 {motivo}
                             </Typography>
@@ -235,7 +237,7 @@ export function MembroAtencaoItem({
                 sx={{
                     textTransform: "none",
                     bgcolor: BRAND,
-                    color: "#fff",
+                    color: theme.palette.common.white,
                     fontWeight: 600,
                     fontSize: "0.9rem",
                     px: 2,
@@ -295,7 +297,7 @@ export function MembroAtencaoEmpty() {
     return (
         <Box
             sx={{
-                border: "2px dashed #DEE3EA",
+                border: `2px dashed ${theme.palette.border.dashed}`,
                 borderRadius: 3,
                 py: 5,
                 px: 3,
@@ -307,7 +309,7 @@ export function MembroAtencaoEmpty() {
                 textAlign: "center",
             }}
         >
-            <IconAlertTriangle size={40} stroke={1.5} color="#5A6A85" />
+            <IconAlertTriangle size={40} stroke={1.5} color={theme.palette.text.secondary} />
             <Typography sx={{ color: "text.secondary", fontSize: "0.95rem" }}>
                 Não há membros destacados para atenção neste momento.
            

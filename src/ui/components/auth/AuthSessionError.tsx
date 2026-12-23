@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Box, Button, Typography } from "@mui/material";
 import { ErrorBox } from "@/ui/components/feedback/ErrorBox";
 import { poppins } from "@/ui/utils/fonts";
+import { alpha } from "@mui/material/styles";
+import { theme } from "@/ui/utils/theme";
 
 type Props = {
     message: string;
@@ -37,7 +39,7 @@ export function AuthSessionError({ message, onRetry, onLogout }: Props) {
     return (
         <Box
             sx={{
-                border: "2px dashed #DEE3EA",
+                border: `2px dashed ${theme.palette.border.dashed}`,
                 width: "100%",
                 minHeight: 280,
                 borderRadius: 3,
@@ -56,7 +58,7 @@ export function AuthSessionError({ message, onRetry, onLogout }: Props) {
                     fontFamily: poppins.style.fontFamily,
                     fontSize: "1.1rem",
                     fontWeight: 600,
-                    color: "#1B212D",
+                    color: theme.palette.text.strong,
                 }}
             >
                 Não foi possível carregar sua sessão
@@ -75,11 +77,11 @@ export function AuthSessionError({ message, onRetry, onLogout }: Props) {
                         void handleRetry();
                     }}
                     sx={{
-                        bgcolor: "#5E79B3",
+                        bgcolor: theme.palette.primary.main,
                         textTransform: "none",
                         borderRadius: 2,
                         px: 2.5,
-                        "&:hover": { bgcolor: "#4A6499" },
+                        "&:hover": { bgcolor: theme.palette.primary.dark },
                     }}
                 >
                     {retrying ? "Tentando novamente..." : "Tentar novamente"}
@@ -94,11 +96,11 @@ export function AuthSessionError({ message, onRetry, onLogout }: Props) {
                         textTransform: "none",
                         borderRadius: 2,
                         px: 2.5,
-                        color: "#4A6499",
-                        borderColor: "#5E79B3",
+                        color: theme.palette.primary.dark,
+                        borderColor: theme.palette.primary.main,
                         "&:hover": {
-                            borderColor: "#4A6499",
-                            backgroundColor: "rgba(94, 121, 179, 0.06)",
+                            borderColor: theme.palette.primary.dark,
+                            backgroundColor: alpha(theme.palette.primary.main, 0.06),
                         },
                     }}
                 >
