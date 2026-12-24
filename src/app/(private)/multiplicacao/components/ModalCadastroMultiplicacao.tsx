@@ -61,7 +61,7 @@ export function ModalCadastroMultiplicacao({
   multiplicacao,
 }: Props) {
   const [nomeCelulaDestino, setNomeCelulaDestino] = useState("");
-  const [liderMembroId, setLiderMembroId] = useState("");
+  const [liderMembroIds, setLiderMembroIds] = useState<number[]>([]);
   const [dataMultiplicacao, setDataMultiplicacao] = useState("");
   const [observacoes, setObservacoes] = useState("");
   const [busca, setBusca] = useState("");
@@ -71,7 +71,7 @@ export function ModalCadastroMultiplicacao({
   useEffect(() => {
     if (!open) {
       setNomeCelulaDestino("");
-      setLiderMembroId("");
+      setLiderMembroIds([]);
       setDataMultiplicacao("");
       setObservacoes("");
       setBusca("");
@@ -82,8 +82,12 @@ export function ModalCadastroMultiplicacao({
 
     if (multiplicacao) {
       setNomeCelulaDestino(multiplicacao.nomeCelulaDestino ?? "");
-      setLiderMembroId(
-        multiplicacao.liderMembroId == null ? "" : String(multiplicacao.liderMembroId),
+      setLiderMembroIds(
+        (multiplicacao.liderMembroIds?.length ?? 0) > 0
+          ? multiplicacao.liderMembroIds
+          : multiplicacao.liderMembroId == null
+            ? []
+            : [multiplicacao.liderMembroId],
       );
       setDataMultiplicacao(multiplicacao.dataMultiplicacao ?? "");
       setObservacoes(multiplicacao.observacoes ?? "");
@@ -116,9 +120,7 @@ export function ModalCadastroMultiplicacao({
       if (next.has(membroId)) next.delete(membroId);
       else next.add(membroId);
 
-      if (!next.has(Number(liderMembroId))) {
-        setLiderMembroId("");
-      }
+      setLiderMembroIds((atuais) => atuais.filter((id) => next.has(id)));
 
       return next;
     });
@@ -149,9 +151,9 @@ export function ModalCadastroMultiplicacao({
       return;
     }
 
-    const liderId = Number(liderMembroId);
-    if (!Number.isFinite(liderId) || !selecionados.has(liderId)) {
-      enqueueSnackbar("Informe o lider da nova celula.", {
+    const lideresIndicados = liderMembroIds.filter((id) => selecionados.has(id));
+    if (lideresIndicados.length === 0) {
+      enqueueSnackbar("Informe ao menos um líder da nova célula.", {
         variant: "error",
         autoHideDuration: 2500,
       });
@@ -163,13 +165,14 @@ export function ModalCadastroMultiplicacao({
       await onSave({
         celulaOrigemId: celulaId,
         nomeCelulaDestino,
-        liderMembroId: liderId,
+        liderMembroIds: lideresIndicados,
+        liderMembroId: lideresIndicados[0],
         dataMultiplicacao: dataMultiplicacao || null,
         observacoes,
         membros: membrosSelecionados.map((membro) => ({
           membroId: membro.id,
           papelCelula: membro.funcao,
-          liderNovaCelula: membro.id === liderId,
+          liderNovaCelula: lideresIndicados.includes(membro.id),
         })),
       });
     } catch (error: unknown) {
@@ -228,22 +231,47 @@ export function ModalCadastroMultiplicacao({
         </Box>
 
         <TextField
-          label="Lider da nova celula"
-          value={liderMembroId}
-          onChange={(event) => setLiderMembroId(event.target.value)}
+          label="Líderes da nova célula"
+          value={liderMembroIds.map(String)}
+          onChange={(event) => {
+            const valor = event.target.value;
+            const ids = (Array.isArray(valor) ? valor : [valor])
+              .map((item) => Number(item))
+              .filter((id) => Number.isFinite(id));
+            setLiderMembroIds(ids);
+          }}
           fullWidth
           select
           required
           disabled={membrosSelecionados.length === 0}
           helperText={
             membrosSelecionados.length === 0
-              ? "Selecione os membros antes de definir o lider."
-              : "Escolha um dos membros que ira para a nova celula."
+              ? "Selecione os membros antes de definir os líderes."
+              : "Escolha um ou mais membros que irão para a nova célula."
           }
+          SelectProps={{
+            multiple: true,
+            renderValue: (selected) =>
+              (selected as string[])
+                .map((id) => {
+                  const membro = membrosSelecionados.find(
+                    (item) => String(item.id) === id,
+                  );
+                  return membro?.nome ?? `Membro #${id}`;
+                })
+                .join(", "),
+          }}
           sx={{ ...inputSx, mb: 2 }}
         >
           {membrosSelecionados.map((membro) => (
             <MenuItem key={membro.id} value={String(membro.id)}>
+              <Checkbox
+                checked={liderMembroIds.includes(membro.id)}
+                sx={{
+                  color: theme.palette.primary.main,
+                  "&.Mui-checked": { color: theme.palette.primary.main },
+                }}
+              />
               {membro.nome ?? `Membro #${membro.id}`}
             </MenuItem>
           ))}

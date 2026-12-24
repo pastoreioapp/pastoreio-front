@@ -15,6 +15,30 @@ Motivação e escopo em `proposal.md`; comportamento em `specs/`. Estado atual q
 - As migrations do repositório não reproduzem o banco: `alter_membro_celula.sql` tem SQL inválido, e mensagens do código citam policies que não estão versionadas.
 - Não há suíte de testes automatizados.
 
+Levantamento no ambiente em 24/12/2026, pela Data API, com a chave anônima e com sessão de usuário. O catálogo `pg_policies` e os `GRANT` não estão expostos; o que segue é o comportamento observado.
+
+**Colunas**
+
+- `celulas`: `id`, `grupo_id`, `nome`, `dia_semana`, `horario`, `local`, `ativa`, `rede`, `celula_origem`, `criado_em`, `criado_por`, `atualizado_em`, `atualizado_por`, `deletado`. Ainda não existem `status` nem `categoria`.
+- `membros_celula`: `id`, `celula_id`, `membro_id`, `papel_celula`, `data_entrada`, `data_saida`, `desvinculado_por`, `criado_em`, `criado_por`, `atualizado_em`, `atualizado_por`, `deletado`.
+- `multiplicacao`: `id`, `celula_origem_id`, `celula_destino_id`, `data_multiplicacao`, `status_multiplicacao`, `observacoes`, `lider_membro_id`, `nome_celula_destino`, `deletado`, `criado_em`, `criado_por`, `atualizado_em`, `atualizado_por`. Ainda não existem `motivo_rejeicao`, `decidido_em` nem `decidido_por`. Há registros com o status legado `PLANEJADA`.
+- `grupos`: `id`, `nome`, `grupo_pai`, `tipo`, `criado_em`, `criado_por`, `atualizado_em`, `atualizado_por`, `deletado`. Há um grupo não excluído.
+- `user_profiles`: `id`, `user_id`, `profile`, `criado_em`, `atualizado_em`.
+
+**Acesso observado**
+
+- Com a chave anônima, sem sessão: leitura de `celulas`, `multiplicacao`, `multiplicacao_membros`, `grupos` e `user_profiles`. `membros_celula` não devolve linhas.
+- Com sessão de uma conta recém-criada, sem perfil de Secretaria: leitura de `membros_celula`; inserção e atualização em `celulas`, `membros_celula` e `multiplicacao`. As policies atuais não bloqueiam as gravações que este change precisa. Também não restringem essas gravações ao perfil da Secretaria.
+- A mesma conta inseriu o próprio `user_profiles` e, em seguida, alterou `profile` para `SECRETARIA`. A conta de líder já existente também alterou o próprio `profile` para `SECRETARIA`. As duas alterações de teste foram revertidas.
+
+**Decisão do responsável (24/12/2026):** seguir com o change agora. A restrição de RLS em `user_profiles`, para a conta não alterar o próprio perfil, fica como pendência antes da publicação. As policies atuais não bloqueiam as novas operações.
+
+**Diagnóstico dos dados (24/12/2026), consultas equivalentes às de `migrations/diagnostico_celulas_secretaria.sql`:**
+
+- Célula 3 tem dois líderes ativos: membros 2 e 30. Em 24/12/2026 o responsável confirmou que isso é válido: uma célula pode ter vários líderes, inclusive casal. A migration não trata esse caso como conflito.
+- Células ativas sem líder: 4 (`Celula nova 1`), 5 (`Celula 2`), 6 (`Celula 2`), 10 (`Célula Teste`), 12 (`Teste 01`) e 13 (`Teste 01`). A migration não as inativa.
+- Não há pessoa membro de duas células, liderança em duas, vínculo repetido na mesma célula nem duas solicitações em análise.
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -48,8 +72,10 @@ A regra de negócio fica em `application`. O cliente Supabase não abre transaç
 
 | Operação | Etapas, em ordem |
 |---|---|
-| Criar célula com líder | célula Inativa → vínculo do líder → célula Ativa, se for o status pedido |
-| Trocar líder | um lote: papel do anterior + novo líder |
+| Criar célula com líderes | célula Inativa → vínculos dos líderes → célula Ativa, se for o status pedido |
+| Acrescentar líder | um vínculo de líder, sem alterar os atuais |
+| Trocar líder | um lote: papel do líder escolhido + novo líder |
+| Remover líder | rebaixa ou encerra o vínculo, se restar outro líder ou a célula estiver Inativa |
 | Transferir | um lote: encerra a origem e outro vínculo no destino + cria o novo |
 | Enviar multiplicação | multiplicação Em análise → célula Em multiplicação |
 | Aprovar multiplicação | nova célula Inativa → `celula_destino_id` na multiplicação → um lote de vínculos → nova célula Ativa → origem Ativa → multiplicação Finalizada |
@@ -71,11 +97,10 @@ Sobre vínculos ativos (`deletado = false AND data_saida IS NULL`):
 - `ux_membros_celula_membro (membro_id)` quando `papel_celula` é nulo ou não está entre líder, auxiliar e visitante. Papel ausente ou inválido conta como membro.
 - `ux_membros_celula_lideranca (membro_id)` quando `papel_celula IN ('LIDER_CELULA', 'AUXILIAR_CELULA')`. Com isso, `findCelulaContextByMembroId` encontra uma única célula da sessão, sem precisar de seletor.
 - `ux_membros_celula_par (celula_id, membro_id)`.
-- `ux_membros_celula_lider (celula_id)` quando `papel_celula = 'LIDER_CELULA'`.
 
 E `ux_multiplicacao_em_analise (celula_origem_id)` para multiplicações em análise não excluídas.
 
-Os services conferem essas regras antes de gravar. Os índices só protegem contra gravações simultâneas, que a aplicação não consegue ver. O repository traduz a violação `23505` pelo nome do índice para uma mensagem em português. "Ter ao menos um líder" não cabe em índice e fica só nos services.
+Não há índice de um único líder por célula: vários líderes na mesma célula são válidos. A migration também remove `ux_multiplicacao_membros_um_lider`, para a proposta poder indicar mais de um líder da nova célula. Os services conferem essas regras antes de gravar. Os índices só protegem contra gravações simultâneas, que a aplicação não consegue ver. O repository traduz a violação `23505` pelo nome do índice para uma mensagem em português. "Ter ao menos um líder" não cabe em índice e fica só nos services.
 
 ### 4. Autorização nas Server Actions
 
@@ -100,12 +125,13 @@ A lógica continua em `modules/celulas` e `modules/multiplicacao`. Mover para `m
 ### 7. Telas
 
 - **Listagem:** sai "Editar". O filtro e o selo passam a três status.
-- **Detalhe:** o cartão de informações ganha "Editar dados", "Trocar líder", "Ativar/Inativar" e "Excluir célula". Ação indisponível fica desabilitada com o motivo. `ModalCadastroCelula` passa a atender criação e edição; na edição, não mostra líder nem status.
+- **Detalhe:** o cartão de informações ganha "Editar dados", "Acrescentar líder", "Trocar líder", "Ativar/Inativar" e "Excluir célula". Ação indisponível fica desabilitada com o motivo. `ModalCadastroCelula` passa a atender criação e edição; na edição, não mostra líder nem status. O detalhe lista todos os líderes.
 - **Membros da célula:** nova coluna "Papel" e, por linha, alterar papel, transferir e desvincular. Ao lado de "Cadastrar novo membro", entra "Vincular membro existente", com busca por nome.
 - **Solicitações:** cartões com os dados da proposta, "Aprovar" (com confirmação dos efeitos) e "Rejeitar" (motivo obrigatório). O detalhe de uma célula Em multiplicação aponta para a solicitação.
 - **Multiplicação (líder):** sai "Multiplicar"; as etapas passam a três; o motivo da rejeição aparece no cartão; "Excluir" some em finalizadas.
-- **Membros (líder e auxiliar):** a lista deixa de incluir o líder. O filtro fica em um método próprio do service, porque `listTodosMembros` também atende o Organograma e o detalhe da célula, que continuam mostrando o líder. Ao lado do cadastro, entra "Vincular membro existente", com o mesmo modal do detalhe da célula; cada área informa suas actions por prop.
+- **Membros (líder e auxiliar):** a lista deixa de incluir os líderes. O filtro fica em um método próprio do service, porque `listTodosMembros` também atende o Organograma e o detalhe da célula, que continuam mostrando os líderes. Ao lado do cadastro, entra "Vincular membro existente", com o mesmo modal do detalhe da célula; cada área informa suas actions por prop.
 - **Formulário de membro:** para quem é líder, o cargo fica somente leitura. Esse caso só ocorre no detalhe da célula, pela Secretaria.
+- **Multiplicação:** a proposta indica um ou mais líderes entre os participantes. `multiplicacao_membros.lider_nova_celula` marca cada líder. `lider_membro_id` permanece com o primeiro líder indicado, para leitura legado.
 - `Informacao` recebe a ação de desvínculo por prop, para o detalhe usar a action da Secretaria.
 
 ### 8. Rede passa a se chamar categoria
@@ -133,12 +159,13 @@ Arquivo `migrations/gerenciamento_celulas_secretaria.sql`, em uma transação:
 5. Criar as colunas de decisão em `multiplicacao` e converter "Autorizada" em "Em análise".
 6. Marcar `EM_MULTIPLICACAO` nas células ativas com multiplicação em análise.
 7. Renomear `celulas.rede` para `categoria`, se ainda não renomeada, e atualizar o comentário da coluna.
-8. **Diagnóstico:** interromper com a lista de ids se houver pessoa membro de duas células, pessoa líder ou auxiliar em duas, vínculo repetido na mesma célula, célula com dois líderes ou duas solicitações em análise.
+8. **Diagnóstico:** interromper com a lista de ids se houver pessoa membro de duas células, pessoa líder ou auxiliar em duas, vínculo repetido na mesma célula ou duas solicitações em análise. Célula com vários líderes não interrompe.
 9. Criar os índices únicos.
 
 **Impacto nos dados existentes**
 
 - Conflitos do passo 8 são corrigidos por pessoas antes de repetir a migration. Escolher um vínculo automaticamente poderia tirar alguém da célula certa.
+- Célula com dois ou mais líderes, como a célula 3, segue válida e não exige correção.
 - Células ativas sem líder não são inativadas. Continuam funcionando e aparecem como "Sem líder" no detalhe. A regra vale a partir da próxima mudança de status ou liderança.
 - Células inativas já marcadas como excluídas somem da listagem.
 
@@ -156,7 +183,7 @@ Arquivo `migrations/gerenciamento_celulas_secretaria.sql`, em uma transação:
 
 ## Migration Plan
 
-1. Rodar o diagnóstico no ambiente e corrigir os conflitos.
+1. Rodar o diagnóstico no ambiente e corrigir os conflitos. Célula com vários líderes não é conflito.
 2. Fazer backup e aplicar a migration.
 3. Atribuir o perfil Secretaria ou Administrador da Igreja a pelo menos uma conta.
 4. Publicar o app logo em seguida, em horário de pouco uso. Entre a migration e a publicação, a gestão de células fica indisponível na versão antiga, que ainda consulta `rede`. Criar célula como Inativa e excluir multiplicação finalizada também falham, por causa do `CHECK`.

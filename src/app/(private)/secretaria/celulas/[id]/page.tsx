@@ -1,5 +1,5 @@
 import { ProtectedRoute } from "@/ui/components/auth/ProtectedRoute";
-import { LIDER_ONLY_ROLES } from "@/modules/controleacesso/domain/navigation";
+import { SECRETARIA_ROLES } from "@/modules/controleacesso/domain/types";
 import { CelulaDetalheScreen } from "./components/CelulaDetalheScreen";
 import type { Metadata } from "next";
 
@@ -16,7 +16,7 @@ export default function CelulaDetalhePage({ params }: Props) {
   const celulaId = Number(params.id);
 
   return (
-    <ProtectedRoute allowedRoles={LIDER_ONLY_ROLES}>
+    <ProtectedRoute allowedRoles={SECRETARIA_ROLES}>
       <CelulaDetalheScreen celulaId={celulaId} />
     </ProtectedRoute>
   );

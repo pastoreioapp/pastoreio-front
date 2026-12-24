@@ -13,6 +13,12 @@ import { LIDER_AUXILIAR_ROLES } from "@/modules/controleacesso/domain/navigation
 import { useAppAuthentication } from "@/ui/hooks/useAppAuthentication";
 import { RegisterMembro } from "./components/registro-membros/registerMembro";
 import type { MembroDaCelulaListItemDto } from "@/modules/celulas/application/dtos";
+import { ModalVincularMembroExistente } from "./components/vinculo/ModalVincularMembroExistente";
+import {
+    desvincularMembroDaCelula,
+    listCandidatosVinculo,
+    vincularMembroExistente,
+} from "@/app/actions/celulas";
 
 function MembrosContent() {
     const theme = useTheme();
@@ -24,6 +30,7 @@ function MembrosContent() {
     const membroIdParam = searchParams.get("membroId");
     const membroIdInicial = membroIdParam ? Number(membroIdParam) : null;
     const [isOpenRegister, setIsOpenRegister] = useState(false);
+    const [modalVincularAberto, setModalVincularAberto] = useState(false);
     const [membroEditando, setMembroEditando] =
         useState<MembroDaCelulaListItemDto | null>(null);
     const [cursosRefreshKey, setCursosRefreshKey] = useState(0);
@@ -106,6 +113,9 @@ function MembrosContent() {
                                 onSelect={toggleMembroSelecionado}
                                 membroSelecionado={membroSelecionado}
                                 onRegistrar={handleClickRegister}
+                                onVincularExistente={() =>
+                                    setModalVincularAberto(true)
+                                }
                             />
                         </Box>
                     )}
@@ -115,6 +125,7 @@ function MembrosContent() {
                             <Informacao
                                 data={membroSelecionado || null}
                                 onBack={isMobile ? deselectMembro : undefined}
+                                desvincularMembro={desvincularMembroDaCelula}
                                 onDesvincular={refetch}
                                 refreshKey={cursosRefreshKey}
                                 onEditar={() => {
@@ -134,6 +145,18 @@ function MembrosContent() {
                             celulaId={celulaId}
                         />
                     )}
+                    {celulaId != null ? (
+                        <ModalVincularMembroExistente
+                            open={modalVincularAberto}
+                            celulaId={celulaId}
+                            onClose={() => setModalVincularAberto(false)}
+                            onSuccess={() => {
+                                void refetch();
+                            }}
+                            listCandidatos={listCandidatosVinculo}
+                            vincular={vincularMembroExistente}
+                        />
+                    ) : null}
                 </Box>
             )}
         </PageContainer>

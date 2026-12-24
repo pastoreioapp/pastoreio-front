@@ -11,7 +11,25 @@ actions/
 ├── encontros/
 │   └── index.ts       # listEncontros, createEncontro, ...
 ├── celulas/
-│   └── index.ts       # listCelulas, listMembrosDaCelula, ...
+│   └── index.ts       # listMembrosDaCelula, listTodosMembrosDaCelula,
+│                      # listMembrosAcompanhados, listCandidatosVinculo,
+│                      # vincularMembroExistente, alterarPapelMembroDaCelula,
+│                      # desvincularMembroDaCelula, ...
+├── multiplicacao/
+│   └── index.ts       # listMultiplicacoesDaCelula, createMultiplicacao,
+│                      # updateMultiplicacao, solicitarAnaliseMultiplicacao,
+│                      # deleteMultiplicacao
+├── secretaria/
+│   ├── celulas/
+│   │   └── index.ts   # listCelulas, getCelula, createCelula, updateCelula,
+│   │                  # vincularMembroCelula, transferirMembroCelula,
+│   │                  # alterarPapelMembroCelula, acrescentarLiderCelula,
+│   │                  # trocarLiderCelula, removerLiderCelula,
+│   │                  # desvincularMembroCelula, listCandidatosVinculo,
+│   │                  # listLideresElegiveis, ...
+│   └── multiplicacoes/
+│       └── index.ts   # listMultiplicacoesEmAnalise, aprovarMultiplicacao,
+│                      # rejeitarMultiplicacao
 └── README.md
 ```
 
@@ -25,6 +43,12 @@ Cada feature tem **uma pasta** com um **`index.ts`** que exporta todas as action
 4. Imports usam **sempre** o alias `@/` (nunca relativos).
 5. **Não** adicione try/catch — erros propagam naturalmente via Next.js.
 6. Para auditoria (`criado_por`, `atualizado_por`), obtenha o `user.id` via `getAuditUserId()`.
+7. As actions em `secretaria/celulas` obtêm o usuário com `getUser()`, chamam `AutorizacaoService.exigirPerfil` com `SECRETARIA_ROLES` e só então o service. Conta de líder é recusada.
+8. As actions de Membros em `celulas` para listar candidatos, vincular pessoa existente, alterar papel e desvincular chamam `AutorizacaoService.exigirLiderancaCelula` e usam a célula devolvida por essa verificação. Não aceitam id de célula enviado pela tela. Vínculo de outra célula é recusado. A liderança só desvincula membro ou visitante.
+9. `listMembrosAcompanhados` devolve os vínculos ativos da célula, exceto os líderes. Organograma e o detalhe da célula continuam usando `listTodosMembrosDaCelula`.
+10. A Secretaria pode acrescentar um líder sem retirar os atuais, substituir um líder específico e remover um líder se restar outro ou a célula estiver inativa.
+11. As actions em `secretaria/multiplicacoes` obtêm o usuário com `getUser()`, chamam `AutorizacaoService.exigirPerfil` com `SECRETARIA_ROLES` e só então o service. Conta de líder é recusada ao listar, aprovar ou rejeitar.
+12. O envio e a exclusão em `actions/multiplicacao` chamam `AutorizacaoService.exigirLiderancaCelula` e recusam multiplicação de outra célula. A finalização pelo líder (`finalizarMultiplicacao`) deixou de existir. A proposta indica um ou mais líderes entre os participantes.
 
 ## Template
 

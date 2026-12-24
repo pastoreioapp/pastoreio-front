@@ -6,7 +6,7 @@
 
 O sistema SHALL permitir que líder e auxiliar cadastrem e editem pessoas em Membros no âmbito da célula da sessão.
 
-- A edição abrange auxiliares, membros e visitantes, mas não o líder da célula.
+- A edição abrange auxiliares, membros e visitantes, mas não os líderes da célula.
 - A manutenção cadastral não permite excluir, inativar ou reativar a pessoa.
 
 #### Scenario: Edição de liderança
@@ -32,14 +32,18 @@ O sistema MUST considerar ativo o vínculo sem exclusão nem data de saída, inc
 
 ### Requirement: Planejamento da multiplicação
 
-Líder e auxiliar SHALL planejar a multiplicação da célula da sessão. O registro começa em planejamento e exige nome da nova célula, ao menos um participante e um líder entre os selecionados. Data e observações são opcionais.
+Líder e auxiliar SHALL planejar a multiplicação da célula da sessão. O registro começa em planejamento e exige nome da nova célula, ao menos um participante e um ou mais líderes entre os selecionados. Data e observações são opcionais.
 
 - Somente em planejamento é possível editar a proposta ou enviá-la para análise.
 - O envio muda o estado para em análise. A decisão cabe à Secretaria.
 
 #### Scenario: Líder fora da seleção
-- **WHEN** a liderança tenta criar um planejamento sem indicar um dos participantes como líder
+- **WHEN** a liderança tenta criar um planejamento sem indicar ao menos um dos participantes como líder
 - **THEN** o sistema recusa a criação.
+
+#### Scenario: Casal indicado como liderança
+- **WHEN** a liderança cria um planejamento indicando dois participantes como líderes da nova célula
+- **THEN** o planejamento é gravado com os dois líderes.
 
 #### Scenario: Planejamento enviado
 - **WHEN** a liderança envia o planejamento para análise
@@ -67,7 +71,7 @@ Líder e auxiliar SHALL poder excluir definitivamente uma multiplicação da cé
 
 Em Membros, líder e auxiliar SHALL consultar as mesmas pessoas e ter as mesmas ações na ficha. O vínculo ativo com a célula da sessão determina a inclusão, independentemente da situação cadastral.
 
-- Inclui auxiliares, membros e visitantes. O líder da célula não é listado.
+- Inclui auxiliares, membros e visitantes. Os líderes da célula não são listados.
 - A ficha reúne dados pessoais, familiares, ministeriais, discipulado, trajetória, cursos e histórico pastoral.
 
 #### Scenario: Cadastro inativo com vínculo ativo
@@ -78,9 +82,9 @@ Em Membros, líder e auxiliar SHALL consultar as mesmas pessoas e ter as mesmas 
 - **WHEN** um atalho indica uma pessoa ausente do conjunto de vínculos ativos da célula da sessão
 - **THEN** Membros não abre a ficha indicada.
 
-#### Scenario: Líder da célula
+#### Scenario: Líderes da célula
 - **WHEN** o líder ou um auxiliar acessa Membros
-- **THEN** o líder da célula não consta na lista e sua ficha não abre nem por atalho.
+- **THEN** nenhum líder da célula consta na lista e a ficha de um líder não abre nem por atalho.
 
 ### Requirement: Progressão na trajetória
 

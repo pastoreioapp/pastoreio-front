@@ -7,13 +7,17 @@
 A Secretaria SHALL cadastrar, consultar, editar e excluir células. Nome e categoria são obrigatórios; grupo, líder, local, dia e horário são opcionais.
 
 - Categorias: Jovens, Adultos, Casais e Crianças. O grupo é escolhido entre os já registrados.
-- Com líder, a célula nasce Ativa por padrão. Sem líder, nasce Inativa.
+- Com ao menos um líder, a célula nasce Ativa por padrão. Sem líder, nasce Inativa. O cadastro pode indicar um ou mais líderes.
 - Editar os dados ou o status não altera os vínculos.
 - Só é possível excluir uma célula Inativa e sem vínculos ativos. A exclusão preserva o histórico.
 
 #### Scenario: Cadastro com liderança
 - **WHEN** a Secretaria cria uma célula indicando uma pessoa elegível
 - **THEN** a célula nasce Ativa e a pessoa indicada recebe o vínculo de líder.
+
+#### Scenario: Cadastro com dois líderes
+- **WHEN** a Secretaria cria uma célula indicando duas pessoas elegíveis como líderes
+- **THEN** a célula nasce Ativa e as duas recebem o vínculo de líder.
 
 #### Scenario: Exclusão com vínculos
 - **WHEN** a Secretaria tenta excluir uma célula Inativa que ainda tem um visitante
@@ -31,30 +35,40 @@ Toda célula MUST estar Ativa, Em multiplicação ou Inativa. A Secretaria alter
 
 ### Requirement: Liderança obrigatória
 
-Toda célula em funcionamento, isto é, Ativa ou Em multiplicação, MUST ter exatamente um líder. Nenhuma operação pode ativar uma célula sem líder nem deixá-la sem líder enquanto funciona. Uma célula Inativa pode ficar sem líder.
+Toda célula em funcionamento, isto é, Ativa ou Em multiplicação, MUST ter ao menos um líder. Uma célula pode ter vários líderes ao mesmo tempo. Nenhuma operação pode ativar uma célula sem líder nem deixá-la sem líder enquanto funciona. Uma célula Inativa pode ficar sem líder.
 
 #### Scenario: Ativação sem líder
 - **WHEN** a Secretaria tenta ativar uma célula sem líder
 - **THEN** o sistema recusa a ativação e a célula permanece Inativa.
 
-#### Scenario: Saída do líder de célula ativa
-- **WHEN** a Secretaria tenta desvincular, transferir ou mudar o papel do líder de uma célula Ativa sem designar substituto
+#### Scenario: Saída do último líder de célula ativa
+- **WHEN** a Secretaria tenta desvincular, transferir ou mudar o papel do único líder de uma célula Ativa sem designar outro líder
 - **THEN** o sistema recusa a operação e a liderança permanece.
 
+#### Scenario: Saída de um colíder
+- **WHEN** a Secretaria remove um dos líderes de uma célula Ativa que ainda tem outro líder
+- **THEN** o líder removido deixa a liderança e a célula continua em funcionamento.
+
 #### Scenario: Saída do líder de célula inativa
-- **WHEN** a Secretaria desvincula o líder de uma célula Inativa
+- **WHEN** a Secretaria desvincula o último líder de uma célula Inativa
 - **THEN** o vínculo é encerrado e a célula fica sem líder.
 
 ### Requirement: Designação e troca de líder
 
-O sistema SHALL permitir que a Secretaria designe ou substitua o líder em uma única operação.
+O sistema SHALL permitir que a Secretaria acrescente um líder, remova um líder e substitua um líder específico.
 
 - Pode liderar quem tem cadastro ativo e não é líder nem auxiliar de outra célula, inclusive no cadastro da célula. Ser membro ou visitante de outra não impede.
-- O líder anterior permanece na célula como auxiliar ou membro, conforme a escolha da Secretaria. Se for membro de outra célula, só pode ficar como auxiliar.
+- Acrescentar um líder não retira os líderes atuais.
+- Na substituição, o líder escolhido permanece na célula como auxiliar ou membro, conforme a escolha da Secretaria. Se for membro de outra célula, só pode ficar como auxiliar.
+- Cada pessoa continua líder ou auxiliar de no máximo uma célula.
+
+#### Scenario: Acréscimo de colíder
+- **WHEN** a Secretaria designa um membro como líder de uma célula que já tem líder
+- **THEN** a célula passa a ter os dois como líderes.
 
 #### Scenario: Substituição
-- **WHEN** a Secretaria designa um membro da célula como novo líder
-- **THEN** ele passa a ser o único líder e o anterior assume o papel escolhido.
+- **WHEN** a Secretaria substitui um líder específico por um membro da célula
+- **THEN** o novo líder assume e o anterior fica com o papel escolhido, sem alterar os demais líderes.
 
 #### Scenario: Membro de outra célula
 - **WHEN** a Secretaria designa como líder alguém que é membro de outra célula
@@ -137,7 +151,7 @@ O sistema SHALL permitir que a Secretaria encerre, mediante confirmação, o ví
 
 ### Requirement: Análise das solicitações de multiplicação
 
-O sistema SHALL apresentar à Secretaria as multiplicações em análise de todas as células, com origem, nome da nova célula, líder indicado, participantes, data prevista e observações.
+O sistema SHALL apresentar à Secretaria as multiplicações em análise de todas as células, com origem, nome da nova célula, líderes indicados, participantes, data prevista e observações.
 
 #### Scenario: Planejamento não enviado
 - **WHEN** a Secretaria consulta as solicitações
@@ -147,14 +161,14 @@ O sistema SHALL apresentar à Secretaria as multiplicações em análise de toda
 
 A aprovação pela Secretaria MUST efetivar a multiplicação por inteiro. Se uma etapa falhar, o sistema desfaz as anteriores.
 
-- A nova célula nasce Ativa, com o nome planejado, o líder indicado e a categoria e o grupo da origem.
+- A nova célula nasce Ativa, com o nome planejado, os líderes indicados e a categoria e o grupo da origem.
 - Os participantes deixam a origem e entram na nova célula com seus papéis.
 - A origem volta a Ativa e a multiplicação fica finalizada.
 - A efetivação é imediata, mesmo com data prevista futura.
 
 #### Scenario: Aprovação concluída
 - **WHEN** a Secretaria aprova uma multiplicação com cinco participantes
-- **THEN** os cinco passam a integrar a nova célula, um deles como líder
+- **THEN** os cinco passam a integrar a nova célula, com os líderes indicados
 - **AND** quem não participou permanece na origem.
 
 #### Scenario: Participante fora da origem
@@ -166,6 +180,10 @@ A aprovação pela Secretaria MUST efetivar a multiplicação por inteiro. Se um
 - **GIVEN** um líder indicado que visita a origem e é auxiliar de outra célula
 - **WHEN** a Secretaria tenta aprovar
 - **THEN** o sistema recusa e nada é alterado.
+
+#### Scenario: Dois líderes indicados
+- **WHEN** a Secretaria aprova uma multiplicação com dois líderes indicados
+- **THEN** a nova célula nasce Ativa com os dois como líderes.
 
 ### Requirement: Rejeição da multiplicação
 

@@ -32,6 +32,23 @@ npm run dev
 
 3. Abra [http://localhost:3000](http://localhost:3000) no navegador.
 
+### Contas de teste
+
+Estas contas foram criadas para exercitar os perfis no ambiente de desenvolvimento:
+
+| Perfil | E-mail | Senha |
+|--------|--------|-------|
+| Auxiliar | `auxiliar@gmail.com` | `auxiliar` |
+| Secretaria | `secretaria@gmail.com` | `secretaria` |
+| Líder | `lider@gmail.com` | `lider123` |
+
+A gestão de células da Secretaria depende do schema atual do banco. Os arquivos desta entrega estão em `migrations/`:
+
+- `migrations/diagnostico_celulas_secretaria.sql` — só consultas. Lista conflitos que precisam ser corrigidos por pessoas antes da migration.
+- `migrations/gerenciamento_celulas_secretaria.sql` — cria o status da célula, renomeia `rede` para `categoria`, acrescenta o motivo da rejeição da multiplicação e os índices de exclusividade.
+
+Rode o diagnóstico, corrija os conflitos e só então aplique a migration. Em um banco que ainda não recebeu essa migration, as telas `/secretaria/celulas` e `/secretaria/multiplicacoes` não conseguem operar com o schema novo. O que ainda impede a publicação está em `docs/baseline/pendencias.md`.
+
 ---
 
 ## Como o projeto está organizado
@@ -57,11 +74,17 @@ Aqui ficam as **páginas** (uma pasta = uma rota) e as **Server Actions** (funç
 | Onde | O que fica |
 |------|------------|
 | `app/(private)/...` | Páginas que exigem login (dashboard, membros, encontros, etc.) |
+| `app/(private)/secretaria/celulas` | Gestão de células da Secretaria e do Administrador da Igreja |
+| `app/(private)/secretaria/multiplicacoes` | Deliberação das solicitações de multiplicação |
 | `app/(public)/...` | Páginas públicas (login, registro, recuperar senha) |
 | `app/actions/` | Server Actions: funções que o frontend chama para listar/criar/editar/excluir dados |
+| `app/actions/secretaria/celulas` | Operações de célula da Secretaria (criar, editar, status, exclusão, liderança, transferência) |
+| `app/actions/secretaria/multiplicacoes` | Listar, aprovar e rejeitar multiplicação |
 | `app/api/` | Rotas HTTP (ex.: callback de login do Google) |
 
-**Exemplo**: a página de membros está em `app/(private)/membros/page.tsx`. Ela usa um hook que chama a Server Action `listMembros()`, que está em `app/actions/membros/index.ts`.
+As URLs antigas `/celulas` e `/celulas/:id` redirecionam para `/secretaria/celulas` e `/secretaria/celulas/:id`. O líder não gerencia células: ele usa Central, Membros, Organograma, Encontros e Multiplicação da própria célula.
+
+**Exemplo**: a página de membros está em `app/(private)/membros/page.tsx`. Ela usa um hook que chama a Server Action `listMembrosAcompanhados()`, que está em `app/actions/celulas/index.ts`. A listagem e o detalhe da gestão de células estão em `app/(private)/secretaria/celulas/` e chamam as actions de `app/actions/secretaria/celulas/`.
 
 ### 2. `ui/` — Componentes, hooks e estado
 
@@ -82,9 +105,10 @@ Cada **módulo** é uma área do sistema. Dentro dele a lógica é organizada em
 
 | Módulo | O que é |
 |--------|--------|
-| **secretaria** | Cadastro e gestão de membros (listar, criar, editar, excluir) |
-| **controleacesso** | Login, logout, perfis e dados do usuário logado |
-| **celulas** | Encontros de célula (listagem e dados) |
+| **secretaria** | Cadastro da pessoa (dados, trajetória e cursos no formulário de membro) |
+| **controleacesso** | Login, logout, perfis, autorização e dados do usuário logado |
+| **celulas** | Célula, vínculos, papéis, encontros e indicadores da célula |
+| **multiplicacao** | Planejamento, envio e deliberação da multiplicação |
 
 Dentro de cada módulo:
 
@@ -128,7 +152,7 @@ Aqui fica o que **várias partes** do projeto usam, por exemplo o cliente do Sup
 
 ### “Quero criar uma nova funcionalidade (nova área do sistema)”
 
-1. Defina se ela se encaixa em um módulo existente (**secretaria**, **controleacesso**, **celulas**) ou se é uma nova área.
+1. Defina se ela se encaixa em um módulo existente (**secretaria**, **controleacesso**, **celulas**, **multiplicacao**) ou se é uma nova área.
 2. Se for nova área: crie uma pasta em `modules/` (ex.: `modules/minha-area/`) com `domain/`, `application/` e `infra/` conforme o padrão dos outros módulos.
 3. Crie as Server Actions em `app/actions/minha-area/` que usem os serviços desse módulo.
 4. Crie a página em `app/(private)/minha-rota/` e os componentes/hooks em `ui/` ou na própria pasta da página, conforme o que for reutilizável.

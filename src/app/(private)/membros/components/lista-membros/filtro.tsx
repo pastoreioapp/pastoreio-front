@@ -1,8 +1,8 @@
 "use client";
 
 import { Search } from "@mui/icons-material";
-import { Box, IconButton, InputAdornment, List, TextField, Typography } from "@mui/material";
-import { IconPlus } from "@tabler/icons-react";
+import { Box, Button, IconButton, InputAdornment, List, TextField, Typography } from "@mui/material";
+import { IconPlus, IconUserPlus } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 import type { MembroDaCelulaListItemDto } from "@/modules/celulas/application/dtos";
 import { MembroListItem } from "./membroListItem";
@@ -13,11 +13,13 @@ export function Filtro({
     onSelect,
     membroSelecionado,
     onRegistrar,
+    onVincularExistente,
 }: {
     data: MembroDaCelulaListItemDto[];
     onSelect: (membro: MembroDaCelulaListItemDto) => void;
     membroSelecionado: MembroDaCelulaListItemDto | null;
     onRegistrar: () => void;
+    onVincularExistente?: () => void;
 }) {
     const [search, setSearch] = useState("");
 
@@ -88,6 +90,7 @@ export function Filtro({
                 />
                 <IconButton
                     onClick={onRegistrar}
+                    aria-label="Cadastrar novo membro"
                     sx={{
                         width: 40,
                         height: 40,
@@ -100,6 +103,22 @@ export function Filtro({
                     <IconPlus size={20} />
                 </IconButton>
             </Box>
+
+            {onVincularExistente ? (
+                <Button
+                    variant="outlined"
+                    startIcon={<IconUserPlus size={16} />}
+                    onClick={onVincularExistente}
+                    sx={{
+                        mt: 1,
+                        textTransform: "none",
+                        fontWeight: 600,
+                        borderRadius: 2,
+                    }}
+                >
+                    Vincular membro existente
+                </Button>
+            ) : null}
 
             <Typography
                 sx={{

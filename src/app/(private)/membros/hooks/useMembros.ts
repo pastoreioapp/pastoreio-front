@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { listTodosMembrosDaCelula } from "@/app/actions/celulas";
+import { listMembrosAcompanhados } from "@/app/actions/celulas";
 import type { MembroDaCelulaListItemDto } from "@/modules/celulas/application/dtos";
 
 const CELULA_NAO_VINCULADA_MESSAGE =
@@ -46,7 +46,7 @@ export function useMembros(celulaId?: number | null) {
             try {
                 setLoading(true);
                 setErro(null);
-                const data = await listTodosMembrosDaCelula(resolvedCelulaId);
+                const data = await listMembrosAcompanhados(resolvedCelulaId);
                 if (!isMounted) {
                     return;
                 }

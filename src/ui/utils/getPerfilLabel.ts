@@ -1,6 +1,7 @@
 const PERFIL_LABELS: Record<string, string> = {
     ADMINISTRADOR_SISTEMA: "Administrador do Sistema",
     ADMINISTRADOR_IGREJA: "Administrador da Igreja",
+    SECRETARIA: "Secretaria",
     LIDER_CELULA: "Líder de Célula",
     AUXILIAR_CELULA: "Auxiliar de Célula",
     MEMBRO: "Membro",

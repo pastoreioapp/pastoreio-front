@@ -26,13 +26,17 @@ import {
 import { Search } from "@mui/icons-material";
 import {
   IconEye,
-  IconPencil,
   IconPlus,
 } from "@tabler/icons-react";
 import { enqueueSnackbar } from "notistack";
 import { LoadingBox } from "@/ui/components/feedback/LoadingBox";
 import { ErrorBox } from "@/ui/components/feedback/ErrorBox";
-import { REDES_CELULA } from "@/modules/celulas/domain/rede-celula";
+import { CATEGORIAS_CELULA } from "@/modules/celulas/domain/categoria-celula";
+import {
+  ROTULO_STATUS_CELULA,
+  STATUS_CELULA,
+  StatusCelula,
+} from "@/modules/celulas/domain/status-celula";
 import type {
   CelulaListItemDto,
   CreateCelulaDto,
@@ -45,8 +49,8 @@ import { theme } from "@/ui/utils/theme";
 const PAGE_SIZE = 10;
 const TODOS = "Todos";
 
-type StatusFiltro = typeof TODOS | "Ativa" | "Inativa";
-type RedeFiltro = typeof TODOS | (typeof REDES_CELULA)[number];
+type StatusFiltro = typeof TODOS | StatusCelula;
+type CategoriaFiltro = typeof TODOS | (typeof CATEGORIAS_CELULA)[number];
 
 const FILTER_SELECT_SX = {
   minWidth: { xs: "100%", sm: 160 },
@@ -63,23 +67,35 @@ const FILTER_SELECT_SX = {
   },
 };
 
-const emBreve = () =>
-  enqueueSnackbar("Funcionalidade disponível em breve!", {
-    variant: "info",
-    autoHideDuration: 2000,
-  });
+function statusBadgeSx(status: StatusCelula) {
+  if (status === StatusCelula.ATIVA) {
+    return {
+      bgcolor: alpha(theme.palette.status.successDark, 0.12),
+      color: theme.palette.status.successDark,
+    };
+  }
+  if (status === StatusCelula.EM_MULTIPLICACAO) {
+    return {
+      bgcolor: alpha(theme.palette.status.warningMuted, 0.16),
+      color: theme.palette.status.warningMuted,
+    };
+  }
+  return {
+    bgcolor: alpha(theme.palette.status.danger, 0.12),
+    color: theme.palette.status.dangerDark,
+  };
+}
 
-function StatusBadge({ ativa }: { ativa: boolean }) {
+function StatusBadge({ status }: { status: StatusCelula }) {
   return (
     <Chip
-      label={ativa ? "Ativa" : "Inativa"}
+      label={ROTULO_STATUS_CELULA[status]}
       size="small"
       sx={{
         fontWeight: 600,
         fontSize: "0.75rem",
-        bgcolor: ativa ? alpha(theme.palette.status.successDark, 0.12) : alpha(theme.palette.status.danger, 0.12),
-        color: ativa ? theme.palette.status.successDark : theme.palette.status.dangerDark,
         borderRadius: 2,
+        ...statusBadgeSx(status),
       }}
     />
   );
@@ -89,7 +105,7 @@ function filterCelulas(
   celulas: CelulaListItemDto[],
   search: string,
   statusFiltro: StatusFiltro,
-  redeFiltro: RedeFiltro,
+  categoriaFiltro: CategoriaFiltro,
 ): CelulaListItemDto[] {
   const termo = search.trim().toLowerCase();
 
@@ -98,17 +114,18 @@ function filterCelulas(
       !termo ||
       celula.nome.toLowerCase().includes(termo) ||
       (celula.liderNome?.toLowerCase().includes(termo) ?? false) ||
-      (celula.rede?.toLowerCase().includes(termo) ?? false);
+      (celula.lideres ?? []).some(
+        (lider) => lider.nome?.toLowerCase().includes(termo) ?? false,
+      ) ||
+      (celula.categoria?.toLowerCase().includes(termo) ?? false);
 
     const matchStatus =
-      statusFiltro === TODOS ||
-      (statusFiltro === "Ativa" && celula.ativa) ||
-      (statusFiltro === "Inativa" && !celula.ativa);
+      statusFiltro === TODOS || celula.status === statusFiltro;
 
-    const matchRede =
-      redeFiltro === TODOS || celula.rede === redeFiltro;
+    const matchCategoria =
+      categoriaFiltro === TODOS || celula.categoria === categoriaFiltro;
 
-    return matchSearch && matchStatus && matchRede;
+    return matchSearch && matchStatus && matchCategoria;
   });
 }
 
@@ -117,13 +134,13 @@ export function CelulasScreen() {
   const { celulas, loading, erro, criarCelula } = useCelulas();
   const [search, setSearch] = useState("");
   const [statusFiltro, setStatusFiltro] = useState<StatusFiltro>(TODOS);
-  const [redeFiltro, setRedeFiltro] = useState<RedeFiltro>(TODOS);
+  const [categoriaFiltro, setCategoriaFiltro] = useState<CategoriaFiltro>(TODOS);
   const [page, setPage] = useState(1);
   const [modalAberto, setModalAberto] = useState(false);
 
   const filtradas = useMemo(
-    () => filterCelulas(celulas, search, statusFiltro, redeFiltro),
-    [celulas, search, statusFiltro, redeFiltro],
+    () => filterCelulas(celulas, search, statusFiltro, categoriaFiltro),
+    [celulas, search, statusFiltro, categoriaFiltro],
   );
 
   const totalPages = Math.max(1, Math.ceil(filtradas.length / PAGE_SIZE));
@@ -232,26 +249,29 @@ export function CelulasScreen() {
             }}
           >
             <MenuItem value={TODOS}>{TODOS}</MenuItem>
-            <MenuItem value="Ativa">Ativa</MenuItem>
-            <MenuItem value="Inativa">Inativa</MenuItem>
+            {STATUS_CELULA.map((status) => (
+              <MenuItem key={status} value={status}>
+                {ROTULO_STATUS_CELULA[status]}
+              </MenuItem>
+            ))}
           </Select>
         </FormControl>
 
         <FormControl size="small" sx={FILTER_SELECT_SX}>
-          <InputLabel id="filtro-rede-label">Rede</InputLabel>
+          <InputLabel id="filtro-categoria-label">Categoria</InputLabel>
           <Select
-            labelId="filtro-rede-label"
-            label="Rede"
-            value={redeFiltro}
+            labelId="filtro-categoria-label"
+            label="Categoria"
+            value={categoriaFiltro}
             onChange={(e) => {
-              setRedeFiltro(e.target.value as RedeFiltro);
+              setCategoriaFiltro(e.target.value as CategoriaFiltro);
               setPage(1);
             }}
           >
             <MenuItem value={TODOS}>{TODOS}</MenuItem>
-            {REDES_CELULA.map((rede) => (
-              <MenuItem key={rede} value={rede}>
-                {rede}
+            {CATEGORIAS_CELULA.map((categoria) => (
+              <MenuItem key={categoria} value={categoria}>
+                {categoria}
               </MenuItem>
             ))}
           </Select>
@@ -282,8 +302,8 @@ export function CelulasScreen() {
             <TableRow>
               {[
                 { label: "Nome da Célula", width: "24%" },
-                { label: "Líder", width: "20%" },
-                { label: "Rede", width: "14%" },
+                { label: "Líderes", width: "20%" },
+                { label: "Categoria", width: "14%" },
                 { label: "Status", width: "12%" },
                 { label: "Membros", width: "10%" },
                 { label: "Ações", width: "20%" },
@@ -329,10 +349,10 @@ export function CelulasScreen() {
                     {celula.liderNome ?? "—"}
                   </TableCell>
                   <TableCell sx={{ color: theme.palette.text.primary }}>
-                    {celula.rede ?? "—"}
+                    {celula.categoria ?? "—"}
                   </TableCell>
                   <TableCell>
-                    <StatusBadge ativa={celula.ativa} />
+                    <StatusBadge status={celula.status} />
                   </TableCell>
                   <TableCell sx={{ color: theme.palette.text.primary }}>
                     {celula.totalMembros}
@@ -341,7 +361,7 @@ export function CelulasScreen() {
                     <Stack direction="row" spacing={0.5} alignItems="center">
                       <IconButton
                         size="small"
-                        onClick={() => router.push(`/celulas/${celula.id}`)}
+                        onClick={() => router.push(`/secretaria/celulas/${celula.id}`)}
                         sx={{
                           borderRadius: 1.5,
                           color: theme.palette.primary.main,
@@ -361,28 +381,6 @@ export function CelulasScreen() {
                           Ver detalhes
                         </Typography>
                       </IconButton>
-                      <IconButton
-                        size="small"
-                        onClick={emBreve}
-                        sx={{
-                          borderRadius: 1.5,
-                          color: theme.palette.primary.main,
-                          fontSize: "0.8rem",
-                          gap: 0.5,
-                          px: 1,
-                        }}
-                      >
-                        <IconPencil size={16} />
-                        <Typography
-                          component="span"
-                          sx={{
-                            fontSize: "0.8rem",
-                            display: { xs: "none", sm: "inline" },
-                          }}
-                        >
-                          Editar
-                        </Typography>
-                      </IconButton>
                     </Stack>
                   </TableCell>
                 </TableRow>
@@ -394,6 +392,7 @@ export function CelulasScreen() {
 
       <ModalCadastroCelula
         open={modalAberto}
+        modo="criar"
         onClose={() => setModalAberto(false)}
         onSave={handleCriarCelula}
       />

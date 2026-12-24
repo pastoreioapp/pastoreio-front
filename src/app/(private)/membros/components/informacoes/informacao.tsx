@@ -10,7 +10,6 @@ import { InformacaoHeader } from "./informacoesHeader";
 import { InformacoesGroup } from "./informacoesGroup";
 import { EtapasTabs } from "./etapasTabs";
 import { ModalConfirmarDesvinculo } from "./ModalConfirmarDesvinculo";
-import { desvincularMembroDaCelula } from "@/app/actions/celulas";
 import { enqueueSnackbar } from "notistack";
 import { alpha } from "@mui/material/styles";
 import { theme } from "@/ui/utils/theme";
@@ -45,6 +44,8 @@ export function Informacao({
     data,
     onBack,
     onDesvincular,
+    desvincularMembro,
+    podeDesvincular: podeDesvincularProp,
     onEditar,
     refreshKey = 0,
     sx,
@@ -52,6 +53,8 @@ export function Informacao({
     data: MembroDaCelulaListItemDto | null;
     onBack?: () => void;
     onDesvincular?: () => void;
+    desvincularMembro?: (vinculoId: number) => Promise<void>;
+    podeDesvincular?: boolean;
     onEditar?: () => void;
     refreshKey?: number;
     sx?: SxProps<Theme>;
@@ -98,13 +101,18 @@ export function Informacao({
     };
 
     const podeDesvincular =
-        !!data.funcao && (FUNCOES_DESVINCULAVEIS as readonly PapelCelula[]).includes(data.funcao);
+        Boolean(desvincularMembro) &&
+        (podeDesvincularProp ??
+            (!!data.funcao &&
+                (FUNCOES_DESVINCULAVEIS as readonly PapelCelula[]).includes(
+                    data.funcao,
+                )));
 
     async function handleConfirmarDesvinculo() {
-        if (!data) return;
+        if (!data || !desvincularMembro) return;
         try {
             setDesvinculando(true);
-            await desvincularMembroDaCelula(data.vinculoId);
+            await desvincularMembro(data.vinculoId);
             setModalAberto(false);
             enqueueSnackbar("Membro desvinculado com sucesso!", { variant: "success", autoHideDuration: 2000 });
             onDesvincular?.();

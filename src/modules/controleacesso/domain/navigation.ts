@@ -1,4 +1,4 @@
-import { Perfil } from "./types";
+import { Perfil, SECRETARIA_ROLES } from "./types";
 
 export type AppRoutePath =
   | "/dashboard"
@@ -6,17 +6,14 @@ export type AppRoutePath =
   | "/organograma"
   | "/encontros"
   | "/multiplicacao"
-  | "/celulas";
+  | "/secretaria/celulas"
+  | "/secretaria/multiplicacoes";
 
 export interface RouteAccessConfig {
   title: string;
   href: AppRoutePath;
   allowedRoles: readonly string[];
 }
-
-export const LIDER_ONLY_ROLES = [
-  Perfil.LIDER_CELULA
-] as const;
 
 export const LIDER_AUXILIAR_ROLES = [
   Perfil.LIDER_CELULA,
@@ -51,8 +48,13 @@ export const APP_ROUTE_ACCESS: RouteAccessConfig[] = [
   },
   {
     title: "Células",
-    href: "/celulas",
-    allowedRoles: LIDER_ONLY_ROLES,
+    href: "/secretaria/celulas",
+    allowedRoles: SECRETARIA_ROLES,
+  },
+  {
+    title: "Solicitações de multiplicação",
+    href: "/secretaria/multiplicacoes",
+    allowedRoles: SECRETARIA_ROLES,
   },
 ];
 

@@ -21,6 +21,16 @@ const nextConfig = {
                 source: '/',
                 destination: '/dashboard',
                 permanent: true
+            },
+            {
+                source: '/celulas',
+                destination: '/secretaria/celulas',
+                permanent: false
+            },
+            {
+                source: '/celulas/:id',
+                destination: '/secretaria/celulas/:id',
+                permanent: false
             }
         ];
     }

@@ -1,84 +1,87 @@
 "use server";
 
 import type {
-  CelulaDetalheDto,
-  CelulaListItemDto,
-  CreateCelulaDto,
+  CandidatoVinculoDto,
   MembroDaCelulaListItemDto,
 } from "@/modules/celulas/application/dtos";
-import { CelulaService } from "@/modules/celulas/application/celula.service";
 import { MembrosCelulaService } from "@/modules/celulas/application/membros-celula.service";
+import { PapelCelula } from "@/modules/celulas/domain/papel-celula";
 import { CelulaRepository } from "@/modules/celulas/infra/celula.repository";
 import { MembrosCelulaRepository } from "@/modules/celulas/infra/membros-celula.repository";
-import { MembroService } from "@/modules/secretaria/application/membro.service";
-import type { MembroListItemDto } from "@/modules/secretaria/application/dtos";
-import { MembroRepository } from "@/modules/secretaria/infra/membro.repository";
+import { AutorizacaoService } from "@/modules/controleacesso/application/autorizacao.service";
+import { UserProfileRepository } from "@/modules/controleacesso/infra/user-profile.repository";
+import { UsuarioRepository } from "@/modules/controleacesso/infra/usuario.repository";
 import { createClient } from "@/shared/supabase/server";
 import { revalidatePath } from "next/cache";
 
 async function getMembrosCelulaService(): Promise<MembrosCelulaService> {
   const supabase = await createClient();
-  const repo = new MembrosCelulaRepository(supabase);
-  return new MembrosCelulaService(repo);
+  return new MembrosCelulaService(
+    new MembrosCelulaRepository(supabase),
+    new CelulaRepository(supabase),
+  );
 }
 
-async function getCelulaService(): Promise<CelulaService> {
+async function getAutorizacaoService(): Promise<AutorizacaoService> {
   const supabase = await createClient();
-  const repo = new CelulaRepository(supabase);
-  const membrosCelulaService = new MembrosCelulaService(
+  return new AutorizacaoService(
+    new UserProfileRepository(supabase),
+    new UsuarioRepository(supabase),
     new MembrosCelulaRepository(supabase),
   );
-  return new CelulaService(repo, membrosCelulaService);
 }
 
-async function getAuditUserId(): Promise<string> {
+async function getAuthenticatedUser(): Promise<{
+  userId: string;
+  audit: string;
+}> {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  return user?.email ?? user?.id ?? "sistema";
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    throw new Error("Usuário não autenticado.");
+  }
+
+  return {
+    userId: user.id,
+    audit: user.email ?? user.id,
+  };
 }
 
-export async function listCelulas(): Promise<CelulaListItemDto[]> {
-  const service = await getCelulaService();
-  return service.list();
+async function exigirLiderancaDaSessao(): Promise<{
+  celulaId: number;
+  audit: string;
+}> {
+  const { userId, audit } = await getAuthenticatedUser();
+  const autorizacao = await getAutorizacaoService();
+  const celulaId = await autorizacao.exigirLiderancaCelula(userId);
+  return { celulaId, audit };
 }
 
-export async function getCelula(id: number): Promise<CelulaDetalheDto> {
-  const service = await getCelulaService();
-  return service.get(id);
+async function exigirVinculoDaCelulaDaSessao(vinculoId: number): Promise<{
+  celulaId: number;
+  audit: string;
+  papelCelula: PapelCelula | null;
+}> {
+  const { celulaId, audit } = await exigirLiderancaDaSessao();
+  const service = await getMembrosCelulaService();
+  const vinculo = await service.findVinculo(vinculoId);
+
+  if (!vinculo || vinculo.celulaId !== celulaId) {
+    throw new Error("Este vínculo não pertence à célula da sessão.");
+  }
+
+  return { celulaId, audit, papelCelula: vinculo.papelCelula };
 }
 
-export async function listMembrosDisponiveisParaLiderar(): Promise<
-  MembroListItemDto[]
-> {
-  const supabase = await createClient();
-  const membroService = new MembroService(new MembroRepository(supabase));
-  const membrosCelulaService = new MembrosCelulaService(
-    new MembrosCelulaRepository(supabase),
-  );
-
-  const [membros, liderIds] = await Promise.all([
-    membroService.list(),
-    membrosCelulaService.listMembroIdsLideresAtivos(),
-  ]);
-
-  const lideres = new Set(liderIds);
-  return membros.filter((membro) => membro.ativo && !lideres.has(membro.id));
-}
-
-export async function createCelula(
-  dto: CreateCelulaDto,
-): Promise<{ id: number }> {
-  const [service, audit] = await Promise.all([
-    getCelulaService(),
-    getAuditUserId(),
-  ]);
-  const celula = await service.create(dto, audit);
-  revalidatePath("/celulas");
-  return { id: celula.id };
+function revalidateMembros() {
+  revalidatePath("/membros");
 }
 
 export async function listMembrosDaCelula(
-  celulaId: number
+  celulaId: number,
 ): Promise<MembroDaCelulaListItemDto[]> {
   const service = await getMembrosCelulaService();
   return service.listMembros(celulaId);
@@ -91,6 +94,13 @@ export async function listTodosMembrosDaCelula(
   return service.listTodosMembros(celulaId);
 }
 
+export async function listMembrosAcompanhados(
+  celulaId: number,
+): Promise<MembroDaCelulaListItemDto[]> {
+  const service = await getMembrosCelulaService();
+  return service.listMembrosAcompanhados(celulaId);
+}
+
 export async function listMembrosDaCelulaParaData(
   celulaId: number,
   data: string,
@@ -99,10 +109,50 @@ export async function listMembrosDaCelulaParaData(
   return service.listMembrosNaData(celulaId, data);
 }
 
+export async function listCandidatosVinculo(
+  busca?: string,
+): Promise<CandidatoVinculoDto[]> {
+  const { celulaId } = await exigirLiderancaDaSessao();
+  const service = await getMembrosCelulaService();
+  return service.listCandidatosVinculo(celulaId, busca);
+}
+
+export async function vincularMembroExistente(
+  membroId: number,
+  papel: string,
+): Promise<void> {
+  const { celulaId, audit } = await exigirLiderancaDaSessao();
+  const service = await getMembrosCelulaService();
+  await service.vincularMembro(celulaId, membroId, papel, audit);
+  revalidateMembros();
+}
+
+export async function alterarPapelMembroDaCelula(
+  vinculoId: number,
+  papel: string,
+): Promise<void> {
+  const { audit } = await exigirVinculoDaCelulaDaSessao(vinculoId);
+  const service = await getMembrosCelulaService();
+  await service.atualizarPapel(vinculoId, papel, audit);
+  revalidateMembros();
+}
+
 export async function desvincularMembroDaCelula(
   vinculoId: number,
 ): Promise<void> {
+  const { audit, papelCelula } =
+    await exigirVinculoDaCelulaDaSessao(vinculoId);
+
+  if (
+    papelCelula === PapelCelula.LIDER_CELULA ||
+    papelCelula === PapelCelula.AUXILIAR_CELULA
+  ) {
+    throw new Error(
+      "A liderança só pode desvincular membro ou visitante.",
+    );
+  }
+
   const service = await getMembrosCelulaService();
-  const audit = await getAuditUserId();
   await service.desvincular(vinculoId, audit);
+  revalidateMembros();
 }
