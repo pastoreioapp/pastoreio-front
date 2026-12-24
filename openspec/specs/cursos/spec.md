@@ -6,26 +6,15 @@ Definir a elegibilidade das turmas e o ciclo das inscrições de cada pessoa, in
 
 ## Requirements
 
-### Requirement: Gestão de inscrições pelo cadastro da pessoa
+### Requirement: [Cursos] Conclusão de curso
 
-Líder e auxiliar SHALL gerir inscrições ao cadastrar ou editar a pessoa em Membros. A Secretaria pode fazê-lo no detalhe da célula. A ficha permite apenas consultar inscrições e frequências já registradas.
+A conclusão MUST exigir uma data, mesmo que fora do período da turma. Cancelar a conclusão preserva a situação anterior.
 
-- A gestão de inscrições não inclui criar ou editar cursos e turmas.
-- A consulta considera a data de conclusão, quando houver, ou o período da turma.
+#### Scenario: Retorno ao curso
+- **WHEN** a liderança altera uma inscrição de Concluído para Em andamento
+- **THEN** a inscrição permanece visível sem data de conclusão.
 
-#### Scenario: Alteração pela liderança
-- **WHEN** um auxiliar registra uma inscrição ao editar uma pessoa da célula da sessão
-- **THEN** a inscrição passa a constar na ficha dessa pessoa.
-
-#### Scenario: Alteração pela Secretaria
-- **WHEN** a Secretaria registra uma inscrição ao editar uma pessoa no detalhe da célula
-- **THEN** a inscrição passa a constar na ficha dessa pessoa.
-
-#### Scenario: Consulta de aula
-- **WHEN** a liderança consulta a frequência de uma aula na ficha
-- **THEN** pode verificar presença e justificativa, mas não lançar frequência.
-
-### Requirement: Elegibilidade das turmas
+### Requirement: [Cursos] Elegibilidade das turmas
 
 O catálogo MUST incluir turmas não excluídas de cursos existentes e não excluídos, independentemente da classificação EMP, da atividade do curso ou da situação da turma.
 
@@ -36,7 +25,30 @@ O catálogo MUST incluir turmas não excluídas de cursos existentes e não excl
 - **WHEN** a liderança consulta as turmas de um curso inativo, mas não excluído
 - **THEN** as turmas não excluídas continuam disponíveis para inscrição.
 
-### Requirement: Inscrição por turma
+### Requirement: [Cursos] Gestão de inscrições
+
+A liderança e a Secretaria SHALL gerir inscrições no cadastro e na edição da pessoa, nos respectivos escopos de `celulas: [Membros] Cadastro pela liderança` e `secretaria: [Membros] Cadastro pela Secretaria`.
+
+- A gestão de inscrições não inclui criar ou editar cursos e turmas.
+- Na ficha, as inscrições são apenas para consulta, pela data de conclusão ou, na falta dela, pelo período da turma. Para frequências, vale `celulas: [Membros] Histórico individual`.
+
+#### Scenario: Alteração pela liderança
+- **WHEN** um auxiliar registra uma inscrição ao editar uma pessoa da célula da sessão
+- **THEN** a inscrição passa a constar na ficha dessa pessoa.
+
+#### Scenario: Alteração pela Secretaria
+- **WHEN** a Secretaria registra uma inscrição ao editar uma pessoa no detalhe da célula
+- **THEN** a inscrição passa a constar na ficha dessa pessoa.
+
+### Requirement: [Cursos] Independência da trajetória e da célula
+
+As inscrições MUST permanecer associadas à pessoa após o desvínculo da célula. Inscrever a pessoa não conclui passos de trajetória, e concluir passos não gera inscrições.
+
+#### Scenario: Curso homônimo na trajetória
+- **WHEN** a liderança conclui um passo com o nome de um curso
+- **THEN** as inscrições da pessoa permanecem inalteradas.
+
+### Requirement: [Cursos] Inscrição em turma
 
 O sistema SHALL controlar a situação por pessoa e turma ao salvar o cadastro, inclusive para várias turmas do mesmo curso.
 
@@ -48,22 +60,6 @@ O sistema SHALL controlar a situação por pessoa e turma ao salvar o cadastro, 
 - **GIVEN** uma pessoa inscrita em duas turmas do mesmo curso
 - **WHEN** a liderança salva uma delas como Não iniciado
 - **THEN** apenas a outra inscrição permanece visível.
-
-### Requirement: Conclusão de curso
-
-A conclusão MUST exigir uma data, mesmo que fora do período da turma. Cancelar a conclusão preserva a situação anterior.
-
-#### Scenario: Retorno ao curso
-- **WHEN** a liderança altera uma inscrição de Concluído para Em andamento
-- **THEN** a inscrição permanece visível sem data de conclusão.
-
-### Requirement: Independência da trajetória e da célula
-
-As inscrições MUST permanecer associadas à pessoa após o desvínculo da célula. Inscrever a pessoa não conclui passos de trajetória, e concluir passos não gera inscrições.
-
-#### Scenario: Curso homônimo na trajetória
-- **WHEN** a liderança conclui um passo com o nome de um curso
-- **THEN** as inscrições da pessoa permanecem inalteradas.
 
 ## Limitação atual
 

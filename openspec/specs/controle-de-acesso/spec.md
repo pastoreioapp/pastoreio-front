@@ -6,7 +6,22 @@ Distinguir a identidade da conta, as permissões de cada perfil e a célula sob 
 
 ## Requirements
 
-### Requirement: Autenticação e sessão
+### Requirement: [Conta] Atualização do perfil próprio
+
+Ao salvar o perfil próprio, o sistema MUST atualizar o cadastro ligado à conta autenticada ou criar um cadastro ativo ligado a ela.
+
+- A pessoa pode atualizar identificação, contato, endereço, nascimento, estado civil e informação sobre filhos.
+- A credencial de entrada, o ministério, o discipulado e o cônjuge não são editáveis pelo perfil.
+
+#### Scenario: Primeiro registro pelo perfil
+- **WHEN** uma pessoa autenticada sem cadastro associado salva seu perfil
+- **THEN** o sistema cria um cadastro ativo vinculado à conta.
+
+#### Scenario: Atualização sem sessão
+- **WHEN** uma pessoa sem sessão tenta atualizar o perfil
+- **THEN** o sistema recusa a alteração.
+
+### Requirement: [Conta] Autenticação e sessão
 
 O sistema MUST exigir uma sessão autenticada para acessar as áreas privadas.
 
@@ -22,19 +37,7 @@ O sistema MUST exigir uma sessão autenticada para acessar as áreas privadas.
 - **WHEN** a pessoa tenta retornar a uma área privada depois de sair
 - **THEN** o sistema exige nova autenticação.
 
-### Requirement: Recuperação da conta
-
-A recuperação de senha MUST ocorrer por e-mail, mesmo para quem entra por telefone. A resposta ao pedido não revela se o endereço está cadastrado.
-
-#### Scenario: Redefinição autorizada
-- **WHEN** a pessoa define uma nova senha com sessão de recuperação válida
-- **THEN** a nova senha substitui a anterior.
-
-#### Scenario: Link inválido ou expirado
-- **WHEN** a pessoa tenta redefinir a senha sem sessão de recuperação válida
-- **THEN** o sistema recusa a alteração e permite solicitar outro link.
-
-### Requirement: Identidade da conta
+### Requirement: [Conta] Identidade da conta
 
 Ao autenticar, o sistema SHALL usar os perfis da conta e o cadastro de membro já associado, se houver.
 
@@ -46,22 +49,19 @@ Ao autenticar, o sistema SHALL usar os perfis da conta e o cadastro de membro j�
 - **WHEN** uma conta sem perfil nem cadastro associado inicia uma sessão
 - **THEN** ela recebe o perfil Membro e permanece sem cadastro de membro.
 
-### Requirement: Atualização pelo perfil próprio
+### Requirement: [Conta] Recuperação de senha
 
-O sistema MUST exigir sessão autenticada para atualizar o perfil próprio. Ao salvar, atualiza os dados pessoais do cadastro ligado à conta ou cria um cadastro ativo ligado a ela.
+A recuperação de senha MUST ocorrer por e-mail, mesmo para quem entra por telefone. A resposta ao pedido não revela se o endereço está cadastrado.
 
-- A pessoa pode atualizar identificação, contato, endereço, nascimento, estado civil e informação sobre filhos.
-- A credencial de entrada, o ministério, o discipulado e o cônjuge não são editáveis pelo perfil.
+#### Scenario: Redefinição autorizada
+- **WHEN** a pessoa define uma nova senha com sessão de recuperação válida
+- **THEN** a nova senha substitui a anterior.
 
-#### Scenario: Primeiro registro pelo perfil
-- **WHEN** uma pessoa autenticada sem cadastro associado salva seu perfil
-- **THEN** o sistema cria um cadastro ativo vinculado à conta.
+#### Scenario: Link inválido ou expirado
+- **WHEN** a pessoa tenta redefinir a senha sem sessão de recuperação válida
+- **THEN** o sistema recusa a alteração e permite solicitar outro link.
 
-#### Scenario: Atualização sem sessão
-- **WHEN** uma pessoa sem sessão tenta atualizar o perfil
-- **THEN** o sistema recusa a alteração.
-
-### Requirement: Permissões por perfil
+### Requirement: [Perfis] Permissões por perfil
 
 O sistema MUST permitir o acesso a uma área quando pelo menos um perfil da conta a autorizar, inclusive no acesso direto.
 
@@ -73,12 +73,8 @@ O sistema MUST permitir o acesso a uma área quando pelo menos um perfil da cont
 - **WHEN** uma pessoa com os perfis Líder e Secretaria consulta o detalhe de uma célula
 - **THEN** o perfil Secretaria autoriza a consulta, independentemente da ordem dos perfis.
 
-#### Scenario: Auxiliar sem perfil de líder
-- **WHEN** um auxiliar sem perfil de líder tenta acessar a gestão de Células
-- **THEN** o sistema recusa o acesso.
-
-#### Scenario: Líder sem perfil de Secretaria
-- **WHEN** um líder sem perfil Secretaria nem Administrador da Igreja tenta acessar a gestão de células
+#### Scenario: Liderança sem permissão administrativa
+- **WHEN** um líder ou auxiliar sem perfil Secretaria nem Administrador da Igreja tenta acessar a gestão de células
 - **THEN** o sistema recusa o acesso.
 
 #### Scenario: Secretaria sem perfil de liderança
@@ -89,19 +85,7 @@ O sistema MUST permitir o acesso a uma área quando pelo menos um perfil da cont
 - **WHEN** um Administrador da Igreja acessa as solicitações de multiplicação
 - **THEN** ele pode aprová-las ou rejeitá-las.
 
-### Requirement: Célula da sessão
-
-O sistema SHALL determinar a célula da sessão pelo vínculo ativo de liderança. O perfil autoriza a área, mas não define a célula.
-
-#### Scenario: Liderança com vínculo ativo
-- **WHEN** um líder ou auxiliar com vínculo ativo de liderança consulta uma área compartilhada
-- **THEN** os dados apresentados correspondem à célula desse vínculo.
-
-#### Scenario: Perfil autorizado sem vínculo de liderança
-- **WHEN** a pessoa acessa uma área compartilhada sem célula na sessão
-- **THEN** a área pode abrir, mas não apresenta dados de célula e informa a ausência de vínculo.
-
-### Requirement: Tela inicial por perfil
+### Requirement: [Perfis] Tela inicial por perfil
 
 O sistema MUST definir a tela inicial da sessão conforme os perfis da conta.
 
@@ -121,16 +105,28 @@ O sistema MUST definir a tela inicial da sessão conforme os perfis da conta.
 - **WHEN** uma pessoa com os perfis Líder e Secretaria se autentica
 - **THEN** ela inicia na Central da célula e também pode acessar a gestão de células.
 
-### Requirement: Verificação de perfil nas operações da Secretaria
+### Requirement: [Perfis] Verificação nas operações da Secretaria
 
-O sistema MUST conferir o perfil da conta em cada consulta e alteração da gestão de células e da deliberação de multiplicações, mesmo quando a operação não parte da tela correspondente.
+O sistema MUST conferir `[Perfis] Permissões por perfil` em cada consulta e alteração da gestão de células e da deliberação de multiplicações, inclusive em operações diretas.
 
 #### Scenario: Operação sem permissão
-- **WHEN** um líder sem perfil Secretaria aciona diretamente a transferência de um membro
+- **WHEN** uma pessoa apenas com o perfil Líder aciona diretamente a transferência de um membro
 - **THEN** o sistema recusa a operação e nenhum vínculo muda.
+
+### Requirement: [Sessão] Célula da sessão
+
+O sistema SHALL determinar a célula da sessão pelo vínculo ativo de líder ou auxiliar, conforme `celulas: [Vínculos] Vínculo ativo`. O perfil autoriza a área, mas não define a célula.
+
+#### Scenario: Liderança com vínculo ativo
+- **WHEN** um líder ou auxiliar com vínculo ativo de liderança consulta uma área compartilhada
+- **THEN** os dados apresentados correspondem à célula desse vínculo.
+
+#### Scenario: Perfil autorizado sem vínculo de liderança
+- **WHEN** a pessoa acessa uma área compartilhada sem célula na sessão
+- **THEN** a área pode abrir, mas não apresenta dados de célula e informa a ausência de vínculo.
 
 ## Limitações atuais
 
-- O recorte das áreas por perfil e célula não garante a mesma verificação nas operações de dados. Com exceção da atualização do perfil próprio, as operações documentadas usam o identificador informado sem conferir perfil ou célula da sessão.
+- Fora da atualização do perfil próprio e das operações da Secretaria, as operações de dados usam o identificador informado sem conferir perfil ou célula da sessão.
 - Salvar o perfil próprio limpa o cônjuge já registrado, mesmo sem permitir sua edição.
 - O perfil registra “Casado(a)”, mas a edição pela liderança só aceita “Casado” para habilitar o cônjuge.

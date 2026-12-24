@@ -5,8 +5,10 @@ context: |
   Specs descrevem comportamento observável do Pastoreio (gestão pastoral de células e membros).
   Use o vocabulário do produto (célula, líder, auxiliar, encontro, frequência, multiplicação, trajetória).
   Detalhes de implementação e apresentação ficam em design e tasks.
-  Capabilities usam kebab-case e estrutura plana:
-  controle-de-acesso, secretaria, celulas, membros, cursos.
+  Capabilities usam kebab-case e estrutura plana: controle-de-acesso, secretaria, celulas e cursos.
+  Membros é um subcontexto, não uma capability. Regras compartilhadas de cadastro e vínculo ficam em celulas.
+  Nas specs vigentes e nos deltas de changes, cada regra tem uma única fonte de verdade.
+  Nos demais artefatos, cite a regra pelo identificador `capability: [SubContexto] Nome do requisito`.
   Em mudanças de tela ou dados, declare o perfil que pode executar a ação e o escopo da célula.
   Este repositório é o produto full stack. Mudança de schema entra em migrations/.
   Design, tasks e implementação seguem AGENTS.md e .cursor/rules. Não copie essas regras para a spec.
@@ -16,8 +18,13 @@ rules:
   proposal:
     - Declare o que fica fora de escopo.
     - Nomeie capabilities pelo comportamento durável, não pelo nome do change.
-    - Encaixe o change em controle-de-acesso, secretaria, celulas, membros ou cursos.
+    - Localize a regra nas specs vigentes antes de propor uma nova. Indique a capability responsável e os impactos nas demais.
   specs:
+    - 'Use exatamente "### Requirement: [SubContexto] Nome do requisito". Reutilize os subcontextos existentes para o mesmo assunto, como "[Central] Índice de saúde" e "[Vínculos] Exclusividade de vínculo".'
+    - Ordene os requisitos por subcontexto e depois por nome, em ordem alfabética pt-BR, sem índices nem sumários. Nos deltas, ordene dentro de cada seção de operação.
+    - Em MODIFIED e REMOVED, use o título vigente completo, incluindo o subcontexto. Em RENAMED, use o título vigente em FROM e o novo em TO, ambos categorizados.
+    - 'Defina a regra apenas na capability responsável. Nas demais, descreva só a particularidade local e referencie `capability: [SubContexto] Nome do requisito`. Na mesma spec, basta `[SubContexto] Nome do requisito`.'
+    - Ao mover ou renomear um requisito, atualize as referências nas specs vigentes por meio dos deltas do change. Não edite changes arquivados.
     - Descreva decisões do Pastoreio que continuariam válidas após uma mudança de interface.
     - Agrupe regras do mesmo comportamento em um requisito, sem repeti-las por tela ou ponto de entrada.
     - Preserve permissões, escopo, invariantes, cálculos, transições de estado e efeitos sobre outros registros.
@@ -43,4 +50,7 @@ operations:
       - Em mudança de UI, exercite o fluxo no navegador antes de concluir.
   archive:
     guidance:
+      - Após o arquivamento, revise as specs consolidadas em openspec/specs/ afetadas pelo change. Confira os subcontextos e reordene os requisitos por subcontexto e depois por nome em pt-BR, sem índices nem sumários.
+      - Confira se cada regra tem uma única fonte e se as referências apontam para títulos vigentes. Corrija apenas as specs vigentes, nunca os changes arquivados.
+      - Execute openspec validate --all --strict após a revisão.
       - Resuma quais comportamentos das specs passaram a valer.
