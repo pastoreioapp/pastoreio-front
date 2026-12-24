@@ -297,7 +297,6 @@ if (error) throw new Error(error.message);
 ### 5.2 Services (Application)
 
 * Podem lançar exceções de validação com `new Error("Mensagem descritiva")`.
-* Não capturam erros dos repositórios - deixam propagar.
 
 ### 5.3 Server Actions
 

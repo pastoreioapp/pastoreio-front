@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAppAuthentication } from "@/ui/hooks/useAppAuthentication";
-import { hasRequiredRole } from "@/modules/controleacesso/domain/navigation";
+import {
+    getAccessibleRouteConfigs,
+    hasRequiredRole,
+} from "@/modules/controleacesso/domain/navigation";
 import { LoadingBox } from "@/ui/components/feedback/LoadingBox";
 import { AuthSessionError } from "./AuthSessionError";
 
@@ -14,6 +17,7 @@ type Props = {
 
 export function ProtectedRoute({ children, allowedRoles }: Props) {
     const router = useRouter();
+    const pathname = usePathname();
     const {
         loggedUser,
         userIsAuthenticated,
@@ -31,12 +35,17 @@ export function ProtectedRoute({ children, allowedRoles }: Props) {
     const shouldRedirectUnauthorized =
         isAuthenticated && hasLoggedUser && requiresRoles && !hasSomeRole;
     const shouldRedirectToLogin = authInitialized && !authErro && !isAuthenticated;
+    const primeiraRotaPermitida = getAccessibleRouteConfigs(loggedUser?.perfis)[0]?.href;
+    const destinoRecusa =
+        pathname === "/dashboard"
+            ? (primeiraRotaPermitida ?? "/nao-autorizado")
+            : "/nao-autorizado";
 
     useEffect(() => {
         if (shouldRedirectUnauthorized) {
-            router.replace("/nao-autorizado");
+            router.replace(destinoRecusa);
         }
-    }, [router, shouldRedirectUnauthorized]);
+    }, [router, shouldRedirectUnauthorized, destinoRecusa]);
 
     useEffect(() => {
         if (shouldRedirectToLogin) {

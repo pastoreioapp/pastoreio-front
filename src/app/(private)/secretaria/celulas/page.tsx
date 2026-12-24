@@ -1,5 +1,5 @@
 import { ProtectedRoute } from "@/ui/components/auth/ProtectedRoute";
-import { LIDER_ONLY_ROLES } from "@/modules/controleacesso/domain/navigation";
+import { SECRETARIA_ROLES } from "@/modules/controleacesso/domain/types";
 import { CelulasScreen } from "./components/CelulasScreen";
 import type { Metadata } from "next";
 
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function CelulasPage() {
   return (
-    <ProtectedRoute allowedRoles={LIDER_ONLY_ROLES}>
+    <ProtectedRoute allowedRoles={SECRETARIA_ROLES}>
       <CelulasScreen />
     </ProtectedRoute>
   );

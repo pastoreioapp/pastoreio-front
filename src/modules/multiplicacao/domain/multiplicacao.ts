@@ -8,6 +8,9 @@ export interface Multiplicacao {
   dataMultiplicacao: string | null;
   statusMultiplicacao: StatusMultiplicacao;
   observacoes: string | null;
+  motivoRejeicao: string | null;
+  decididoEm: string | null;
+  decididoPor: string | null;
   criadoEm: string;
   criadoPor: string;
   atualizadoEm: string | null;

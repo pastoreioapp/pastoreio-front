@@ -10,7 +10,7 @@ type UserProfileRow = {
 export class UserProfileRepository {
   constructor(private readonly supabase: SupabaseClient) {}
 
-  async findOrCreateProfiles(userId: string): Promise<string[]> {
+  async findProfiles(userId: string): Promise<string[]> {
     const { data, error } = await this.supabase
       .from(TABLE)
       .select("profile")
@@ -22,12 +22,17 @@ export class UserProfileRepository {
     }
 
     const profileRow = data as UserProfileRow | null;
-    if (
-      profileRow?.profile &&
-      Array.isArray(profileRow.profile) &&
-      profileRow.profile.length > 0
-    ) {
+    if (profileRow?.profile && Array.isArray(profileRow.profile)) {
       return profileRow.profile;
+    }
+
+    return [];
+  }
+
+  async findOrCreateProfiles(userId: string): Promise<string[]> {
+    const profiles = await this.findProfiles(userId);
+    if (profiles.length > 0) {
+      return profiles;
     }
 
     const defaultProfiles = [Perfil.MEMBRO];

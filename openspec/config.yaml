@@ -4,8 +4,8 @@ context: |
   Escreva todos os artefatos OpenSpec em português.
   Specs descrevem comportamento observável do Pastoreio (gestão pastoral de células e membros).
   Use o vocabulário do produto (célula, líder, auxiliar, encontro, frequência, multiplicação, trajetória).
-  Specs descrevem o que o ator vê e pode fazer. Detalhe de implementação fica em design e tasks.
-  Capabilities usam kebab-case e layout plano. Enquanto openspec/specs/ estiver vazio, use:
+  Detalhes de implementação e apresentação ficam em design e tasks.
+  Capabilities usam kebab-case e estrutura plana:
   controle-de-acesso, secretaria, celulas, membros, cursos.
   Em mudanças de tela ou dados, declare o perfil que pode executar a ação e o escopo da célula.
   Este repositório é o produto full stack. Mudança de schema entra em migrations/.
@@ -18,9 +18,15 @@ rules:
     - Nomeie capabilities pelo comportamento durável, não pelo nome do change.
     - Encaixe o change em controle-de-acesso, secretaria, celulas, membros ou cursos.
   specs:
-    - Escreva requisitos e cenários do ponto de vista do ator (líder, auxiliar, membro).
-    - Quando o acesso depender de perfil ou célula, inclua cenário de permissão e de recusa.
-    - Mantenha SHALL ou MUST no corpo do requisito; o restante do texto fica em português.
+    - Descreva decisões do Pastoreio que continuariam válidas após uma mudança de interface.
+    - Agrupe regras do mesmo comportamento em um requisito, sem repeti-las por tela ou ponto de entrada.
+    - Preserve permissões, escopo, invariantes, cálculos, transições de estado e efeitos sobre outros registros.
+    - Omita operações convencionais de CRUD, validações triviais, mensagens genéricas e detalhes de navegação.
+    - Não enumere colunas, filtros, paginação, botões ou disposições visuais. Cite campos apenas quando definirem uma regra de negócio.
+    - Use os títulos estruturais do OpenSpec e uma frase com SHALL ou MUST no corpo de cada requisito. Escreva o conteúdo em português direto.
+    - Prefira tópicos curtos para condições e exceções. Não transforme limitações observadas em obrigações do produto.
+    - Inclua ao menos um cenário verificável com WHEN e THEN. Use GIVEN só para pré-condições relevantes e AND para consequências adicionais.
+    - Agrupe variações equivalentes. Separe cenários quando o resultado mudar, incluindo permissão e recusa nas regras de acesso por perfil ou célula.
   design:
     - Inclua design.md quando houver mudança de schema, autorização, mais de um módulo ou fluxo novo de tela.
     - Se o schema mudar, descreva o SQL em migrations/ e o impacto nos dados existentes.

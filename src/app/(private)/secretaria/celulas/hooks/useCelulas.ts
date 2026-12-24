@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { createCelula, listCelulas } from "@/app/actions/celulas";
+import { createCelula, listCelulas } from "@/app/actions/secretaria/celulas";
 import type {
   CelulaListItemDto,
   CreateCelulaDto,

@@ -29,7 +29,6 @@ import { StatusMultiplicacao } from "@/modules/multiplicacao/domain/status-multi
 import {
   createMultiplicacao,
   deleteMultiplicacao,
-  finalizarMultiplicacao,
   solicitarAnaliseMultiplicacao,
   updateMultiplicacao,
 } from "@/app/actions/multiplicacao";
@@ -41,14 +40,12 @@ import { theme } from "@/ui/utils/theme";
 const STATUS_LABEL: Record<StatusMultiplicacao, string> = {
   [StatusMultiplicacao.EM_PLANEJAMENTO]: "Em planejamento",
   [StatusMultiplicacao.EM_ANALISE]: "Em análise",
-  [StatusMultiplicacao.AUTORIZADA]: "Autorizada",
   [StatusMultiplicacao.FINALIZADA]: "Finalizada",
 };
 
 const STATUS_STEPS = [
   StatusMultiplicacao.EM_PLANEJAMENTO,
   StatusMultiplicacao.EM_ANALISE,
-  StatusMultiplicacao.AUTORIZADA,
   StatusMultiplicacao.FINALIZADA,
 ] as const;
 
@@ -111,28 +108,6 @@ export function MultiplicacaoScreen() {
         error instanceof Error
           ? error.message
           : "Nao foi possivel solicitar analise.";
-      enqueueSnackbar(message, { variant: "error", autoHideDuration: 4000 });
-    } finally {
-      setProcessandoId(null);
-    }
-  };
-
-  const handleFinalizar = async (multiplicacaoId: number) => {
-    if (celulaId == null) return;
-
-    try {
-      setProcessandoId(multiplicacaoId);
-      await finalizarMultiplicacao(multiplicacaoId, celulaId);
-      enqueueSnackbar("Multiplicacao finalizada e nova celula criada.", {
-        variant: "success",
-        autoHideDuration: 2500,
-      });
-      refetch();
-    } catch (error: unknown) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Nao foi possivel finalizar a multiplicacao.";
       enqueueSnackbar(message, { variant: "error", autoHideDuration: 4000 });
     } finally {
       setProcessandoId(null);
@@ -283,7 +258,10 @@ export function MultiplicacaoScreen() {
                       Data prevista: {formatDate(multiplicacao.dataMultiplicacao)}
                     </Typography>
                     <Typography sx={{ color: "text.secondary", fontSize: "0.86rem", mt: 0.25 }}>
-                      Lider: {multiplicacao.liderNome ?? "Nao informado"}
+                      {(multiplicacao.liderMembroIds?.length ?? 0) > 1
+                        ? "Líderes"
+                        : "Líder"}
+                      : {multiplicacao.liderNome ?? "Não informado"}
                     </Typography>
                   </Box>
 
@@ -339,42 +317,43 @@ export function MultiplicacaoScreen() {
                           Solicitar análise
                         </Button>
                       )}
-                      {multiplicacao.statusMultiplicacao ===
-                        StatusMultiplicacao.AUTORIZADA && (
+                      {multiplicacao.statusMultiplicacao !==
+                        StatusMultiplicacao.FINALIZADA && (
                         <Button
-                          variant="contained"
-                          color="success"
+                          color="error"
+                          variant="outlined"
                           size="small"
-                          disabled={processandoId === multiplicacao.id}
-                          onClick={() => void handleFinalizar(multiplicacao.id)}
+                          startIcon={<IconTrash size={16} />}
+                          onClick={() => setMultiplicacaoExcluindoId(multiplicacao.id)}
                           sx={{
                             borderRadius: 2,
                             fontWeight: 700,
                             textTransform: "none",
                           }}
                         >
-                          Multiplicar
+                          Excluir
                         </Button>
                       )}
-                      <Button
-                        color="error"
-                        variant="outlined"
-                        size="small"
-                        startIcon={<IconTrash size={16} />}
-                        onClick={() => setMultiplicacaoExcluindoId(multiplicacao.id)}
-                        sx={{
-                          borderRadius: 2,
-                          fontWeight: 700,
-                          textTransform: "none",
-                        }}
-                      >
-                        Excluir
-                      </Button>
                     </Stack>
                   </Box>
                 </Box>
 
                 <StatusProgress status={multiplicacao.statusMultiplicacao} />
+
+                {multiplicacao.motivoRejeicao &&
+                  multiplicacao.statusMultiplicacao ===
+                    StatusMultiplicacao.EM_PLANEJAMENTO && (
+                    <Typography
+                      sx={{
+                        color: theme.palette.status.dangerDark,
+                        fontSize: "0.9rem",
+                        mt: 1.5,
+                        fontWeight: 600,
+                      }}
+                    >
+                      Motivo da rejeição: {multiplicacao.motivoRejeicao}
+                    </Typography>
+                  )}
 
                 {multiplicacao.observacoes && (
                   <Typography sx={{ color: "text.secondary", fontSize: "0.9rem", mt: 1.5 }}>
@@ -462,7 +441,7 @@ function StatusProgress({ status }: { status: StatusMultiplicacao }) {
           display: "grid",
           gridTemplateColumns: {
             xs: "repeat(2, minmax(0, 1fr))",
-            sm: "repeat(4, minmax(0, 1fr))",
+            sm: "repeat(3, minmax(0, 1fr))",
           },
           gap: { xs: 1.5, sm: 0 },
           position: "relative",
@@ -470,8 +449,8 @@ function StatusProgress({ status }: { status: StatusMultiplicacao }) {
             content: { xs: "none", sm: '""' },
             position: "absolute",
             top: 18,
-            left: "12.5%",
-            right: "12.5%",
+            left: "16.6%",
+            right: "16.6%",
             height: 3,
             borderRadius: 999,
             bgcolor: theme.palette.border.neutral,

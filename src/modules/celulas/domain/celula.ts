@@ -1,12 +1,14 @@
+import type { StatusCelula } from "./status-celula";
+
 export interface Celula {
   id: number;
   grupoId: number | null;
   nome: string;
-  rede: string | null;
+  categoria: string | null;
   diaSemana: string | null;
   horario: string | null;
   local: string | null;
-  ativa: boolean;
+  status: StatusCelula;
   criadoEm: string;
   criadoPor: string;
   atualizadoEm: string | null;

@@ -7,11 +7,17 @@ export type MultiplicacaoRow = {
   data_multiplicacao: string | null;
   status_multiplicacao: string | null;
   observacoes: string | null;
+  motivo_rejeicao: string | null;
+  decidido_em: string | null;
+  decidido_por: string | null;
   criado_em: string;
   criado_por: string;
   atualizado_em: string | null;
   atualizado_por: string | null;
   deletado: boolean;
+  celula_origem?: {
+    nome: string | null;
+  } | null;
   celula_destino?: {
     nome: string | null;
   } | null;
@@ -33,14 +39,6 @@ export type MultiplicacaoMembroRow = {
   membros?: {
     nome: string | null;
   } | null;
-};
-
-export type CreateCelulaPayload = {
-  nome: string;
-  ativa: boolean;
-  criado_em: string;
-  criado_por: string;
-  deletado: boolean;
 };
 
 export type CreateMultiplicacaoPayload = {
@@ -69,7 +67,10 @@ export type UpdateMultiplicacaoStatusPayload = {
   status_multiplicacao: string;
   atualizado_em: string;
   atualizado_por: string;
-  celula_destino_id?: number;
+  celula_destino_id?: number | null;
+  motivo_rejeicao?: string | null;
+  decidido_em?: string | null;
+  decidido_por?: string | null;
 };
 
 export type CreateMultiplicacaoMembroPayload = {
@@ -81,4 +82,18 @@ export type CreateMultiplicacaoMembroPayload = {
   deletado: boolean;
   criado_em: string;
   criado_por: string;
+};
+
+export type MultiplicacaoConsulta = {
+  id: number;
+  celulaOrigemId: number;
+  celulaDestinoId: number | null;
+  nomeCelulaDestino: string | null;
+  liderMembroId: number | null;
+  dataMultiplicacao: string | null;
+  statusMultiplicacao: string | null;
+  observacoes: string | null;
+  motivoRejeicao: string | null;
+  decididoEm: string | null;
+  decididoPor: string | null;
 };

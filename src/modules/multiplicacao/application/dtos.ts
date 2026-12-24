@@ -11,7 +11,8 @@ export interface CreateMultiplicacaoMembroDto {
 export interface CreateMultiplicacaoDto {
   celulaOrigemId: number;
   nomeCelulaDestino: string;
-  liderMembroId: number;
+  liderMembroId?: number;
+  liderMembroIds: number[];
   dataMultiplicacao?: string | null;
   observacoes?: string | null;
   membros: CreateMultiplicacaoMembroDto[];
@@ -33,15 +34,23 @@ export interface MultiplicacaoMembroListItemDto {
 export interface MultiplicacaoListItemDto {
   id: number;
   celulaOrigemId: number;
+  celulaOrigemNome: string | null;
   celulaDestinoId: number | null;
   celulaDestinoNome: string | null;
   nomeCelulaDestino: string | null;
   liderMembroId: number | null;
+  liderMembroIds: number[];
   liderNome: string | null;
+  liderNomes: string[];
   dataMultiplicacao: string | null;
   statusMultiplicacao: StatusMultiplicacao;
   observacoes: string | null;
+  motivoRejeicao: string | null;
+  decididoEm: string | null;
+  decididoPor: string | null;
   criadoEm: string;
   totalMembros: number;
   membros: MultiplicacaoMembroListItemDto[];
 }
+
+export type MultiplicacaoEmAnaliseDto = MultiplicacaoListItemDto;

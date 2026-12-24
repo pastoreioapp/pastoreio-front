@@ -156,9 +156,10 @@ interface DadosProps {
         filhos: string;
     };
     onChange: (field: string, value: any) => void;
+    cargoSomenteLeitura?: boolean;
 }
 
-export function Dados({ data, onChange }: DadosProps) {
+export function Dados({ data, onChange, cargoSomenteLeitura = false }: DadosProps) {
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     const handleChange = (field: string, value: any) => {
@@ -364,6 +365,7 @@ export function Dados({ data, onChange }: DadosProps) {
                                 }
                                 onBlur={() => handleBlur("cargo")}
                                 displayEmpty
+                                disabled={cargoSomenteLeitura}
                                 sx={selectStyles}
                             >
                                 {(

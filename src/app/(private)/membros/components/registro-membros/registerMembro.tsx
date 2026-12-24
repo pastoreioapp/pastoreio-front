@@ -474,6 +474,9 @@ export function RegisterMembro({
                     <Dados
                         data={formData.dadosPessoais}
                         onChange={handleDadosChange}
+                        cargoSomenteLeitura={
+                            membro?.funcao === PapelCelula.LIDER_CELULA
+                        }
                     />
                 </TabPanel>
                 <TabPanel

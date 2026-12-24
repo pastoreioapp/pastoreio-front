@@ -2,7 +2,7 @@ import type { Membro } from "../domain/membro";
 import type { CreateMembroDto } from "./dtos";
 import type { MembroService } from "./membro.service";
 import type { MembrosCelulaService } from "@/modules/celulas/application/membros-celula.service";
-import type { PapelCelula } from "@/modules/celulas/domain/papel-celula";
+import { PapelCelula } from "@/modules/celulas/domain/papel-celula";
 import type { TrajetoriaService } from "@/modules/trajetoria/application/trajetoria.service";
 import type { InscricaoService } from "@/modules/cursos/application/inscricao.service";
 import type { InscricaoCadastroDto } from "@/modules/cursos/application/dtos";
@@ -113,11 +113,14 @@ export class CadastroMembroService {
         );
 
         if (vinculoId != null && dadosPessoais.cargo) {
-            await this.membrosCelulaService.atualizarPapel(
-                vinculoId,
-                dadosPessoais.cargo,
-                atualizadoPor,
-            );
+            const vinculo = await this.membrosCelulaService.findVinculo(vinculoId);
+            if (vinculo?.papelCelula !== PapelCelula.LIDER_CELULA) {
+                await this.membrosCelulaService.atualizarPapel(
+                    vinculoId,
+                    dadosPessoais.cargo,
+                    atualizadoPor,
+                );
+            }
         }
 
         if (Array.isArray(trajetoria)) {
