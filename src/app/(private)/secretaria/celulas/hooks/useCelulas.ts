@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { createCelula, listCelulas } from "@/app/actions/secretaria/celulas";
+import {
+  createCelulaComResultado,
+  listCelulas,
+} from "@/app/actions/secretaria/celulas";
+import { enqueueSnackbar } from "notistack";
 import type {
   CelulaListItemDto,
   CreateCelulaDto,
@@ -48,7 +52,15 @@ export function useCelulas() {
 
   const criarCelula = useCallback(
     async (dto: CreateCelulaDto) => {
-      await createCelula(dto);
+      const resultado = await createCelulaComResultado(dto);
+      if (!resultado.success) {
+        enqueueSnackbar(resultado.error, {
+          variant: resultado.code === "OPERACAO_INCOMPLETA" ? "warning" : "error",
+          autoHideDuration: 4000,
+        });
+        if (resultado.code === "OPERACAO_INCOMPLETA") refetch();
+        throw new Error(resultado.error);
+      }
       refetch();
     },
     [refetch],

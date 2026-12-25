@@ -5,12 +5,14 @@ import type {
   CelulaDetalheDto,
   CelulaListItemDto,
   CreateCelulaDto,
-  GrupoListItemDto,
+  ResultadoMutacaoVinculoDto,
   UpdateCelulaDto,
 } from "@/modules/celulas/application/dtos";
 import { CelulaService } from "@/modules/celulas/application/celula.service";
+import { resultadoMutacaoVinculo } from "@/modules/celulas/application/compensacao-vinculos";
 import { MembrosCelulaService } from "@/modules/celulas/application/membros-celula.service";
 import { CelulaRepository } from "@/modules/celulas/infra/celula.repository";
+import { GrupoRepository } from "@/modules/celulas/infra/grupo.repository";
 import { MembrosCelulaRepository } from "@/modules/celulas/infra/membros-celula.repository";
 import type { StatusCelula } from "@/modules/celulas/domain/status-celula";
 import { AutorizacaoService } from "@/modules/controleacesso/application/autorizacao.service";
@@ -30,7 +32,7 @@ async function getCelulaService(): Promise<CelulaService> {
     new MembrosCelulaRepository(supabase),
     repo,
   );
-  return new CelulaService(repo, membrosCelulaService);
+  return new CelulaService(repo, membrosCelulaService, new GrupoRepository(supabase));
 }
 
 async function getMembrosCelulaService(): Promise<MembrosCelulaService> {
@@ -68,6 +70,7 @@ async function exigirSecretaria(): Promise<{
 }
 
 function revalidateCelulas(celulaId?: number) {
+  revalidatePath("/secretaria/grupos");
   revalidatePath("/secretaria/celulas");
   if (celulaId != null) {
     revalidatePath(`/secretaria/celulas/${celulaId}`);
@@ -84,12 +87,6 @@ export async function getCelula(id: number): Promise<CelulaDetalheDto> {
   await exigirSecretaria();
   const service = await getCelulaService();
   return service.get(id);
-}
-
-export async function listGrupos(): Promise<GrupoListItemDto[]> {
-  await exigirSecretaria();
-  const service = await getCelulaService();
-  return service.listGrupos();
 }
 
 export async function listMembrosDisponiveisParaLiderar(): Promise<
@@ -132,21 +129,45 @@ export async function listCandidatosVinculo(
 export async function createCelula(
   dto: CreateCelulaDto,
 ): Promise<{ id: number }> {
-  const { audit } = await exigirSecretaria();
+  const resultado = await createCelulaComResultado(dto);
+  if (!resultado.success) throw new Error(resultado.error);
+  return resultado.data;
+}
+
+export async function createCelulaComResultado(
+  dto: CreateCelulaDto,
+): Promise<ResultadoMutacaoVinculoDto<{ id: number }>> {
+  const { userId } = await exigirSecretaria();
   const service = await getCelulaService();
-  const celula = await service.create(dto, audit);
-  revalidateCelulas(celula.id);
-  return { id: celula.id };
+  const resultado = await resultadoMutacaoVinculo(async () => {
+    const celula = await service.create(dto, userId);
+    return { id: celula.id };
+  });
+  if (resultado.success) revalidateCelulas(resultado.data.id);
+  else if (resultado.code === "OPERACAO_INCOMPLETA") revalidateCelulas();
+  return resultado;
 }
 
 export async function updateCelula(
   id: number,
   dto: UpdateCelulaDto,
 ): Promise<void> {
-  const { audit } = await exigirSecretaria();
+  const resultado = await updateCelulaComResultado(id, dto);
+  if (!resultado.success) throw new Error(resultado.error);
+}
+
+export async function updateCelulaComResultado(
+  id: number,
+  dto: UpdateCelulaDto,
+): Promise<ResultadoMutacaoVinculoDto> {
+  const { userId } = await exigirSecretaria();
   const service = await getCelulaService();
-  await service.update(id, dto, audit);
-  revalidateCelulas(id);
+  const resultado = await resultadoMutacaoVinculo(async () => {
+    await service.update(id, dto, userId);
+    return null;
+  });
+  if (resultado.success || resultado.code === "OPERACAO_INCOMPLETA") revalidateCelulas(id);
+  return resultado;
 }
 
 export async function alterarStatusCelula(

@@ -16,7 +16,8 @@ Motivação e escopo em `proposal.md`; comportamento em `specs/`. Estado atual q
 
 - Hierarquia de tipos corrigida em **25/12/2026**: do mais específico ao mais amplo — Setor → Área → Distrito → Campus → Rede → Sede (só a Sede no topo).
 - **Seed v2** no Supabase (`seed-grupos-secretaria-v2`): **Sede** → **Rede Principal** → **Campus Centro** → **Distrito 1** → **Área Centro** → **Setor Berlando e Jéssica** (ids 5–10 no ambiente de 25/12/2026). O seed de três níveis anterior foi excluído logicamente.
-- **Gravação com sessão da Secretaria** em `grupos` ainda não foi testada neste change; o seed usou acesso de serviço do projeto.
+- **Diagnóstico no ambiente de desenvolvimento:** os seis grupos não excluídos têm tipos reconhecidos e superiores na ordem esperada. A célula `3` (`EM_MULTIPLICACAO`) apontava para o Setor excluído `4`. Com aprovação do responsável, o vínculo foi corrigido manualmente para o Setor ativo de mesmo nome (`10`), sem alterar o status da célula. A consulta repetida não encontrou células não excluídas vinculadas a grupos excluídos.
+- **Gravação com sessão da Secretaria:** a conta de teste, com perfil `SECRETARIA` confirmado em `user_profiles`, inseriu e atualizou um grupo pela Data API com sua própria sessão. O registro de teste foi removido e a consulta de limpeza não retornou resíduos. No ambiente de desenvolvimento, a tabela `grupos` não tem RLS habilitada; as operações do aplicativo continuam sujeitas à autorização descrita na decisão 6.
 
 ## Goals / Non-Goals
 
@@ -84,11 +85,11 @@ Validar antes de gravar não cobre duas pessoas agindo ao mesmo tempo: uma exclu
 | Criar ou editar célula com grupo | o grupo continua ativo |
 | Excluir grupo | continua sem subgrupos e sem células |
 
-Como os dois lados gravam antes de conferir, ao menos um deles enxerga a gravação do outro e desfaz a própria. No pior caso, os dois desfazem, e as pessoas tentam de novo.
+A gravação inicial é única, mas conferência e restauração não fazem parte da mesma transação. Por exemplo: duas células saem de A para B, A é excluído enquanto está vazio e uma das células é excluída. A conferência da realocação falha e a restauração não pode devolver a outra célula ao grupo A.
 
-Na vinculação de células, restaurar significa devolver cada célula ao grupo anterior, com um `update` por grupo de origem.
+Antes de restaurar, conferir se o superior ou grupo de origem ainda está ativo. Na vinculação, tentar restaurar as origens disponíveis em lotes, inclusive a origem sem grupo, sem gravar em um destino detectado como excluído. Se uma origem não estiver disponível ou uma restauração falhar, continuar tentando as demais e informar que a operação ficou incompleta e que os vínculos devem ser revisados. Usar a mesma regra ao restaurar o superior de um grupo ou o grupo anterior de uma célula. Não prometer atomicidade entre chamadas nem consistência forte sob concorrência.
 
-*Alternativa:* uma function SQL com bloqueio de linhas resolveria em uma transação. Descartada pela mesma decisão do change anterior: a regra de negócio fica na aplicação.
+*Alternativa:* uma transação com bloqueio de linhas evitaria a janela entre gravação, conferência e restauração. A decisão é manter a compensação na aplicação e explicitar essa limitação.
 
 ### 6. Autorização
 
@@ -133,7 +134,7 @@ Arquivos:
 ## Risks / Trade-offs
 
 - [As policies do ambiente podem bloquear gravações em `grupos`] → A primeira task testa inserção e atualização com uma sessão da Secretaria antes do restante.
-- [Se o servidor cair entre a gravação e a conferência, uma inconsistência causada por ação simultânea pode permanecer] → Exige duas coincidências raras. A árvore mostra o grupo no topo e a célula entre as sem grupo, e a Secretaria corrige pela própria tela.
+- [Ações simultâneas ou interrupção entre gravação e conferência podem deixar vínculos parcialmente aplicados] → Se a restauração incompleta for detectada, avisar a Secretaria para revisar os vínculos. A árvore mostra um grupo com superior ausente no topo e uma célula com grupo ausente entre as sem grupo, para permitir a correção pela tela.
 - [Escrita direta pela Data API contorna os services] → Tipo, topo e hierarquia ficam nos services. O restante depende de RLS, já registrado como pendência.
 - [A Sede não pode ser movida, porque não tem superior] → Consequência da ordem obrigatória. Para reorganizar ramos amplos, movem-se os filhos (Redes, Campi, etc.) e exclui-se o grupo vazio que sobrou.
 - [Árvore grande fica difícil de ler no celular] → Zoom e arraste da visão. A aba Estrutura mostra os mesmos dados em lista.

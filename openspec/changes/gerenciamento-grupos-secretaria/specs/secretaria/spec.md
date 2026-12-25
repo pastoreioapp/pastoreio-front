@@ -4,10 +4,7 @@
 
 ### Requirement: [Grupos] Continuidade da hierarquia
 
-Toda movimentação de grupo MUST ser concluída por inteiro ou não alterar nada. Os subgrupos, em todos os níveis, e as células acompanham o grupo movido, sem mudar os vínculos entre si.
-
-- Mover um grupo é trocar o seu grupo superior, que deve existir e respeitar `[Grupos] Tipos e ordem dos grupos`.
-- Nenhuma operação pode deixar um subgrupo sem superior ou uma célula ligada a um grupo excluído.
+Subgrupos e células MUST acompanhar o grupo movido, respeitando `[Grupos] Tipos e ordem dos grupos`. Se detectar conflito após mover ou excluir um grupo ou alterar vínculos de células, o sistema MUST tentar restaurar o estado anterior. A restauração não é transacional sob concorrência. Se não puder concluir, o sistema MUST avisar que a operação ficou incompleta e pedir à Secretaria que revise os vínculos.
 
 #### Scenario: Distrito movido para outro campus
 - **GIVEN** um Distrito com duas Áreas, os respectivos Setores e cinco células
@@ -15,10 +12,11 @@ Toda movimentação de grupo MUST ser concluída por inteiro ou não alterar nad
 - **THEN** o Distrito passa a integrar o novo Campus com as mesmas Áreas, Setores e células.
 
 #### Scenario: Falha na movimentação
-- **WHEN** a movimentação de um grupo não pode ser concluída
+- **WHEN** a movimentação de um grupo não pode ser concluída e o superior anterior permanece disponível para restauração
 - **THEN** o grupo, seus subgrupos e suas células permanecem onde estavam.
 
 #### Scenario: Destino excluído durante a movimentação
+- **GIVEN** que o superior anterior permanece disponível para restauração
 - **WHEN** a Secretaria tenta mover um grupo para um superior que acabou de ser excluído
 - **THEN** o sistema recusa e o grupo permanece no superior anterior.
 
@@ -64,7 +62,7 @@ A hierarquia de grupos MUST ser acíclica. Um grupo não pode ficar subordinado 
 
 A Secretaria SHALL vincular ou realocar uma ou mais células não excluídas para um grupo de qualquer tipo. Cada célula pertence a no máximo um grupo, e o novo vínculo substitui o anterior.
 
-- Todas as células escolhidas são realocadas ou nenhuma é.
+- Uma realocação confirmada inclui todas as células escolhidas. Se a operação falhar depois de alterar vínculos, aplica-se a restauração e a comunicação de falha de `[Grupos] Continuidade da hierarquia`.
 - A realocação não altera status, liderança nem vínculos de pessoas.
 
 #### Scenario: Células de grupos diferentes
@@ -72,8 +70,13 @@ A Secretaria SHALL vincular ou realocar uma ou mais células não excluídas par
 - **THEN** as duas passam a pertencer ao Setor e a segunda deixa de constar na Área.
 
 #### Scenario: Célula excluída durante a realocação
+- **GIVEN** que os grupos anteriores das demais células continuam disponíveis para restauração
 - **WHEN** uma das células escolhidas é excluída antes de a realocação terminar
 - **THEN** o sistema recusa e as demais permanecem nos grupos em que estavam.
+
+#### Scenario: Origem excluída antes da restauração
+- **WHEN** a realocação falha depois de gravar os novos vínculos e um grupo de origem foi excluído antes da restauração
+- **THEN** o sistema não volta a vincular células à origem que detectou como excluída, tenta restaurar os demais vínculos e informa que a operação ficou incompleta.
 
 ### Requirement: [Grupos] Tipos e ordem dos grupos
 

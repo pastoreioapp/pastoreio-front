@@ -49,12 +49,12 @@ export type CelulaStatusPayload = {
   atualizado_por: string;
 };
 
-export type GrupoRow = {
+export type CelulaGrupoRow = Pick<CelulaRow, "id" | "grupo_id" | "atualizado_em">;
+
+export type VinculoGrupoCelula = {
   id: number;
-  nome: string;
-  grupo_pai: number | null;
-  tipo: string | null;
-  deletado: boolean;
+  grupoId: number | null;
+  atualizadoEm: string | null;
 };
 
 export type CelulaListRow = {

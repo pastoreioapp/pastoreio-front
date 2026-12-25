@@ -15,10 +15,8 @@ import {
   Typography,
 } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
-import {
-  listGrupos,
-  listMembrosDisponiveisParaLiderar,
-} from "@/app/actions/secretaria/celulas";
+import { listMembrosDisponiveisParaLiderar } from "@/app/actions/secretaria/celulas";
+import { listGrupos } from "@/app/actions/secretaria/grupos";
 import type {
   CelulaDetalheDto,
   CreateCelulaDto,
@@ -284,6 +282,14 @@ export function ModalCadastroCelula(props: Props) {
   };
 
   const semGrupos = !carregandoGrupos && grupos.length === 0;
+  const edicaoComGrupo =
+    modo === "editar" && celulaEdicao != null && celulaEdicao.grupoId != null;
+  const permiteSemGrupo = modo === "criar" || !edicaoComGrupo;
+  const caminhoGrupoSelecionado = useMemo(() => {
+    if (!form.grupoId) return "";
+    const grupo = grupos.find((item) => String(item.id) === form.grupoId);
+    return grupo?.caminho ?? celulaEdicao?.grupoNome ?? "";
+  }, [form.grupoId, grupos, celulaEdicao?.grupoNome]);
 
   return (
     <Dialog
@@ -351,16 +357,42 @@ export function ModalCadastroCelula(props: Props) {
               SelectProps={{ MenuProps: selectMenuProps }}
               sx={inputSx}
             >
-              <MenuItem value="">Não informado</MenuItem>
+              {permiteSemGrupo ? <MenuItem value="">Não informado</MenuItem> : null}
               {grupos.map((grupo) => (
                 <MenuItem key={grupo.id} value={String(grupo.id)}>
-                  {grupo.nome}
+                  <Box sx={{ minWidth: 0, py: 0.5 }}>
+                    <Typography
+                      sx={{
+                        fontSize: "0.9rem",
+                        fontWeight: 600,
+                        whiteSpace: "normal",
+                        wordBreak: "break-word",
+                      }}
+                    >
+                      {grupo.nome}
+                    </Typography>
+                    <Typography
+                      sx={{
+                        fontSize: "0.72rem",
+                        color: "text.secondary",
+                        whiteSpace: "normal",
+                        wordBreak: "break-word",
+                        lineHeight: 1.3,
+                      }}
+                    >
+                      {grupo.caminho}
+                    </Typography>
+                  </Box>
                 </MenuItem>
               ))}
             </TextField>
             {semGrupos ? (
               <FormHelperText>
                 Não há grupos registrados. A célula pode ser salva sem grupo.
+              </FormHelperText>
+            ) : caminhoGrupoSelecionado ? (
+              <FormHelperText sx={{ wordBreak: "break-word" }}>
+                {caminhoGrupoSelecionado}
               </FormHelperText>
             ) : null}
           </Box>

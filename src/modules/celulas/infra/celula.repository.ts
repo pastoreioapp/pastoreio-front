@@ -4,7 +4,6 @@ import { ativaFromStatus, type StatusCelula } from "../domain/status-celula";
 import type {
   CelulaDetalheDto,
   CelulaListItemDto,
-  GrupoListItemDto,
 } from "../application/dtos";
 import {
   celulaToInsertPayload,
@@ -12,14 +11,19 @@ import {
   rowToCelula,
   rowToCelulaDetalheDto,
   rowToCelulaListItemDto,
-  rowToGrupoListItemDto,
+  rowToVinculoGrupoCelula,
 } from "./celula.mapper";
-import type { CelulaListRow, CelulaRow, GrupoRow } from "./celula.types";
+import type {
+  CelulaGrupoRow,
+  CelulaListRow,
+  CelulaRow,
+  VinculoGrupoCelula,
+} from "./celula.types";
 import { mensagemErroBanco } from "./erros-banco";
 
 const TABLE = "celulas";
-const GRUPOS_TABLE = "grupos";
 const MULTIPLICACAO_TABLE = "multiplicacao";
+const CELULA_GRUPO_SELECT = "id, grupo_id, atualizado_em";
 
 const CELULA_SELECT = `
   id,
@@ -45,18 +49,22 @@ export class CelulaRepository {
   constructor(private readonly supabase: SupabaseClient) {}
 
   async findAll(): Promise<CelulaListItemDto[]> {
-    const { data, error } = await this.supabase
-      .from(TABLE)
-      .select(CELULA_SELECT)
-      .eq("deletado", false)
-      .order("criado_em", { ascending: false })
-      .order("id", { ascending: false });
+    const celulas: CelulaListItemDto[] = [];
+    const tamanhoPagina = 500;
+    for (let inicio = 0; ; inicio += tamanhoPagina) {
+      const { data, error } = await this.supabase
+        .from(TABLE)
+        .select(CELULA_SELECT)
+        .eq("deletado", false)
+        .order("criado_em", { ascending: false })
+        .order("id", { ascending: false })
+        .range(inicio, inicio + tamanhoPagina - 1);
 
-    if (error) throw new Error(mensagemErroBanco(error));
-
-    return ((data ?? []) as unknown as CelulaListRow[]).map(
-      rowToCelulaListItemDto,
-    );
+      if (error) throw new Error(mensagemErroBanco(error));
+      const pagina = (data ?? []) as unknown as CelulaListRow[];
+      celulas.push(...pagina.map(rowToCelulaListItemDto));
+      if (pagina.length < tamanhoPagina) return celulas;
+    }
   }
 
   async findById(id: number): Promise<CelulaDetalheDto> {
@@ -112,6 +120,7 @@ export class CelulaRepository {
       local: string | null;
     },
     atualizadoPor: string,
+    anterior: VinculoGrupoCelula,
   ): Promise<Celula> {
     const payload = celulaToUpdatePayload(
       dados,
@@ -119,16 +128,24 @@ export class CelulaRepository {
       new Date().toISOString(),
     );
 
-    const { data, error } = await this.supabase
+    let query = this.supabase
       .from(TABLE)
       .update(payload)
       .eq("id", id)
-      .eq("deletado", false)
-      .select("*")
-      .maybeSingle();
+      .eq("deletado", false);
 
+    query = anterior.grupoId == null
+      ? query.is("grupo_id", null)
+      : query.eq("grupo_id", anterior.grupoId);
+    query = anterior.atualizadoEm == null
+      ? query.is("atualizado_em", null)
+      : query.eq("atualizado_em", anterior.atualizadoEm);
+
+    const { data, error } = await query.select("*").maybeSingle();
     if (error) throw new Error(mensagemErroBanco(error));
-    if (!data) throw new Error("Célula não encontrada");
+    if (!data) {
+      throw new Error("A célula foi alterada por outra pessoa. Atualize e tente novamente.");
+    }
 
     return rowToCelula(data as CelulaRow);
   }
@@ -138,8 +155,9 @@ export class CelulaRepository {
     novoStatus: StatusCelula,
     statusAtual: StatusCelula,
     atualizadoPor: string,
+    anterior?: VinculoGrupoCelula,
   ): Promise<Celula> {
-    const { data, error } = await this.supabase
+    let query = this.supabase
       .from(TABLE)
       .update({
         status: novoStatus,
@@ -149,10 +167,18 @@ export class CelulaRepository {
       })
       .eq("id", id)
       .eq("status", statusAtual)
-      .eq("deletado", false)
-      .select("*")
-      .maybeSingle();
+      .eq("deletado", false);
 
+    if (anterior) {
+      query = anterior.grupoId == null
+        ? query.is("grupo_id", null)
+        : query.eq("grupo_id", anterior.grupoId);
+      query = anterior.atualizadoEm == null
+        ? query.is("atualizado_em", null)
+        : query.eq("atualizado_em", anterior.atualizadoEm);
+    }
+
+    const { data, error } = await query.select("*").maybeSingle();
     if (error) throw new Error(mensagemErroBanco(error));
     if (!data) {
       throw new Error(
@@ -163,8 +189,12 @@ export class CelulaRepository {
     return rowToCelula(data as CelulaRow);
   }
 
-  async excluir(id: number, atualizadoPor: string): Promise<void> {
-    const { data, error } = await this.supabase
+  async excluir(
+    id: number,
+    atualizadoPor: string,
+    anterior?: VinculoGrupoCelula,
+  ): Promise<void> {
+    let query = this.supabase
       .from(TABLE)
       .update({
         deletado: true,
@@ -172,24 +202,76 @@ export class CelulaRepository {
         atualizado_por: atualizadoPor,
       })
       .eq("id", id)
-      .eq("deletado", false)
-      .select("id")
-      .maybeSingle();
+      .eq("deletado", false);
 
+    if (anterior) {
+      query = anterior.grupoId == null
+        ? query.is("grupo_id", null)
+        : query.eq("grupo_id", anterior.grupoId);
+      query = anterior.atualizadoEm == null
+        ? query.is("atualizado_em", null)
+        : query.eq("atualizado_em", anterior.atualizadoEm);
+    }
+
+    const { data, error } = await query.select("id").maybeSingle();
     if (error) throw new Error(mensagemErroBanco(error));
-    if (!data) throw new Error("Célula não encontrada");
+    if (!data) throw new Error("Célula não encontrada ou alterada por outra pessoa.");
   }
 
-  async findGrupos(): Promise<GrupoListItemDto[]> {
-    const { data, error } = await this.supabase
-      .from(GRUPOS_TABLE)
-      .select("id, nome, grupo_pai, tipo, deletado")
-      .eq("deletado", false)
-      .order("nome", { ascending: true });
+  async countByGrupo(grupoId: number): Promise<number> {
+    const { count, error } = await this.supabase
+      .from(TABLE)
+      .select("id", { count: "exact", head: true })
+      .eq("grupo_id", grupoId)
+      .eq("deletado", false);
 
     if (error) throw new Error(mensagemErroBanco(error));
+    if (count === null) throw new Error("Não foi possível contar as células do grupo.");
+    return count;
+  }
 
-    return ((data ?? []) as GrupoRow[]).map(rowToGrupoListItemDto);
+  async findVinculosGrupo(ids: number[]): Promise<VinculoGrupoCelula[]> {
+    if (ids.length === 0) return [];
+
+    const { data, error } = await this.supabase
+      .from(TABLE)
+      .select(CELULA_GRUPO_SELECT)
+      .eq("deletado", false)
+      .in("id", ids);
+
+    if (error) throw new Error(mensagemErroBanco(error));
+    return ((data ?? []) as CelulaGrupoRow[]).map(rowToVinculoGrupoCelula);
+  }
+
+  async updateGrupoEmLote(
+    anteriores: VinculoGrupoCelula[],
+    grupoId: number | null,
+    atualizadoPor: string,
+  ): Promise<VinculoGrupoCelula[]> {
+    if (anteriores.length === 0) return [];
+
+    // O filtro condiciona cada linha ao vínculo e à versão observados.
+    const filtros = anteriores.map((celula) => {
+      const grupo = celula.grupoId == null ? "is.null" : `eq.${celula.grupoId}`;
+      const versao = celula.atualizadoEm == null
+        ? "is.null"
+        : `eq.${celula.atualizadoEm}`;
+      return `and(id.eq.${celula.id},grupo_id.${grupo},atualizado_em.${versao})`;
+    });
+
+    const { data, error } = await this.supabase
+      .from(TABLE)
+      .update({
+        grupo_id: grupoId,
+        atualizado_por: atualizadoPor,
+        atualizado_em: new Date().toISOString(),
+      })
+      .eq("deletado", false)
+      .or(filtros.join(","))
+      .select(CELULA_GRUPO_SELECT);
+
+    if (error) throw new Error(mensagemErroBanco(error));
+    return ((data ?? []) as CelulaGrupoRow[]).map(rowToVinculoGrupoCelula);
   }
 
   async existeSolicitacaoEmAnalise(celulaId: number): Promise<boolean> {

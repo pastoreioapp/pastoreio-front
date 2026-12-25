@@ -3,13 +3,17 @@ import { isCategoriaCelula } from "../domain/categoria-celula";
 import { isDiaSemana } from "../domain/dia-semana";
 import { PapelCelula } from "../domain/papel-celula";
 import { parseStatusCelula, StatusCelula } from "../domain/status-celula";
-import { executarComCompensacao } from "@/shared/lib/compensacao";
 import type { CelulaRepository } from "../infra/celula.repository";
+import type { GrupoRepository } from "../infra/grupo.repository";
+import {
+  ErroVinculo,
+  executarComCompensacaoDeVinculos,
+  gravarEConferirVinculos,
+} from "./compensacao-vinculos";
 import type {
   CelulaDetalheDto,
   CelulaListItemDto,
   CreateCelulaDto,
-  GrupoListItemDto,
   UpdateCelulaDto,
 } from "./dtos";
 import type { MembrosCelulaService } from "./membros-celula.service";
@@ -21,8 +25,8 @@ function textoOpcional(valor: string | null | undefined): string | null {
 
 function grupoIdOpcional(valor: number | null | undefined): number | null {
   if (valor == null) return null;
-  if (!Number.isFinite(valor) || valor <= 0) {
-    throw new Error("Grupo inválido.");
+  if (!Number.isSafeInteger(valor) || valor <= 0) {
+    throw new ErroVinculo("Grupo inválido.");
   }
   return valor;
 }
@@ -31,6 +35,7 @@ export class CelulaService {
   constructor(
     private readonly repo: CelulaRepository,
     private readonly membrosCelulaService: MembrosCelulaService,
+    private readonly grupos: GrupoRepository,
   ) {}
 
   async list(): Promise<CelulaListItemDto[]> {
@@ -39,10 +44,6 @@ export class CelulaService {
 
   async get(id: number): Promise<CelulaDetalheDto> {
     return this.repo.findById(id);
-  }
-
-  async listGrupos(): Promise<GrupoListItemDto[]> {
-    return this.repo.findGrupos();
   }
 
   async create(dto: CreateCelulaDto, criadoPor: string): Promise<Celula> {
@@ -77,7 +78,7 @@ export class CelulaService {
     const now = new Date().toISOString();
     let celulaCriada: Celula | null = null;
 
-    await executarComCompensacao([
+    await executarComCompensacaoDeVinculos([
       {
         executar: async () => {
           celulaCriada = await this.repo.save({
@@ -98,43 +99,28 @@ export class CelulaService {
         },
         desfazer: async () => {
           if (celulaCriada) {
-            await this.repo.excluir(celulaCriada.id, criadoPor);
+            const vinculos = await this.membrosCelulaService.listTodosMembros(celulaCriada.id);
+            if (vinculos.length > 0) {
+              throw new Error("A célula criada ainda tem vínculos ativos.");
+            }
+            await this.repo.excluir(celulaCriada.id, criadoPor, celulaCriada);
           }
         },
       },
-      ...(liderMembroIds.length > 0
-        ? [
-            {
-              executar: async () => {
-                if (!celulaCriada) {
-                  throw new Error("Não foi possível criar a célula");
-                }
-                for (const liderMembroId of liderMembroIds) {
-                  await this.membrosCelulaService.vincularLider(
-                    celulaCriada.id,
-                    liderMembroId,
-                    criadoPor,
-                  );
-                }
-              },
-              desfazer: async () => {
-                if (!celulaCriada) return;
-                const membros =
-                  await this.membrosCelulaService.listTodosMembros(
-                    celulaCriada.id,
-                  );
-                for (const membro of membros) {
-                  if (membro.funcao === PapelCelula.LIDER_CELULA) {
-                    await this.membrosCelulaService.desvincular(
-                      membro.vinculoId,
-                      criadoPor,
-                    );
-                  }
-                }
-              },
-            },
-          ]
-        : []),
+      ...liderMembroIds.map((liderMembroId) => ({
+        executar: async () => {
+          if (!celulaCriada) throw new Error("Não foi possível criar a célula");
+          await this.membrosCelulaService.vincularLider(celulaCriada.id, liderMembroId, criadoPor);
+        },
+        desfazer: async () => {
+          if (!celulaCriada) return;
+          const membros = await this.membrosCelulaService.listTodosMembros(celulaCriada.id);
+          const vinculo = membros.find(
+            (membro) => membro.id === liderMembroId && membro.funcao === PapelCelula.LIDER_CELULA,
+          );
+          if (vinculo) await this.membrosCelulaService.desvincular(vinculo.vinculoId, criadoPor);
+        },
+      })),
       ...(statusPedido === StatusCelula.ATIVA
         ? [
             {
@@ -147,6 +133,7 @@ export class CelulaService {
                   StatusCelula.ATIVA,
                   StatusCelula.INATIVA,
                   criadoPor,
+                  celulaCriada,
                 );
               },
               desfazer: async () => {
@@ -156,12 +143,17 @@ export class CelulaService {
                     StatusCelula.INATIVA,
                     StatusCelula.ATIVA,
                     criadoPor,
+                    celulaCriada,
                   );
                 }
               },
             },
           ]
         : []),
+      {
+        executar: () => this.exigirGrupoDisponivel(dados.grupoId),
+        desfazer: async () => {},
+      },
     ]);
 
     if (!celulaCriada) {
@@ -176,9 +168,24 @@ export class CelulaService {
     dto: UpdateCelulaDto,
     atualizadoPor: string,
   ): Promise<Celula> {
-    await this.repo.findEntityById(id);
+    const anterior = await this.repo.findEntityById(id);
     const dados = await this.validarDados(dto);
-    return this.repo.update(id, dados, atualizadoPor);
+    if (
+      dados.grupoId === null &&
+      anterior.grupoId !== null &&
+      await this.grupos.findById(anterior.grupoId)
+    ) {
+      throw new ErroVinculo("Não é possível retirar o grupo da célula. Selecione outro grupo.");
+    }
+
+    return gravarEConferirVinculos(
+      () => this.repo.update(id, dados, atualizadoPor, anterior),
+      () => this.exigirGrupoDisponivel(dados.grupoId),
+      async (gravada) => {
+        await this.exigirGrupoDisponivel(anterior.grupoId);
+        await this.repo.update(id, anterior, atualizadoPor, gravada);
+      },
+    );
   }
 
   async alterarStatus(
@@ -277,12 +284,7 @@ export class CelulaService {
     }
 
     const grupoId = grupoIdOpcional(dto.grupoId);
-    if (grupoId != null) {
-      const grupos = await this.repo.findGrupos();
-      if (!grupos.some((grupo) => grupo.id === grupoId)) {
-        throw new Error("Grupo inválido.");
-      }
-    }
+    await this.exigirGrupoDisponivel(grupoId);
 
     return {
       nome,
@@ -292,6 +294,12 @@ export class CelulaService {
       horario: textoOpcional(dto.horario),
       local: textoOpcional(dto.local),
     };
+  }
+
+  private async exigirGrupoDisponivel(grupoId: number | null): Promise<void> {
+    if (grupoId !== null && !await this.grupos.findById(grupoId)) {
+      throw new ErroVinculo("O grupo não existe ou foi excluído.");
+    }
   }
 
   private idsLideresDoCadastro(dto: CreateCelulaDto): number[] {

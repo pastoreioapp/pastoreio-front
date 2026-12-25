@@ -27,6 +27,9 @@ actions/
 │   │                  # trocarLiderCelula, removerLiderCelula,
 │   │                  # desvincularMembroCelula, listCandidatosVinculo,
 │   │                  # listLideresElegiveis, ...
+│   ├── grupos/
+│   │   └── index.ts   # getEstruturaGrupos, listGrupos, createGrupo,
+│   │                  # updateGrupo, vincularCelulasAoGrupo, excluirGrupo
 │   └── multiplicacoes/
 │       └── index.ts   # listMultiplicacoesEmAnalise, aprovarMultiplicacao,
 │                      # rejeitarMultiplicacao
@@ -49,6 +52,7 @@ Cada feature tem **uma pasta** com um **`index.ts`** que exporta todas as action
 10. A Secretaria pode acrescentar um líder sem retirar os atuais, substituir um líder específico e remover um líder se restar outro ou a célula estiver inativa.
 11. As actions em `secretaria/multiplicacoes` obtêm o usuário com `getUser()`, chamam `AutorizacaoService.exigirPerfil` com `SECRETARIA_ROLES` e só então o service. Conta de líder é recusada ao listar, aprovar ou rejeitar.
 12. O envio e a exclusão em `actions/multiplicacao` chamam `AutorizacaoService.exigirLiderancaCelula` e recusam multiplicação de outra célula. A finalização pelo líder (`finalizarMultiplicacao`) deixou de existir. A proposta indica um ou mais líderes entre os participantes.
+13. Todas as actions em `secretaria/grupos` validam `getUser()` e `AutorizacaoService.exigirPerfil` com `SECRETARIA_ROLES` antes do service. As mutações devolvem um `ResultadoMutacaoVinculoDto`: trate `success: false` e mostre `error`, incluindo o aviso `OPERACAO_INCOMPLETA`, após o qual a estrutura deve ser recarregada. O mesmo contrato está disponível em `createCelulaComResultado` e `updateCelulaComResultado`; as actions antigas de célula mantêm seu contrato temporariamente.
 
 ## Template
 

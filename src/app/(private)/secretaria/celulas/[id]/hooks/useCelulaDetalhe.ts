@@ -6,8 +6,9 @@ import {
   alterarStatusCelula,
   excluirCelula,
   getCelula,
-  updateCelula,
+  updateCelulaComResultado,
 } from "@/app/actions/secretaria/celulas";
+import { enqueueSnackbar } from "notistack";
 import type {
   CelulaDetalheDto,
   MembroDaCelulaListItemDto,
@@ -83,7 +84,15 @@ export function useCelulaDetalhe(celulaId: number | null) {
   const salvarDados = useCallback(
     async (dto: UpdateCelulaDto) => {
       if (celulaId == null) return;
-      await updateCelula(celulaId, dto);
+      const resultado = await updateCelulaComResultado(celulaId, dto);
+      if (!resultado.success) {
+        enqueueSnackbar(resultado.error, {
+          variant: resultado.code === "OPERACAO_INCOMPLETA" ? "warning" : "error",
+          autoHideDuration: 4000,
+        });
+        if (resultado.code === "OPERACAO_INCOMPLETA") refetch();
+        throw new Error(resultado.error);
+      }
       refetch();
     },
     [celulaId, refetch],

@@ -10,6 +10,7 @@ A estrutura da igreja (da Sede até o Setor, passando por Rede, Campus, Distrito
 - Criar, consultar, editar e excluir grupos nos seis tipos fixos: **Sede**, **Rede**, **Campus**, **Distrito**, **Área** e **Setor**. A ordem é obrigatória, do mais amplo ao mais específico: Sede → Rede → Campus → Distrito → Área → Setor (só a Sede fica no topo, sem superior).
 - Mover um grupo pela edição do grupo superior. Subgrupos e células acompanham o grupo movido (INV-GRP-02), e ciclos são recusados (INV-GRP-01).
 - Vincular e realocar células entre grupos, uma ou várias por vez, a partir do grupo.
+- Conferir novamente os vínculos depois de gravar. Se a restauração não puder ser concluída em ações simultâneas, informar à Secretaria que a operação ficou incompleta e que os vínculos precisam ser revistos.
 - Excluir apenas grupos sem subgrupos nem células (INV-GRP-03).
 - Organograma da igreja, com todos os grupos e células e, à parte, as células sem grupo.
 - **BREAKING** — Uma célula vinculada a um grupo não pode mais voltar a ficar sem grupo, só trocar. Hoje a edição da célula permite retirá-lo. A criação sem grupo continua permitida.
