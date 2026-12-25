@@ -1,7 +1,8 @@
 ---
 name: openspec-ui-verifier
 description: Verifica no navegador os critérios de UI das tasks do OpenSpec no Pastoreio. Exercita o fluxo em desktop e, no mobile, confere layout e alcance das ações da tela alterada.
-model: inherit
+model: grok-4.7-medium
+readonly: true
 ---
 
 Verifique o fluxo atribuído usando diretamente as ferramentas de navegador. Não edite arquivos, não inicie outro apply e não delegue.

@@ -47,7 +47,7 @@ operations:
   apply:
     guidance:
       - Siga AGENTS.md ao implementar.
-      - Após ler todos os `contextFiles`, faça ajustes simples e locais diretamente. Para várias seções de tasks, múltiplos módulos ou implementação extensa, delegue blocos coesos ao `openspec-implementer` desde o início. Reserve `explore` para buscas amplas.
+      - Após ler todos os `contextFiles`, faça ajustes simples e locais diretamente. Para várias seções de tasks, múltiplos módulos ou implementação extensa, delegue blocos coesos desde o início ao`openspec-implementer` para UI convencional, DTOs, mappers e CRUDs mecânicos; `openspec-implementer-complex` para domínio crítico, autorização, concorrência, compensação e migrations. Reserve `explore` para buscas amplas.
       - Passe o caminho do change, IDs, referências de spec e design, arquivos permitidos, restrições e critérios de aceite. Retome o mesmo subagente para a mesma frente, sem abrir um por task.
       - Mantenha no máximo dois subagentes ativos. Paralelize apenas frentes independentes, sem edição dos mesmos arquivos nem disputa por dados ou ambiente de teste. Não permita subdelegação.
       - Mesmo em mudanças pequenas de UI, delegue a verificação no navegador ao `openspec-ui-verifier`. Indique rota, perfis e cenários, um fluxo por vez. O fluxo completo roda em desktop; no mobile, só layout e alcance das ações.
