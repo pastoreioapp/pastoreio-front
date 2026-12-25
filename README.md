@@ -43,19 +43,6 @@ Estas contas foram criadas para exercitar os perfis no ambiente de desenvolvimen
 | Líder | `lider@gmail.com` | `lider123` |
 | Administrador da Igreja | `admin@gmail.com` | `admin123` |
 
-A gestão de células da Secretaria depende do schema atual do banco. Os arquivos desta entrega estão em `migrations/`:
-
-- `migrations/diagnostico_celulas_secretaria.sql` — só consultas. Lista conflitos que precisam ser corrigidos por pessoas antes da migration.
-- `migrations/gerenciamento_celulas_secretaria.sql` — cria o status da célula, renomeia `rede` para `categoria`, acrescenta o motivo da rejeição da multiplicação e os índices de exclusividade.
-
-Rode o diagnóstico, corrija os conflitos e só então aplique a migration. Em um banco que ainda não recebeu essa migration, as telas `/secretaria/celulas` e `/secretaria/multiplicacoes` não conseguem operar com o schema novo. O que ainda impede a publicação está em `docs/baseline/pendencias.md`.
-
-### Gestão de grupos
-
-Secretaria e Administrador da Igreja podem abrir `/secretaria/grupos` para gerenciar a hierarquia Sede → Rede → Campus → Distrito → Área → Setor, vincular células em lote e consultar o organograma. Uma célula ainda pode ser criada sem grupo; após o vínculo com um grupo ativo, pode trocar de grupo, mas não ficar sem grupo.
-
-Esta entrega não exige migration de estrutura. Antes de publicar, execute `migrations/diagnostico_grupos_secretaria.sql` no banco de destino e resolva os conflitos manualmente. A validação do aplicativo não substitui as policies de acesso no banco.
-
 ---
 
 ## Como o projeto está organizado

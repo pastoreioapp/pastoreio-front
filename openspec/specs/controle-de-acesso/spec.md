@@ -66,7 +66,7 @@ A recuperação de senha MUST ocorrer por e-mail, mesmo para quem entra por tele
 O sistema MUST permitir o acesso a uma área quando pelo menos um perfil da conta a autorizar, inclusive no acesso direto.
 
 - Somente líder e auxiliar têm acesso à Central da célula, Membros, Organograma, Encontros e Multiplicação.
-- Somente Secretaria e Administrador da Igreja têm acesso à gestão de células e à deliberação das multiplicações, em todas as células.
+- Somente Secretaria e Administrador da Igreja têm acesso à gestão de células, à gestão de grupos, com o organograma da igreja, e à deliberação das multiplicações, em todas as células e grupos.
 - O perfil Membro, isoladamente, não concede essas permissões.
 
 #### Scenario: Permissões acumuladas
@@ -74,7 +74,7 @@ O sistema MUST permitir o acesso a uma área quando pelo menos um perfil da cont
 - **THEN** o perfil Secretaria autoriza a consulta, independentemente da ordem dos perfis.
 
 #### Scenario: Liderança sem permissão administrativa
-- **WHEN** um líder ou auxiliar sem perfil Secretaria nem Administrador da Igreja tenta acessar a gestão de células
+- **WHEN** um líder ou auxiliar sem perfil Secretaria nem Administrador da Igreja tenta acessar a gestão de células ou de grupos
 - **THEN** o sistema recusa o acesso.
 
 #### Scenario: Secretaria sem perfil de liderança
@@ -107,11 +107,15 @@ O sistema MUST definir a tela inicial da sessão conforme os perfis da conta.
 
 ### Requirement: [Perfis] Verificação nas operações da Secretaria
 
-O sistema MUST conferir `[Perfis] Permissões por perfil` em cada consulta e alteração da gestão de células e da deliberação de multiplicações, inclusive em operações diretas.
+O sistema MUST conferir `[Perfis] Permissões por perfil` em cada consulta e alteração da gestão de células, da gestão de grupos e da deliberação de multiplicações, inclusive em operações diretas.
 
 #### Scenario: Operação sem permissão
 - **WHEN** uma pessoa apenas com o perfil Líder aciona diretamente a transferência de um membro
 - **THEN** o sistema recusa a operação e nenhum vínculo muda.
+
+#### Scenario: Movimentação de grupo sem permissão
+- **WHEN** uma pessoa apenas com o perfil Líder aciona diretamente a movimentação de um grupo
+- **THEN** o sistema recusa a operação e a hierarquia não muda.
 
 ### Requirement: [Sessão] Célula da sessão
 
