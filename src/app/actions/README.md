@@ -30,9 +30,12 @@ actions/
 │   ├── grupos/
 │   │   └── index.ts   # getEstruturaGrupos, listGrupos, createGrupo,
 │   │                  # updateGrupo, vincularCelulasAoGrupo, excluirGrupo
-│   └── multiplicacoes/
-│       └── index.ts   # listMultiplicacoesEmAnalise, aprovarMultiplicacao,
-│                      # rejeitarMultiplicacao
+│   ├── multiplicacoes/
+│   │   └── index.ts   # listMultiplicacoesEmAnalise, aprovarMultiplicacao,
+│   │                  # rejeitarMultiplicacao
+│   └── usuarios/
+│       └── index.ts   # listUsuarios, getUsuario, createUsuario, updateUsuario,
+│                      # updatePapeisUsuario, inativarUsuario, reativarUsuario
 └── README.md
 ```
 
@@ -53,6 +56,8 @@ Cada feature tem **uma pasta** com um **`index.ts`** que exporta todas as action
 11. As actions em `secretaria/multiplicacoes` obtêm o usuário com `getUser()`, chamam `AutorizacaoService.exigirPerfil` com `SECRETARIA_ROLES` e só então o service. Conta de líder é recusada ao listar, aprovar ou rejeitar.
 12. O envio e a exclusão em `actions/multiplicacao` chamam `AutorizacaoService.exigirLiderancaCelula` e recusam multiplicação de outra célula. A finalização pelo líder (`finalizarMultiplicacao`) deixou de existir. A proposta indica um ou mais líderes entre os participantes.
 13. Todas as actions em `secretaria/grupos` validam `getUser()` e `AutorizacaoService.exigirPerfil` com `SECRETARIA_ROLES` antes do service. As mutações devolvem um `ResultadoMutacaoVinculoDto`: trate `success: false` e mostre `error`, incluindo o aviso `OPERACAO_INCOMPLETA`, após o qual a estrutura deve ser recarregada. O mesmo contrato está disponível em `createCelulaComResultado` e `updateCelulaComResultado`; as actions antigas de célula mantêm seu contrato temporariamente.
+
+14. Todas as actions em `secretaria/usuarios` validam `getUser()` e `AutorizacaoService.exigirPerfil` com `SECRETARIA_ROLES` antes de montar o service, e passam o `user.id` autenticado para as regras de continuidade. Só depois disso criam o client administrativo (`@/shared/supabase/admin`, chave `SUPABASE_SERVICE_ROLE_KEY`, somente servidor), usado para as contas da Auth e para `user_profiles`. Conta de líder é recusada em consultas e alterações.
 
 ## Template
 

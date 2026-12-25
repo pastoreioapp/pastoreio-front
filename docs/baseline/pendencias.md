@@ -6,7 +6,7 @@ Três palavras se repetem e precisam ficar claras:
 - **Papel na célula** é a função da pessoa dentro de uma célula: líder, auxiliar, membro ou visitante.
 - **Célula da sessão** é a célula que o sistema associa à pessoa depois do login. As telas da célula usam esse dado para carregar pessoas, encontros e indicadores.
 
-Líder e auxiliar já abrem Central da célula, Membros, Organograma, Encontros e Multiplicação. Secretaria e Administrador da Igreja já abrem a gestão de células em `/secretaria/celulas` e as solicitações de multiplicação em `/secretaria/multiplicacoes`. Esses acessos já foram ajustados e não entram nesta lista.
+Líder e auxiliar já abrem Central da célula, Membros, Organograma, Encontros e Multiplicação. Secretaria e Administrador da Igreja já abrem a gestão de células em `/secretaria/celulas`, a gestão de usuários em `/secretaria/usuarios` e as solicitações de multiplicação em `/secretaria/multiplicacoes`. Esses acessos já foram ajustados e não entram nesta lista.
 
 A gestão de células passou a ser da Secretaria: criar, editar, ativar, inativar e excluir célula; trocar líder; alterar papel; vincular pessoa já cadastrada; transferir membro. A multiplicação é planejada e enviada pelo líder; a Secretaria aprova ou rejeita com motivo. A aprovação cria a célula de destino e move as pessoas escolhidas. O líder não finaliza mais a multiplicação. Em Membros, o líder da célula deixa de aparecer na lista. As operações da Secretaria conferem o perfil no servidor. As operações de Membros e de Multiplicação do líder conferem a liderança da célula da sessão.
 
@@ -34,13 +34,21 @@ Estes pontos impedem ou condicionam a publicação da gestão de células. Sem e
 
 **Decisão de produto:** o responsável decidiu seguir com o change agora. A restrição de acesso por linha em `user_profiles` fica como pendência antes da publicação.
 
-### Concessão de perfil continua fora do aplicativo
+### Concessão de perfil administrativo continua fora do aplicativo
 
-**O que acontece hoje:** o aplicativo só grava o perfil Membro no cadastro. Não existe tela para conceder Secretaria ou Administrador da Igreja. Neste ambiente de desenvolvimento já existem contas com esses perfis, entre elas a Secretaria de teste.
+**O que acontece hoje:** a Secretaria e o Administrador da Igreja cadastram contas e atribuem os papéis Secretaria, Líder de Célula, Auxiliar e Membro em `/secretaria/usuarios`. O cadastro da Secretaria não cria cadastro de membro e não aplica Membro por omissão. O autocadastro público continua gravando Membro. Administrador da Igreja e Administrador do Sistema não são atribuídos nem revogados nessa tela.
 
-**O que falta:** em cada ambiente publicado, atribuir o perfil Secretaria ou Administrador da Igreja a pelo menos uma conta, diretamente no banco.
+**O que falta:** em cada ambiente publicado, manter ao menos uma conta ativa com Administrador da Igreja ou Secretaria. A primeira conta gestora ainda precisa nascer fora da tela, se o ambiente ainda não tiver nenhuma.
 
-**Decisão de produto:** a concessão de perfil fica fora deste aplicativo. Virar líder de uma célula não concede o perfil Líder à conta.
+**Decisão de produto:** a concessão dos quatro papéis atribuíveis passou a existir na Secretaria. Administrador da Igreja e Administrador do Sistema continuam fora dessa gestão. Virar líder de uma célula não concede o perfil Líder à conta, e o inverso também não altera o vínculo na célula.
+
+### Migration de status da conta em outros bancos
+
+**O que acontece hoje:** o banco hospedado usado nesta entrega já recebeu `migrations/08-gerenciamento_usuarios_secretaria.sql`, com a coluna `user_profiles.ativo`. Conta inativa não inicia sessão.
+
+**O que falta:** em qualquer outro banco, rodar `migrations/diagnostico_usuarios_secretaria.sql`, corrigir contas ativas sem papel se o diagnóstico apontar, configurar `SUPABASE_SERVICE_ROLE_KEY` só no servidor e só então aplicar a migration.
+
+**Decisão de produto:** a chave de serviço não entra em variável `NEXT_PUBLIC_`. A recusa da conta inativa vale na montagem da sessão.
 
 ## Já decidido e ainda não feito
 
@@ -238,7 +246,7 @@ Estas escolhas ainda não foram respondidas. Sem elas, o time pode programar a t
 
 **Quem manda no acesso: perfil, papel na célula, ou os dois.** O menu segue o perfil de acesso. A célula da sessão segue o vínculo de liderança. Os dois podem divergir. Nas operações deste change, a Secretaria confere o perfil e a liderança confere o vínculo da célula da sessão. Ainda falta dizer qual fonte vale para as demais áreas e para o carregamento dos dados da célula.
 
-**Como o perfil de liderança passa a existir.** O aplicativo só grava Membro. Trocar o líder de uma célula não concede o perfil Líder à conta. Ainda falta dizer se líder e auxiliar recebem perfil neste sistema, em outro lugar, ou a partir do papel na célula.
+**Como o perfil de liderança passa a existir.** A Secretaria já atribui Líder de Célula e Auxiliar na gestão de usuários. Trocar o líder de uma célula continua sem conceder o perfil Líder à conta, e atribuir o perfil não cria vínculo na célula. Ainda falta dizer se o papel na célula deve passar a conceder o perfil automaticamente.
 
 **O que o membro vê da própria célula.** Já está decidido que membro e auxiliar possuem célula. Ainda falta dizer quais telas o membro abre e quais dados ele consulta.
 

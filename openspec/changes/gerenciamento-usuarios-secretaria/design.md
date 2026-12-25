@@ -13,6 +13,13 @@ Motivação e escopo em `proposal.md`; comportamento em `specs/`. Estado atual q
 - O levantamento de 24/12/2026 mostrou que a própria conta consegue alterar `user_profiles.profile`. Essa restrição continua pendente.
 - Não há suíte de testes automatizados.
 
+**Diagnóstico do ambiente (25/12/2026), task 1.1:**
+
+- `user_profiles` tem as colunas `id`, `user_id`, `profile` (`TEXT[]`, padrão `{MEMBRO}`), `criado_em` e `atualizado_em`. A coluna `ativo` ainda não existe.
+- Há 27 contas em `auth.users` e 27 linhas em `user_profiles`. Nenhuma conta está sem perfil, nenhum `profile` está vazio e nenhuma linha de perfil está órfã.
+- Papéis atuais, em quantidade de contas: `MEMBRO` 21, `SECRETARIA` 2, `LIDER_CELULA` 2, `AUXILIAR_CELULA` 2, `ADMINISTRADOR_IGREJA` 1. Não há `ADMINISTRADOR_SISTEMA`.
+- `.env.local` passou a ter `SUPABASE_SERVICE_ROLE_KEY`, sem prefixo `NEXT_PUBLIC_`. A listagem administrativa de `auth.users` com essa chave devolveu HTTP 200 e 27 contas, o mesmo total da consulta SQL. A mesma chamada com a chave anônima devolveu HTTP 403.
+
 ## Goals / Non-Goals
 
 **Goals:**
