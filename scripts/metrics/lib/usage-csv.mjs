@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { parseUtcDate } from "./timezone.mjs";
 
 /**
  * Parse uma linha CSV simples (aspas e vírgulas).
@@ -30,10 +31,18 @@ export function parseCsvLine(line) {
 }
 
 function parseCost(costStr) {
-  if (!costStr) return 0;
-  const cleaned = String(costStr).replace(/[^0-9.,-]/g, "").replace(",", ".");
+  const raw = String(costStr ?? "").trim();
+  if (!raw) return { billedUsd: 0, included: false, raw };
+  if (/^included$/i.test(raw)) {
+    return { billedUsd: 0, included: true, raw };
+  }
+  const cleaned = raw.replace(/[^0-9.,-]/g, "").replace(",", ".");
   const n = Number.parseFloat(cleaned);
-  return Number.isFinite(n) ? n : 0;
+  return {
+    billedUsd: Number.isFinite(n) ? n : 0,
+    included: false,
+    raw,
+  };
 }
 
 function parseTokens(tokStr) {
@@ -43,19 +52,17 @@ function parseTokens(tokStr) {
   return Number.isFinite(n) ? n : 0;
 }
 
-/**
- * @param {string} dateStr
- * @returns {number | null}
- */
 export function parseUsageDate(dateStr) {
-  if (!dateStr) return null;
-  const ms = Date.parse(dateStr);
-  return Number.isFinite(ms) ? ms : null;
+  return parseUtcDate(dateStr);
+}
+
+function col(headerFields, name, fallback = -1) {
+  const idx = headerFields.indexOf(name);
+  return idx >= 0 ? idx : fallback;
 }
 
 /**
  * @param {string} filePath
- * @returns {{ rows: import('./usage-attribution.mjs').UsageRow[]; format: string; headers: string[] }}
  */
 export function parseCursorUsageCsv(filePath) {
   let text = fs.readFileSync(filePath, "utf8");
@@ -66,34 +73,16 @@ export function parseCursorUsageCsv(filePath) {
   }
 
   const headerFields = parseCsvLine(lines[0]).map((h) => h.trim());
-  const hasKind = headerFields.includes("Kind");
-  const columnCount = headerFields.length;
-
-  let dateIdx;
-  let modelIdx;
-  let totalIdx;
-  let costIdx;
-
-  if (hasKind && columnCount >= 11) {
-    dateIdx = headerFields.indexOf("Date");
-    modelIdx = headerFields.indexOf("Model");
-    totalIdx = headerFields.indexOf("Total Tokens");
-    costIdx = headerFields.indexOf("Cost");
-  } else if (hasKind) {
-    dateIdx = 0;
-    modelIdx = 2;
-    totalIdx = headerFields.indexOf("Total Tokens");
-    costIdx = headerFields.indexOf("Cost");
-  } else {
-    dateIdx = headerFields.indexOf("Date");
-    modelIdx = headerFields.indexOf("Model");
-    totalIdx = headerFields.indexOf("Total Tokens");
-    costIdx = headerFields.indexOf("Cost");
-    if (dateIdx < 0) {
-      dateIdx = 0;
-      modelIdx = 1;
-    }
-  }
+  const dateIdx = col(headerFields, "Date", 0);
+  const modelIdx = col(headerFields, "Model");
+  const totalIdx = col(headerFields, "Total Tokens");
+  const costIdx = col(headerFields, "Cost");
+  const kindIdx = col(headerFields, "Kind");
+  const cloudIdx = col(headerFields, "Cloud Agent ID");
+  const inputCwIdx = col(headerFields, "Input (w/ Cache Write)");
+  const inputNoCwIdx = col(headerFields, "Input (w/o Cache Write)");
+  const cacheReadIdx = col(headerFields, "Cache Read");
+  const outputIdx = col(headerFields, "Output Tokens");
 
   if (dateIdx < 0 || modelIdx < 0 || totalIdx < 0 || costIdx < 0) {
     throw new Error(
@@ -101,20 +90,27 @@ export function parseCursorUsageCsv(filePath) {
     );
   }
 
-  const format =
-    hasKind && columnCount >= 11 ? "v3" : hasKind ? "v2" : "v1";
+  const hasKind = headerFields.includes("Kind");
+  const format = hasKind && headerFields.length >= 11 ? "v3" : hasKind ? "v2" : "v1";
 
-  /** @type {import('./usage-attribution.mjs').UsageRow[]} */
   const rows = [];
   for (let i = 1; i < lines.length; i++) {
     const cols = parseCsvLine(lines[i]);
     const dateMs = parseUsageDate(cols[dateIdx]?.trim());
     if (dateMs == null) continue;
+    const cost = parseCost(cols[costIdx]);
     rows.push({
       dateMs,
       model: (cols[modelIdx] ?? "").trim(),
+      kind: kindIdx >= 0 ? (cols[kindIdx] ?? "").trim() : "",
+      cloudAgentId: cloudIdx >= 0 ? (cols[cloudIdx] ?? "").trim() : "",
+      inputCacheWrite: inputCwIdx >= 0 ? parseTokens(cols[inputCwIdx]) : 0,
+      inputNoCacheWrite: inputNoCwIdx >= 0 ? parseTokens(cols[inputNoCwIdx]) : 0,
+      cacheRead: cacheReadIdx >= 0 ? parseTokens(cols[cacheReadIdx]) : 0,
+      outputTokens: outputIdx >= 0 ? parseTokens(cols[outputIdx]) : 0,
       totalTokens: parseTokens(cols[totalIdx]),
-      costUsd: parseCost(cols[costIdx]),
+      costUsd: cost.billedUsd,
+      costIncluded: cost.included,
     });
   }
 

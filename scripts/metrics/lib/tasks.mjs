@@ -90,6 +90,23 @@ export function listActiveChangeSlugs() {
     .map((d) => d.name);
 }
 
+/**
+ * Slugs ativos e arquivados (sem prefixo de data).
+ * @returns {string[]}
+ */
+export function listKnownChangeSlugs() {
+  const slugs = new Set(listActiveChangeSlugs());
+  const archiveRoot = path.join(REPO_ROOT, "openspec", "changes", "archive");
+  if (!fs.existsSync(archiveRoot)) return [...slugs];
+
+  for (const d of fs.readdirSync(archiveRoot, { withFileTypes: true })) {
+    if (!d.isDirectory()) continue;
+    const dated = d.name.match(/^\d{4}-\d{2}-\d{2}-(.+)$/);
+    slugs.add(dated ? dated[1] : d.name);
+  }
+  return [...slugs];
+}
+
 export function readTasksForChange(changeSlug) {
   const root = resolveChangeRoot(changeSlug);
   if (!root) return null;

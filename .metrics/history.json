@@ -1,0 +1,25 @@
+[
+  {
+    "changeSlug": "gerenciamento-celulas-secretaria",
+    "generatedAt": "2026-12-25T13:35:33.499Z",
+    "tasks": "40/40",
+    "executionMs": 0,
+    "costUsd": null,
+    "tokens": null,
+    "compactions": 0,
+    "subagentStarts": 0,
+    "usageQuality": "none"
+  },
+  {
+    "changeSlug": "gerenciamento-grupos-secretaria",
+    "generatedAt": "2026-12-25T18:05:43.881Z",
+    "tasks": "18/18",
+    "executionMs": 3201180,
+    "costUsd": 0,
+    "listPriceUsd": 22.4808449,
+    "tokens": 39527970,
+    "compactions": 0,
+    "subagentStarts": 0,
+    "usageQuality": "csv-all-rows"
+  }
+]

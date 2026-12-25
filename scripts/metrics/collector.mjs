@@ -3,8 +3,7 @@ import { detectApplyTurn } from "./lib/apply-detect.mjs";
 import { modelParamsToRecord } from "./lib/model-params.mjs";
 import {
   appendTurnEvent,
-  clearActiveApplyTurn,
-  getActiveApplyTurn,
+  getConversationApply,
   setActiveApplyTurn,
 } from "./lib/storage.mjs";
 import { readTasksForChange } from "./lib/tasks.mjs";
@@ -25,6 +24,13 @@ function hookOutput(payload) {
   }
 }
 
+function taskSnapshot(change) {
+  const tasks = readTasksForChange(change);
+  return tasks
+    ? { total: tasks.total, done: tasks.done, doneIds: tasks.doneIds }
+    : null;
+}
+
 /**
  * @param {Record<string, unknown>} payload
  */
@@ -34,35 +40,39 @@ function handleBeforeSubmitPrompt(payload) {
   const prompt = String(payload.prompt ?? "");
 
   const detection = detectApplyTurn(prompt);
-  if (!detection.isApply || !detection.change) {
-    clearActiveApplyTurn(conversationId, generationId);
-    return;
+  const previous = getConversationApply(conversationId);
+
+  let change = null;
+  let reason = detection.reason;
+  if (detection.isApply && detection.change) {
+    change = detection.change;
+  } else if (previous?.change) {
+    change = previous.change;
+    reason = "conversation-continue";
   }
 
-  const tasks = readTasksForChange(detection.change);
-  const taskSnapshot = tasks
-    ? { total: tasks.total, done: tasks.done, doneIds: tasks.doneIds }
-    : null;
+  if (!change) return;
 
+  const snapshot = taskSnapshot(change);
   setActiveApplyTurn(conversationId, {
     generationId,
-    change: detection.change,
-    detectionReason: detection.reason,
+    change,
+    detectionReason: reason,
     startedAt: new Date().toISOString(),
     model: payload.model ?? null,
     modelId: payload.model_id ?? null,
     modelParams: modelParamsToRecord(payload.model_params),
-    tasksAtStart: taskSnapshot,
+    tasksAtStart: snapshot,
   });
 
   appendTurnEvent(conversationId, generationId, {
     kind: "turn_start",
-    change: detection.change,
-    detectionReason: detection.reason,
+    change,
+    detectionReason: reason,
     model: payload.model ?? null,
     modelId: payload.model_id ?? null,
     modelParams: modelParamsToRecord(payload.model_params),
-    tasksAtStart: taskSnapshot,
+    tasksAtStart: snapshot,
   });
 }
 
@@ -74,18 +84,15 @@ function resolveApplyContext(payload) {
   const generationId = String(payload.generation_id ?? "");
   const parentId = String(payload.parent_conversation_id ?? "");
 
-  let active = getActiveApplyTurn(conversationId, generationId);
+  let active = getConversationApply(conversationId);
   let logConversationId = conversationId;
   if (!active && parentId) {
-    active = getActiveApplyTurn(parentId, generationId);
+    active = getConversationApply(parentId);
     if (active) logConversationId = parentId;
   }
   return { active, logConversationId, generationId };
 }
 
-/**
- * @param {Record<string, unknown>} payload
- */
 function handleSubagentStart(payload) {
   const { active, logConversationId, generationId } =
     resolveApplyContext(payload);
@@ -101,9 +108,6 @@ function handleSubagentStart(payload) {
   });
 }
 
-/**
- * @param {Record<string, unknown>} payload
- */
 function handleSubagentStop(payload) {
   const { active, logConversationId, generationId } =
     resolveApplyContext(payload);
@@ -120,13 +124,10 @@ function handleSubagentStop(payload) {
   });
 }
 
-/**
- * @param {Record<string, unknown>} payload
- */
 function handlePreCompact(payload) {
   const conversationId = String(payload.conversation_id ?? "");
   const generationId = String(payload.generation_id ?? "");
-  const active = getActiveApplyTurn(conversationId, generationId);
+  const active = getConversationApply(conversationId);
   if (!active) return;
 
   appendTurnEvent(conversationId, generationId, {
@@ -142,34 +143,21 @@ function handlePreCompact(payload) {
   });
 }
 
-/**
- * @param {Record<string, unknown>} payload
- */
 function handleStop(payload) {
   const conversationId = String(payload.conversation_id ?? "");
   const generationId = String(payload.generation_id ?? "");
-  const active = getActiveApplyTurn(conversationId, generationId);
+  const active = getConversationApply(conversationId);
   if (!active) return;
-
-  const tasks = readTasksForChange(active.change);
-  const taskSnapshot = tasks
-    ? { total: tasks.total, done: tasks.done, doneIds: tasks.doneIds }
-    : null;
 
   appendTurnEvent(conversationId, generationId, {
     kind: "turn_end",
     change: active.change,
     status: payload.status ?? "completed",
     loopCount: payload.loop_count ?? 0,
-    tasksAtEnd: taskSnapshot,
+    tasksAtEnd: taskSnapshot(active.change),
   });
-
-  clearActiveApplyTurn(conversationId, generationId);
 }
 
-/**
- * @param {Record<string, unknown>} payload
- */
 function dispatch(payload) {
   const event = payload.hook_event_name;
   try {

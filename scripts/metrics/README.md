@@ -11,6 +11,9 @@ npm run metrics -- gerenciamento-celulas-secretaria
 # Incluir CSV exportado em https://cursor.com/dashboard/usage
 npm run metrics -- meu-change --csv C:\Users\...\usage.csv
 
+# Sem hooks: atribuir todas as linhas do CSV a este change
+npm run metrics -- meu-change --csv C:\Users\...\usage.csv --all-rows
+
 # Histórico consolidado
 npm run metrics:history
 
@@ -28,7 +31,7 @@ Retomada de apply sem comando explícito no prompt (quando há mais de um change
 
 Arquivo [`.cursor/hooks.json`](../../.cursor/hooks.json) chama `scripts/metrics/collector.mjs` nos eventos:
 
-- `beforeSubmitPrompt` — inicia turno só em apply (`/opsx:apply`, `openspec apply`, etc.)
+- `beforeSubmitPrompt` — inicia turno em apply (`/openspec-apply-change`, `/opsx:apply`, `openspec apply`, skill anexada) e continua o mesmo change nos prompts seguintes da conversa
 - `subagentStart` / `subagentStop` — orquestração
 - `preCompact` — compactações do agente principal
 - `stop` — encerra o turno
@@ -47,6 +50,9 @@ Dados em `/.metrics/` (ignorado pelo Git).
 ## Limitações
 
 - O CSV do Cursor **não** traz `conversation_id`; custo/tokens são **estimativa** por intervalo UTC + modelos observados.
+- Os horários do CSV vêm em **UTC** (`...Z`), 3 horas à frente do horário de Brasília. O relatório converte para o fuso local.
+- Quando `Cost` vem `Included`, o cobrado adicional é US$ 0; o relatório estima o **valor de uso pela tabela** de preços.
+- Sem arquivos em `.metrics/turns/`, o CSV ainda pode ser somado (`--all-rows` ou ausência de intervalo de hooks).
 - Conversas simultâneas no mesmo período podem distorcer a atribuição.
 - Tokens de contexto (`preCompact`) ≠ tokens faturados.
 - `subagentStop` pode não trazer `subagent_id`; inícios e términos são contados separadamente.

@@ -51,8 +51,16 @@ export function writeActiveTurns(map) {
 export function getActiveApplyTurn(conversationId, generationId) {
   const map = readActiveTurns();
   const entry = map[conversationId];
-  if (!entry || entry.generationId !== generationId) return null;
+  if (!entry) return null;
+  if (generationId && entry.generationId && entry.generationId !== generationId) {
+    return { ...entry, generationId };
+  }
   return entry;
+}
+
+export function getConversationApply(conversationId) {
+  const map = readActiveTurns();
+  return map[conversationId] ?? null;
 }
 
 export function setActiveApplyTurn(conversationId, entry) {
@@ -64,7 +72,7 @@ export function setActiveApplyTurn(conversationId, entry) {
 export function clearActiveApplyTurn(conversationId, generationId) {
   const map = readActiveTurns();
   const entry = map[conversationId];
-  if (entry && entry.generationId === generationId) {
+  if (entry && (!generationId || entry.generationId === generationId)) {
     delete map[conversationId];
     writeActiveTurns(map);
   }

@@ -7,7 +7,7 @@ import {
 
 function printUsage() {
   console.error(`Uso:
-  node scripts/metrics/run.mjs <change-slug> [--csv <arquivo.csv>]
+  node scripts/metrics/run.mjs <change-slug> [--csv <arquivo.csv>] [--all-rows]
   node scripts/metrics/run.mjs history`);
 }
 
@@ -24,12 +24,15 @@ if (args[0] === "history") {
 
 const changeSlug = args[0];
 let csvPath;
+let allRows = false;
 for (let i = 1; i < args.length; i++) {
   if (args[i] === "--csv" && args[i + 1]) {
     csvPath = args[i + 1];
     i++;
+  } else if (args[i] === "--all-rows") {
+    allRows = true;
   }
 }
 
-const summary = buildChangeReport(changeSlug, { csvPath });
+const summary = buildChangeReport(changeSlug, { csvPath, allRows });
 console.log(formatReportText(summary));
