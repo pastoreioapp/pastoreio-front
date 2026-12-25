@@ -341,7 +341,14 @@ Regras:
 * Use `.single()` quando o resultado **deve** existir (insert/update com `.select()`).
 * Aplique `soft delete` com `.eq("deletado", false)` nas listagens.
 
-### 6.3 Autenticação
+### 6.3 Migrations
+
+* Arquivos em `migrations/` contêm **apenas alteração de estrutura** das tabelas (`CREATE`, `ALTER`, `DROP`, índices, constraints, comentários de schema).
+* **Não** coloque `INSERT`, `UPDATE`, `DELETE` nem outras correções de dados na migration.
+* Correções que exijam essas operações são feitas **manualmente**, fora da migration, depois de um diagnóstico e antes de publicar quando o schema novo depender desses dados.
+* Consultas de diagnóstico podem ficar em arquivo separado, só com `SELECT`.
+
+### 6.4 Autenticação
 
 * Use `supabase.auth.getUser()` (validação server-side) - **nunca** `getSession()` (pode ser spoofada via localStorage).
 * Para auditoria (`criado_por`, `atualizado_por`), obtenha o `user.id` na Server Action e passe como parâmetro ao service.

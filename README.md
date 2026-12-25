@@ -41,13 +41,7 @@ Estas contas foram criadas para exercitar os perfis no ambiente de desenvolvimen
 | Auxiliar | `auxiliar@gmail.com` | `auxiliar` |
 | Secretaria | `secretaria@gmail.com` | `secretaria` |
 | Líder | `lider@gmail.com` | `lider123` |
-
-A gestão de células da Secretaria depende do schema atual do banco. Os arquivos desta entrega estão em `migrations/`:
-
-- `migrations/diagnostico_celulas_secretaria.sql` — só consultas. Lista conflitos que precisam ser corrigidos por pessoas antes da migration.
-- `migrations/gerenciamento_celulas_secretaria.sql` — cria o status da célula, renomeia `rede` para `categoria`, acrescenta o motivo da rejeição da multiplicação e os índices de exclusividade.
-
-Rode o diagnóstico, corrija os conflitos e só então aplique a migration. Em um banco que ainda não recebeu essa migration, as telas `/secretaria/celulas` e `/secretaria/multiplicacoes` não conseguem operar com o schema novo. O que ainda impede a publicação está em `docs/baseline/pendencias.md`.
+| Administrador da Igreja | `admin@gmail.com` | `admin123` |
 
 ---
 
@@ -75,10 +69,12 @@ Aqui ficam as **páginas** (uma pasta = uma rota) e as **Server Actions** (funç
 |------|------------|
 | `app/(private)/...` | Páginas que exigem login (dashboard, membros, encontros, etc.) |
 | `app/(private)/secretaria/celulas` | Gestão de células da Secretaria e do Administrador da Igreja |
+| `app/(private)/secretaria/grupos` | Estrutura de grupos, realocação de células e organograma da igreja |
 | `app/(private)/secretaria/multiplicacoes` | Deliberação das solicitações de multiplicação |
 | `app/(public)/...` | Páginas públicas (login, registro, recuperar senha) |
 | `app/actions/` | Server Actions: funções que o frontend chama para listar/criar/editar/excluir dados |
 | `app/actions/secretaria/celulas` | Operações de célula da Secretaria (criar, editar, status, exclusão, liderança, transferência) |
+| `app/actions/secretaria/grupos` | Estrutura, opções de grupo (`listGrupos`), criação, edição, exclusão e vínculo em lote |
 | `app/actions/secretaria/multiplicacoes` | Listar, aprovar e rejeitar multiplicação |
 | `app/api/` | Rotas HTTP (ex.: callback de login do Google) |
 

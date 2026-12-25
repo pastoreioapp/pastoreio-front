@@ -5,6 +5,7 @@ import {
   IconCalendarEvent,
   IconTrendingUp,
   IconUsersGroup,
+  IconHierarchy,
   IconGitPullRequest,
 } from "@tabler/icons-react";
 import {
@@ -44,6 +45,7 @@ const MENU_ITEM_ICONS: Record<AppRoutePath, MenuIconType> = {
   "/encontros": IconCalendarEvent,
   "/multiplicacao": IconTrendingUp,
   "/secretaria/celulas": IconUsersGroup,
+  "/secretaria/grupos": IconHierarchy,
   "/secretaria/multiplicacoes": IconGitPullRequest,
 };
 
@@ -65,6 +67,7 @@ const MENU_SECTIONS: {
     title: "Secretaria",
     items: [
       { href: "/secretaria/celulas", label: "Gerenciar células", description: "Consulte e cadastre células" },
+      { href: "/secretaria/grupos", label: "Gerenciar grupos", description: "Estrutura hierárquica e organograma" },
       { href: "/secretaria/multiplicacoes", label: "Solicitações", description: "Aprove ou rejeite multiplicações" },
     ],
   },

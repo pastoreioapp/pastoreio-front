@@ -1,11 +1,9 @@
 import type {
   CelulaDetalheDto,
   CelulaListItemDto,
-  GrupoListItemDto,
   LiderCelulaDto,
 } from "../application/dtos";
 import type { Celula } from "../domain/celula";
-import type { Grupo } from "../domain/grupo";
 import { PapelCelula } from "../domain/papel-celula";
 import {
   ativaFromStatus,
@@ -13,11 +11,12 @@ import {
   StatusCelula,
 } from "../domain/status-celula";
 import type {
+  CelulaGrupoRow,
   CelulaInsertPayload,
   CelulaListRow,
   CelulaRow,
   CelulaUpdatePayload,
-  GrupoRow,
+  VinculoGrupoCelula,
 } from "./celula.types";
 
 function getVinculosAtivos(row: CelulaListRow) {
@@ -63,6 +62,7 @@ export function rowToCelulaListItemDto(row: CelulaListRow): CelulaListItemDto {
   return {
     id: Number(row.id),
     nome: String(row.nome),
+    grupoId: row.grupo_id != null ? Number(row.grupo_id) : null,
     liderNome: nomesDosLideres(lideres),
     lideres,
     categoria: row.categoria != null ? String(row.categoria) : null,
@@ -137,7 +137,6 @@ export function rowToCelulaDetalheDto(row: CelulaListRow): CelulaDetalheDto {
   return {
     ...listItem,
     liderMembroId: listItem.lideres[0]?.membroId ?? null,
-    grupoId: row.grupo_id != null ? Number(row.grupo_id) : null,
     grupoNome: grupo?.nome != null ? String(grupo.nome) : null,
     diaSemana: row.dia_semana != null ? String(row.dia_semana) : null,
     horario: row.horario != null ? String(row.horario) : null,
@@ -145,19 +144,10 @@ export function rowToCelulaDetalheDto(row: CelulaListRow): CelulaDetalheDto {
   };
 }
 
-export function rowToGrupo(row: GrupoRow): Grupo {
+export function rowToVinculoGrupoCelula(row: CelulaGrupoRow): VinculoGrupoCelula {
   return {
     id: Number(row.id),
-    nome: String(row.nome),
-    grupoPai: row.grupo_pai != null ? Number(row.grupo_pai) : null,
-    tipo: row.tipo != null ? String(row.tipo) : null,
-    deletado: Boolean(row.deletado),
-  };
-}
-
-export function rowToGrupoListItemDto(row: GrupoRow): GrupoListItemDto {
-  return {
-    id: Number(row.id),
-    nome: String(row.nome),
+    grupoId: row.grupo_id != null ? Number(row.grupo_id) : null,
+    atualizadoEm: row.atualizado_em,
   };
 }

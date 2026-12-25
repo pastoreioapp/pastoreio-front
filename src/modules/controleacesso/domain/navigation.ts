@@ -7,6 +7,7 @@ export type AppRoutePath =
   | "/encontros"
   | "/multiplicacao"
   | "/secretaria/celulas"
+  | "/secretaria/grupos"
   | "/secretaria/multiplicacoes";
 
 export interface RouteAccessConfig {
@@ -49,6 +50,11 @@ export const APP_ROUTE_ACCESS: RouteAccessConfig[] = [
   {
     title: "Células",
     href: "/secretaria/celulas",
+    allowedRoles: SECRETARIA_ROLES,
+  },
+  {
+    title: "Gerenciar grupos",
+    href: "/secretaria/grupos",
     allowedRoles: SECRETARIA_ROLES,
   },
   {

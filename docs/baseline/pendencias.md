@@ -270,7 +270,7 @@ Estas escolhas ainda não foram respondidas. Sem elas, o time pode programar a t
 
 **Metas.** Ainda falta dizer quem cadastra meta e quem atualiza o valor alcançado.
 
-**Grupos.** Ainda falta dizer se a hierarquia de grupos entra no produto. A gestão de células já escolhe um grupo entre os já registrados. Criar, editar ou hierarquizar grupos ficou para outro change.
+**Evoluções da gestão de grupos.** A hierarquia fixa já é gerenciada pela Secretaria e pelo Administrador da Igreja. Ficaram fora desta entrega: responsáveis por grupo e seus perfis, metas, tipos configuráveis, movimentação pelo organograma, histórico e restauração de grupos excluídos. As policies de acesso no banco continuam na pendência de proteção de dados.
 
 **Acompanhamento pastoral.** Ainda falta dizer quem registra, em qual tela e com quais campos.
 

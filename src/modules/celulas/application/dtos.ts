@@ -1,5 +1,6 @@
 import type { PapelCelula } from "../domain/papel-celula";
 import type { StatusCelula } from "../domain/status-celula";
+import type { TipoGrupo } from "../domain/tipo-grupo";
 
 export interface MembroDaCelulaListItemDto {
   id: number;
@@ -31,10 +32,13 @@ export interface LiderCelulaDto {
 export interface CelulaListItemDto {
   id: number;
   nome: string;
+  grupoId: number | null;
   liderNome: string | null;
   lideres: LiderCelulaDto[];
   categoria: string | null;
   status: StatusCelula;
+  /** Preenchido na estrutura de grupos para exibição na UI. */
+  statusRotulo?: string;
   totalMembros: number;
 }
 
@@ -78,7 +82,57 @@ export interface UpdateCelulaDto {
 export interface GrupoListItemDto {
   id: number;
   nome: string;
+  tipo: TipoGrupo;
+  tipoRotulo: string;
+  grupoPai: number | null;
+  caminho: string;
 }
+
+export interface GrupoEstruturaDto {
+  id: number;
+  nome: string;
+  tipo: TipoGrupo;
+  tipoRotulo: string;
+  permiteSubgrupo: boolean;
+  grupoPai: number | null;
+  subgrupos: GrupoEstruturaDto[];
+  celulas: CelulaListItemDto[];
+}
+
+export interface TipoGrupoCatalogoItemDto {
+  tipo: TipoGrupo;
+  rotulo: string;
+  superiorImediato: TipoGrupo | null;
+  superiorRotulo: string | null;
+}
+
+export interface GruposApresentacaoDto {
+  catalogoTiposGrupo: TipoGrupoCatalogoItemDto[];
+  tipoGrupoTopo: TipoGrupo;
+  tipoGrupoMaisEspecifico: TipoGrupo;
+}
+
+export interface EstruturaGruposDto {
+  sedes: GrupoEstruturaDto[];
+  celulasSemGrupo: CelulaListItemDto[];
+  apresentacao: GruposApresentacaoDto;
+}
+
+export interface CreateGrupoDto {
+  nome: string;
+  tipo: TipoGrupo;
+  grupoPai: number | null;
+}
+
+export interface UpdateGrupoDto {
+  nome: string;
+  tipo: TipoGrupo;
+  grupoPai: number | null;
+}
+
+export type ResultadoMutacaoVinculoDto<T = null> =
+  | { success: true; data: T }
+  | { success: false; code: "RECUSADA" | "OPERACAO_INCOMPLETA"; error: string };
 
 export interface VinculoCelulaResumoDto {
   celulaId: number;
