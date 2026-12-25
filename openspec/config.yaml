@@ -39,15 +39,23 @@ rules:
     - Se o schema mudar, descreva o SQL em migrations/ e o impacto nos dados existentes.
   tasks:
     - Ordene as tasks como Domain → Application → Infra → Adapter → UI, quando essas camadas existirem.
-    - Em task de UI, a verificação inclui o fluxo no navegador em desktop e mobile.
+    - Agrupe tasks por entrega verificável. Quando um bloco depender de outro, indique os IDs das tasks que precisam estar prontas.
+    - Em task de UI, a verificação exercita o fluxo no navegador em desktop. No mobile, confere layout e alcance das ações da tela alterada, sem repetir o fluxo.
     - Em task sem teste automatizado, a verificação é lint, comportamento observável ou artefato entregue.
 
 operations:
   apply:
     guidance:
       - Siga AGENTS.md ao implementar.
+      - Após ler todos os `contextFiles`, faça ajustes simples e locais diretamente. Para várias seções de tasks, múltiplos módulos ou implementação extensa, delegue blocos coesos ao `openspec-implementer` desde o início. Reserve `explore` para buscas amplas.
+      - Passe o caminho do change, IDs, referências de spec e design, arquivos permitidos, restrições e critérios de aceite. Retome o mesmo subagente para a mesma frente, sem abrir um por task.
+      - Mantenha no máximo dois subagentes ativos. Paralelize apenas frentes independentes, sem edição dos mesmos arquivos nem disputa por dados ou ambiente de teste. Não permita subdelegação.
+      - Mesmo em mudanças pequenas de UI, delegue a verificação no navegador ao `openspec-ui-verifier`. Indique rota, perfis e cenários, um fluxo por vez. O fluxo completo roda em desktop; no mobile, só layout e alcance das ações.
+      - Se faltar um perfil do projeto, passe as instruções de `.cursor/agents/<nome>.md` ao equivalente disponível (`generalPurpose` ou `browser-use`). Sem suporte a subagentes, execute diretamente com os mesmos critérios.
+      - Peça resumos por ID. Só consulte logs ou capturas para esclarecer dúvidas, investigar falhas ou atender a um pedido explícito.
+      - Só o agente principal integra e atualiza `tasks.md`. Revise o diff da task e confira as evidências de todos os critérios antes de marcá-la. Em caso de ambiguidade, falha ou bloqueio, pause sem marcar.
+      - Confirme o progresso no OpenSpec após cada marcação. Nessas consultas, filtre a saída repetida, preservando estado, progresso, tasks em foco, novas instruções, avisos e erros.
       - Rode npm run lint antes de marcar a última task como concluída.
-      - Em mudança de UI, exercite o fluxo no navegador antes de concluir.
   archive:
     guidance:
       - Após o arquivamento, revise as specs consolidadas em openspec/specs/ afetadas pelo change. Confira os subcontextos e reordene os requisitos por subcontexto e depois por nome em pt-BR, sem índices nem sumários.
