@@ -41,6 +41,7 @@ Estas contas foram criadas para exercitar os perfis no ambiente de desenvolvimen
 | Auxiliar | `auxiliar@gmail.com` | `auxiliar` |
 | Secretaria | `secretaria@gmail.com` | `secretaria` |
 | Líder | `lider@gmail.com` | `lider123` |
+| Administrador da Igreja | `admin@gmail.com` | `admin123` |
 
 A gestão de células da Secretaria depende do schema atual do banco. Os arquivos desta entrega estão em `migrations/`:
 
