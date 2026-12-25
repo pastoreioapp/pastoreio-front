@@ -17,6 +17,16 @@ export function somenteDigitos(valor: string): string {
   return valor.replace(/\D/g, "");
 }
 
+/** Dígitos no padrão gravado na Auth (código do país 55 sem o +). */
+export function digitosTelefoneAuth(valor: string): string {
+  const digitos = somenteDigitos(valor);
+  if (digitos.length === 10 || digitos.length === 11) {
+    return `55${digitos}`;
+  }
+
+  return digitos;
+}
+
 export function normalizarEmail(valor: string): string {
   const email = valor.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

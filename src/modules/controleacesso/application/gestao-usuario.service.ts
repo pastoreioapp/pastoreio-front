@@ -171,6 +171,7 @@ export class GestaoUsuarioService {
 
     const conta = await this.carregarConta(contaId);
     const alteracoes = montarAlteracoes(conta, dto);
+    await this.exigirContatoDisponivel(conta.id, alteracoes);
     const atualizada =
       Object.keys(alteracoes).length > 0
         ? await this.contaAuthRepository.update(conta.id, alteracoes)
@@ -279,6 +280,31 @@ export class GestaoUsuarioService {
       { ...acesso, ativo: true },
       solicitanteId,
     );
+  }
+
+  /**
+   * A API administrativa de update devolve erro genérico em telefone ou e-mail
+   * duplicado; a checagem antecipada garante mensagem clara para a Secretaria.
+   */
+  private async exigirContatoDisponivel(
+    contaId: string,
+    alteracoes: AlteracaoContaAuth,
+  ): Promise<void> {
+    if (alteracoes.email) {
+      const outra = await this.contaAuthRepository.findByEmail(alteracoes.email);
+      if (outra && outra.id !== contaId) {
+        throw new Error("Já existe uma conta com este e-mail.");
+      }
+    }
+
+    if (alteracoes.telefone) {
+      const outra = await this.contaAuthRepository.findByTelefone(
+        alteracoes.telefone,
+      );
+      if (outra && outra.id !== contaId) {
+        throw new Error("Já existe uma conta com este telefone.");
+      }
+    }
   }
 
   /** Um token ainda válido não permite que conta inativa opere a gestão. */

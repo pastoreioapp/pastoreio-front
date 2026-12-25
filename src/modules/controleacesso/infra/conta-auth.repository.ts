@@ -1,5 +1,5 @@
 import type { AuthError, SupabaseClient } from "@supabase/supabase-js";
-import type { ContaAuth } from "../domain/conta-usuario";
+import { digitosTelefoneAuth, type ContaAuth } from "../domain/conta-usuario";
 import { toAtributosConta, toContaAuth } from "./conta-auth.mapper";
 import type { AlteracaoContaAuth, NovaContaAuth } from "./conta-auth.types";
 
@@ -54,6 +54,51 @@ export class ContaAuthRepository {
     }
 
     return data.user ? toContaAuth(data.user) : null;
+  }
+
+  async findByEmail(email: string): Promise<ContaAuth | null> {
+    const alvo = email.trim().toLowerCase();
+
+    for (let page = 1; ; page += 1) {
+      const { data, error } = await this.supabase.auth.admin.listUsers({
+        page,
+        perPage: TAMANHO_PAGINA,
+      });
+
+      if (error) throw toErroConta(error);
+      if (data.users.length === 0) return null;
+
+      for (const user of data.users) {
+        const userEmail = user.email?.trim().toLowerCase();
+        if (userEmail && userEmail === alvo) {
+          return toContaAuth(user);
+        }
+      }
+
+      if (data.users.length < TAMANHO_PAGINA) return null;
+    }
+  }
+
+  async findByTelefone(telefone: string): Promise<ContaAuth | null> {
+    const alvo = digitosTelefoneAuth(telefone);
+
+    for (let page = 1; ; page += 1) {
+      const { data, error } = await this.supabase.auth.admin.listUsers({
+        page,
+        perPage: TAMANHO_PAGINA,
+      });
+
+      if (error) throw toErroConta(error);
+      if (data.users.length === 0) return null;
+
+      for (const user of data.users) {
+        if (user.phone && digitosTelefoneAuth(user.phone) === alvo) {
+          return toContaAuth(user);
+        }
+      }
+
+      if (data.users.length < TAMANHO_PAGINA) return null;
+    }
   }
 
   async create(dados: NovaContaAuth): Promise<ContaAuth> {
