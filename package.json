@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "metrics": "node scripts/metrics/run.mjs",
+    "metrics:history": "node scripts/metrics/run.mjs history",
+    "metrics:test": "node --test scripts/metrics/**/*.test.mjs"
   },
   "dependencies": {
     "@date-io/dayjs": "^3.2.0",

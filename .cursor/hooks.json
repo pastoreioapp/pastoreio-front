@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeSubmitPrompt": [
+      {
+        "command": "node scripts/metrics/collector.mjs",
+        "timeout": 5
+      }
+    ],
+    "subagentStart": [
+      {
+        "command": "node scripts/metrics/collector.mjs",
+        "timeout": 5
+      }
+    ],
+    "subagentStop": [
+      {
+        "command": "node scripts/metrics/collector.mjs",
+        "timeout": 5
+      }
+    ],
+    "preCompact": [
+      {
+        "command": "node scripts/metrics/collector.mjs",
+        "timeout": 5
+      }
+    ],
+    "stop": [
+      {
+        "command": "node scripts/metrics/collector.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}
