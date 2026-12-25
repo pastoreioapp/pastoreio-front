@@ -21,7 +21,12 @@ Se você for focar em **telas e componentes**, vai trabalhar principalmente em `
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=sua-anon-key
+SUPABASE_SERVICE_ROLE_KEY=sua-service-role-key
 ```
+
+A chave de serviço fica só no servidor. Não use o prefixo `NEXT_PUBLIC_` nela. Sem essa variável, a gestão de usuários da Secretaria não lista nem cria contas.
+
+Antes de publicar, rode o diagnóstico `migrations/diagnostico_usuarios_secretaria.sql` e aplique `migrations/08-gerenciamento_usuarios_secretaria.sql`, que acrescenta `user_profiles.ativo`. A migration só altera estrutura.
 
 2. Instale as dependências e rode o servidor:
 
@@ -71,11 +76,13 @@ Aqui ficam as **páginas** (uma pasta = uma rota) e as **Server Actions** (funç
 | `app/(private)/secretaria/celulas` | Gestão de células da Secretaria e do Administrador da Igreja |
 | `app/(private)/secretaria/grupos` | Estrutura de grupos, realocação de células e organograma da igreja |
 | `app/(private)/secretaria/multiplicacoes` | Deliberação das solicitações de multiplicação |
+| `app/(private)/secretaria/usuarios` | Gestão de contas, papéis e status de acesso |
 | `app/(public)/...` | Páginas públicas (login, registro, recuperar senha) |
 | `app/actions/` | Server Actions: funções que o frontend chama para listar/criar/editar/excluir dados |
 | `app/actions/secretaria/celulas` | Operações de célula da Secretaria (criar, editar, status, exclusão, liderança, transferência) |
 | `app/actions/secretaria/grupos` | Estrutura, opções de grupo (`listGrupos`), criação, edição, exclusão e vínculo em lote |
 | `app/actions/secretaria/multiplicacoes` | Listar, aprovar e rejeitar multiplicação |
+| `app/actions/secretaria/usuarios` | Listar, cadastrar, atualizar, atribuir papéis, inativar e reativar contas |
 | `app/api/` | Rotas HTTP (ex.: callback de login do Google) |
 
 As URLs antigas `/celulas` e `/celulas/:id` redirecionam para `/secretaria/celulas` e `/secretaria/celulas/:id`. O líder não gerencia células: ele usa Central, Membros, Organograma, Encontros e Multiplicação da própria célula.
@@ -118,7 +125,7 @@ Dentro de cada módulo:
 
 ### 4. `shared/` — Código compartilhado
 
-Aqui fica o que **várias partes** do projeto usam, por exemplo o cliente do Supabase (browser e servidor): `shared/supabase/client.ts` e `shared/supabase/server.ts`. Não colocamos aqui lógica de negócio, só infraestrutura compartilhada.
+Aqui fica o que **várias partes** do projeto usam, por exemplo o cliente do Supabase (browser e servidor): `shared/supabase/client.ts` e `shared/supabase/server.ts`. O cliente administrativo em `shared/supabase/admin.ts` usa a chave de serviço só no servidor. Não colocamos aqui lógica de negócio, só infraestrutura compartilhada.
 
 ---
 

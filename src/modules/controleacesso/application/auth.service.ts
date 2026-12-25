@@ -54,6 +54,13 @@ export async function mapSupabaseUserToLoggedUser(
     const userProfileRepository = new UserProfileRepository(supabase);
     const usuarioRepository = new UsuarioRepository(supabase);
 
+    // Antes de findOrCreateProfiles: conta inativa sem papel não recebe Membro.
+    const acesso = await userProfileRepository.findAcesso(user.id);
+    if (acesso && !acesso.ativo) {
+        await signOutUser(supabase);
+        return null;
+    }
+
     const profiles = await userProfileRepository.findOrCreateProfiles(user.id);
     const membroData = await usuarioRepository.findByUserId(user.id);
 
