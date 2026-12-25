@@ -21,5 +21,17 @@
     "compactions": 0,
     "subagentStarts": 0,
     "usageQuality": "csv-all-rows"
+  },
+  {
+    "changeSlug": "gerenciamento-usuarios-secretaria",
+    "generatedAt": "2026-12-25T19:31:13.001Z",
+    "tasks": "15/15",
+    "executionMs": 1582528,
+    "costUsd": 0,
+    "listPriceUsd": 47.5002518,
+    "tokens": 46023743,
+    "compactions": 2,
+    "subagentStarts": 3,
+    "usageQuality": "csv-all-rows"
   }
 ]
