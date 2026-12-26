@@ -134,6 +134,10 @@ Ainda restam consultas e gravações que usam o identificador enviado pela tela,
 
 O levantamento de 24/12/2026, pela Data API, mostrou leitura anônima de `celulas`, `multiplicacao`, `multiplicacao_membros`, `grupos` e `user_profiles`. Com sessão de uma conta comum, houve leitura de `membros_celula` e gravação em `celulas`, `membros_celula` e `multiplicacao`. O acesso direto às tabelas não passa pelas Server Actions. Os índices de exclusividade da migration seguram duplicidade de vínculo. Perfil, liderança obrigatória e status continuam dependendo das regras do banco.
 
+As tabelas `trajetoria`, `grupos_trajetoria` e `passos` continuam **sem RLS** no ambiente consultado (mesmo risco que `grupos`): uma conta autenticada pode alterar a estrutura pela Data API sem passar por `actions/secretaria/trajetoria`. `membros_passos` tem RLS com policies permissivas para contas autenticadas. Este change reforça o recorte no aplicativo, mas não cria policies no banco.
+
+O banco também mantém colunas que **não aparecem nas migrations** deste repositório: `passos.curso_id` e, em `membros_passos`, auditoria e `deletado`. O código atual não depende delas; alinhar migrations e schema fica como trabalho futuro.
+
 **O que falta:** deixar explícito se a proteção vigente está no aplicativo, no banco, ou nos dois, e completar o que ainda não protege os dados. A conta também não pode continuar alterando o próprio `profile`.
 
 **Decisão de produto:** este change não define nem corrige as policies de acesso por linha. A restrição em `user_profiles` ficou como pendência antes da publicação. Ainda falta definir se as demais regras do ambiente entram nesta entrega.
@@ -209,22 +213,6 @@ O levantamento de 24/12/2026, pela Data API, mostrou leitura anônima de `celula
 **O que falta:** falha de carga precisa impedir o salvamento da aba Cursos, ou avisar a pessoa. Gravar uma lista vazia nesse caso precisa deixar de acontecer.
 
 **Decisão de produto:** o comportamento atual é um risco de perda de inscrição. A correção pode seguir sem nova regra de produto, desde que salvar não apague inscrição por falha de leitura.
-
-### Trajetória de reserva no formulário
-
-**O que acontece hoje:** a ficha, sem trajetória ativa, informa que nenhuma trajetória ativa foi encontrada. O formulário, no mesmo caso, mostra fases fixas: Pastoreio 1, Pastoreio 2, Discipulado e Líder de Célula. Marcar esses itens e salvar não grava passos, porque eles não têm identificador de passo. Na edição, se a trajetória da pessoa não carregar, o salvamento segue sem alterar os passos já gravados.
-
-**O que falta:** consulta e edição precisam mostrar a mesma trajetória. Falha de carga precisa ser visível. As fases fixas precisam gravar passos de verdade ou deixar de aparecer.
-
-**Decisão de produto:** ainda falta definir o que o formulário deve mostrar quando não houver trajetória ativa com grupos.
-
-### Sequência das fases da trajetória só na tela
-
-**O que acontece hoje:** o formulário só deixa marcar a fase seguinte depois que a fase anterior está completa. O servidor grava os passos enviados sem conferir essa sequência. A ficha só consulta o progresso.
-
-**O que falta:** se a sequência for regra de negócio, o servidor também precisa recusar passo de fase ainda bloqueada.
-
-**Decisão de produto:** ainda falta definir se concluir a fase anterior é obrigatório.
 
 ### Data da aula de curso no calendário da ficha
 

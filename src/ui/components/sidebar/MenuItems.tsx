@@ -8,6 +8,7 @@ import {
   IconHierarchy,
   IconGitPullRequest,
   IconUserCog,
+  IconRoute,
 } from "@tabler/icons-react";
 import {
   APP_ROUTE_ACCESS,
@@ -48,6 +49,7 @@ const MENU_ITEM_ICONS: Record<AppRoutePath, MenuIconType> = {
   "/secretaria/celulas": IconUsersGroup,
   "/secretaria/usuarios": IconUserCog,
   "/secretaria/grupos": IconHierarchy,
+  "/secretaria/trajetoria": IconRoute,
   "/secretaria/multiplicacoes": IconGitPullRequest,
 };
 
@@ -71,6 +73,7 @@ const MENU_SECTIONS: {
       { href: "/secretaria/celulas", label: "Gerenciar células", description: "Consulte e cadastre células" },
       { href: "/secretaria/usuarios", label: "Gerenciar usuários", description: "Contas, papéis e acesso ao sistema" },
       { href: "/secretaria/grupos", label: "Gerenciar grupos", description: "Estrutura hierárquica e organograma" },
+      { href: "/secretaria/trajetoria", label: "Gerenciar trajetória", description: "Fases e passos da trajetória da igreja" },
       { href: "/secretaria/multiplicacoes", label: "Solicitações", description: "Aprove ou rejeite multiplicações" },
     ],
   },

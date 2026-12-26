@@ -28,6 +28,8 @@ A chave de serviço fica só no servidor. Não use o prefixo `NEXT_PUBLIC_` nela
 
 Antes de publicar, rode o diagnóstico `migrations/diagnostico_usuarios_secretaria.sql` e aplique `migrations/08-gerenciamento_usuarios_secretaria.sql`, que acrescenta `user_profiles.ativo`. A migration só altera estrutura.
 
+Para a gestão da trajetória pastoral, rode `migrations/diagnostico_trajetoria_secretaria.sql` e aplique `migrations/09-gerenciamento_trajetoria_secretaria.sql` (índice de trajetória ativa única e `NOT NULL` em `ordem` e `trajetoria_id`). Publique o app só depois do bloco que protege as conclusões (`registrarAlteracoes` no formulário de membro).
+
 2. Instale as dependências e rode o servidor:
 
 ```bash
@@ -75,12 +77,14 @@ Aqui ficam as **páginas** (uma pasta = uma rota) e as **Server Actions** (funç
 | `app/(private)/...` | Páginas que exigem login (dashboard, membros, encontros, etc.) |
 | `app/(private)/secretaria/celulas` | Gestão de células da Secretaria e do Administrador da Igreja |
 | `app/(private)/secretaria/grupos` | Estrutura de grupos, realocação de células e organograma da igreja |
+| `app/(private)/secretaria/trajetoria` | Gestão de fases e passos da trajetória pastoral (Secretaria e Administrador da Igreja) |
 | `app/(private)/secretaria/multiplicacoes` | Deliberação das solicitações de multiplicação |
 | `app/(private)/secretaria/usuarios` | Gestão de contas, papéis e status de acesso |
 | `app/(public)/...` | Páginas públicas (login, registro, recuperar senha) |
 | `app/actions/` | Server Actions: funções que o frontend chama para listar/criar/editar/excluir dados |
 | `app/actions/secretaria/celulas` | Operações de célula da Secretaria (criar, editar, status, exclusão, liderança, transferência) |
 | `app/actions/secretaria/grupos` | Estrutura, opções de grupo (`listGrupos`), criação, edição, exclusão e vínculo em lote |
+| `app/actions/secretaria/trajetoria` | Estrutura da trajetória, CRUD de fases e passos, reordenação e contagem de conclusões (`ResultadoTrajetoriaDto`) |
 | `app/actions/secretaria/multiplicacoes` | Listar, aprovar e rejeitar multiplicação |
 | `app/actions/secretaria/usuarios` | Listar, cadastrar, atualizar, atribuir papéis, inativar e reativar contas |
 | `app/api/` | Rotas HTTP (ex.: callback de login do Google) |
@@ -109,6 +113,7 @@ Cada **módulo** é uma área do sistema. Dentro dele a lógica é organizada em
 | Módulo | O que é |
 |--------|--------|
 | **secretaria** | Cadastro da pessoa (dados, trajetória e cursos no formulário de membro) |
+| **trajetoria** | Estrutura da trajetória (`estrutura-trajetoria`), progresso do membro (`TrajetoriaService`) e gestão Secretaria (`GestaoTrajetoriaService`) |
 | **controleacesso** | Login, logout, perfis, autorização e dados do usuário logado |
 | **celulas** | Célula, vínculos, papéis, encontros e indicadores da célula |
 | **multiplicacao** | Planejamento, envio e deliberação da multiplicação |

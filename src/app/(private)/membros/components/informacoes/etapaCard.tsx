@@ -11,7 +11,7 @@ function AnelProgresso({
     concluida,
 }: {
     valor: number;
-    etapa: number;
+    etapa: number | null;
     concluida: boolean;
 }) {
     const theme = useTheme();
@@ -70,12 +70,11 @@ export function EtapaCard({
     etapa,
     titulo,
     itens,
-    exibirEtapa = true,
 }: {
-    etapa: number;
+    /** Número da fase; `null` em "Sem fase". */
+    etapa: number | null;
     titulo: string;
     itens: { label: string; concluido: boolean }[];
-    exibirEtapa?: boolean;
 }) {
     const theme = useTheme();
     const totalConcluidos = itens.filter((item) => item.concluido).length;
@@ -98,9 +97,7 @@ export function EtapaCard({
                 transition: "border-color 0.3s, background-color 0.3s",
             }}
         >
-            {exibirEtapa && (
-                <AnelProgresso valor={progresso} etapa={etapa} concluida={isConcluida} />
-            )}
+            <AnelProgresso valor={progresso} etapa={etapa} concluida={isConcluida} />
 
             <Typography
                 sx={{

@@ -14,11 +14,7 @@ import Tab from "@mui/material/Tab";
 import { TabContext, TabList, TabPanel } from "@mui/lab";
 import { Dados } from "./components/dados";
 import { Cursos } from "./components/cursos";
-import {
-    Trajetoria,
-    calculateState,
-    initialFases,
-} from "./components/trajetoria";
+import { Trajetoria, type TrajetoriaFase } from "./components/trajetoria";
 import { createMembroFromUI, updateMembroFromUI } from "@/app/actions/membros";
 import {
     getTrajetoriaAtivaParaCadastro,
@@ -30,7 +26,10 @@ import {
 } from "@/app/actions/cursos";
 import type { CursoCadastro } from "./components/cursos";
 import type { MembroDaCelulaListItemDto } from "@/modules/celulas/application/dtos";
-import type { TrajetoriaDoMembroDto } from "@/modules/trajetoria/application/dtos";
+import type {
+    AlteracoesTrajetoriaDto,
+    TrajetoriaDoMembroDto,
+} from "@/modules/trajetoria/application/dtos";
 import type {
     CursoDoMembroDto,
     TurmaParaCadastroDto,
@@ -38,6 +37,7 @@ import type {
 import { PapelCelula } from "@/modules/celulas/domain/papel-celula";
 import { parseStatusTurma, StatusTurma } from "@/modules/cursos/domain/status-turma";
 import { ModalHeader } from "@/ui/components/modal/ModalHeader";
+import { ErrorBox } from "@/ui/components/feedback/ErrorBox";
 import { theme } from "@/ui/utils/theme";
 
 interface RegisterMembroProps {
@@ -90,9 +90,23 @@ const initialPayload: MembroPayload = {
     },
 };
 
-function fasesFromTrajetoria(trajetoria: TrajetoriaDoMembroDto) {
+type TrajetoriaCadastro =
+    | { status: "carregando" }
+    | { status: "erro" }
+    | { status: "semPassos" }
+    | {
+        status: "pronta";
+        /** Como veio do servidor; base para saber o que mudou. */
+        carregadas: TrajetoriaFase[];
+        fases: TrajetoriaFase[];
+    };
+
+function fasesFromTrajetoria(
+    trajetoria: TrajetoriaDoMembroDto,
+): TrajetoriaFase[] {
     return trajetoria.grupos.map((grupo) => ({
-        id: grupo.ordem || grupo.id,
+        id: grupo.id,
+        numero: grupo.numero,
         title: grupo.nome,
         items: grupo.passos.map((passo) => ({
             id: passo.id,
@@ -100,6 +114,46 @@ function fasesFromTrajetoria(trajetoria: TrajetoriaDoMembroDto) {
             checked: passo.concluido,
         })),
     }));
+}
+
+async function carregarTrajetoriaCadastro(
+    membroId?: number,
+): Promise<TrajetoriaCadastro> {
+    try {
+        const trajetoria =
+            membroId == null
+                ? await getTrajetoriaAtivaParaCadastro()
+                : await getTrajetoriaDoMembro(membroId);
+        const fases = trajetoria ? fasesFromTrajetoria(trajetoria) : [];
+
+        if (fases.length === 0) return { status: "semPassos" };
+        return { status: "pronta", carregadas: fases, fases };
+    } catch (error) {
+        console.error(error);
+        return { status: "erro" };
+    }
+}
+
+function alteracoesDaTrajetoria(
+    carregadas: TrajetoriaFase[],
+    atuais: TrajetoriaFase[],
+): AlteracoesTrajetoriaDto {
+    const concluidosNaCarga = new Set(
+        carregadas
+            .flatMap((fase) => fase.items)
+            .filter((item) => item.checked)
+            .map((item) => item.id),
+    );
+    const mudaram = atuais
+        .flatMap((fase) => fase.items)
+        .filter((item) => item.checked !== concluidosNaCarga.has(item.id));
+
+    return {
+        marcados: mudaram.filter((item) => item.checked).map((item) => item.id),
+        desmarcados: mudaram
+            .filter((item) => !item.checked)
+            .map((item) => item.id),
+    };
 }
 
 function mergeCursosCadastro(
@@ -176,8 +230,9 @@ export function RegisterMembro({
     const [isSaving, setIsSaving] = useState(false);
     const [formData, setFormData] = useState<MembroPayload>(initialPayload);
     const [cursosData, setCursosData] = useState<CursoCadastro[]>([]);
-    const [trajetoriaData, setTrajetoriaData] = useState<any[]>([]);
-    const [trajetoriaPronta, setTrajetoriaPronta] = useState(false);
+    const [trajetoria, setTrajetoria] = useState<TrajetoriaCadastro>({
+        status: "carregando",
+    });
     const [cursosProntos, setCursosProntos] = useState(false);
 
     const [snackbar, setSnackbar] = useState({
@@ -193,29 +248,21 @@ export function RegisterMembro({
 
         let ativo = true;
         setFormData(membro ? payloadFromMembro(membro) : initialPayload);
-        setTrajetoriaPronta(false);
+        setTrajetoria({ status: "carregando" });
         setCursosProntos(false);
 
         async function carregarAbas() {
             try {
                 if (membro) {
-                    const [trajetoria, cursosMembro, cursosCatalogo] =
+                    const [trajetoriaMembro, cursosMembro, cursosCatalogo] =
                         await Promise.all([
-                            getTrajetoriaDoMembro(membro.id).catch(() => null),
+                            carregarTrajetoriaCadastro(membro.id),
                             getCursosDoMembro(membro.id).catch(() => []),
                             getCursosAtivosParaCadastro().catch(() => []),
                         ]);
                     if (!ativo) return;
 
-                    if (trajetoria && trajetoria.grupos.length > 0) {
-                        setTrajetoriaData(
-                            calculateState(fasesFromTrajetoria(trajetoria)),
-                        );
-                    } else {
-                        setTrajetoriaData(calculateState(initialFases));
-                    }
-                    setTrajetoriaPronta(trajetoria != null);
-
+                    setTrajetoria(trajetoriaMembro);
                     setCursosData(
                         mergeCursosCadastro(cursosCatalogo, cursosMembro),
                     );
@@ -224,20 +271,12 @@ export function RegisterMembro({
                 }
 
                 const [trajetoriaAtiva, cursosCatalogo] = await Promise.all([
-                    getTrajetoriaAtivaParaCadastro().catch(() => null),
+                    carregarTrajetoriaCadastro(),
                     getCursosAtivosParaCadastro().catch(() => []),
                 ]);
                 if (!ativo) return;
 
-                if (trajetoriaAtiva && trajetoriaAtiva.grupos.length > 0) {
-                    setTrajetoriaData(
-                        calculateState(fasesFromTrajetoria(trajetoriaAtiva)),
-                    );
-                } else {
-                    setTrajetoriaData(calculateState(initialFases));
-                }
-                setTrajetoriaPronta(true);
-
+                setTrajetoria(trajetoriaAtiva);
                 setCursosData(
                     cursosCatalogo.map((turma) => ({
                         turmaId: turma.turmaId,
@@ -332,15 +371,6 @@ export function RegisterMembro({
         if (!validateForm()) return;
         setIsSaving(true);
         try {
-            const passosMarcadosIds = trajetoriaData.flatMap((fase) => {
-                if (!fase || !fase.items || !Array.isArray(fase.items)) {
-                    return [];
-                }
-                return fase.items
-                    .filter((item: any) => item.checked)
-                    .map((item: any) => item.id);
-            });
-
             const cursosSelecionados = isEdicao
                 ? cursosData
                 : cursosData.filter(
@@ -357,7 +387,14 @@ export function RegisterMembro({
                             : nascimento,
                 },
                 cursos: cursosProntos ? cursosSelecionados : undefined,
-                trajetoria: trajetoriaPronta ? passosMarcadosIds : undefined,
+                // Sem carga bem-sucedida, nenhuma conclusão pode mudar.
+                trajetoria:
+                    trajetoria.status === "pronta"
+                        ? alteracoesDaTrajetoria(
+                            trajetoria.carregadas,
+                            trajetoria.fases,
+                        )
+                        : undefined,
                 vinculoId: membro?.vinculoId,
             };
 
@@ -379,8 +416,7 @@ export function RegisterMembro({
             setTimeout(() => {
                 setFormData(initialPayload);
                 setCursosData([]);
-                setTrajetoriaData([]);
-                setTrajetoriaPronta(false);
+                setTrajetoria({ status: "carregando" });
                 setCursosProntos(false);
                 setTabValue("1");
                 onSuccess({
@@ -414,8 +450,7 @@ export function RegisterMembro({
         if (!isSaving) {
             setFormData(initialPayload);
             setCursosData([]);
-            setTrajetoriaData([]);
-            setTrajetoriaPronta(false);
+            setTrajetoria({ status: "carregando" });
             setCursosProntos(false);
             setTabValue("1");
             onClose();
@@ -483,12 +518,7 @@ export function RegisterMembro({
                     value="2"
                     sx={{ p: 0, height: "60vh", overflowY: "auto" }}
                 >
-                    {trajetoriaData.length > 0 ? (
-                        <Trajetoria
-                            fasesList={trajetoriaData}
-                            setFasesList={setTrajetoriaData}
-                        />
-                    ) : (
+                    {trajetoria.status === "carregando" && (
                         <Box
                             display="flex"
                             justifyContent="center"
@@ -497,6 +527,32 @@ export function RegisterMembro({
                         >
                             <CircularProgress />
                         </Box>
+                    )}
+                    {trajetoria.status === "erro" && (
+                        <Box px={{ xs: 2, sm: 4 }}>
+                            <ErrorBox message="Não foi possível carregar a trajetória. Os demais dados podem ser salvos e as conclusões não serão alteradas." />
+                        </Box>
+                    )}
+                    {trajetoria.status === "semPassos" && (
+                        <Box
+                            display="flex"
+                            justifyContent="center"
+                            alignItems="center"
+                            height="100%"
+                            px={{ xs: 2, sm: 4 }}
+                        >
+                            <Typography color="text.secondary" textAlign="center">
+                                A trajetória não tem passos cadastrados.
+                            </Typography>
+                        </Box>
+                    )}
+                    {trajetoria.status === "pronta" && (
+                        <Trajetoria
+                            fasesList={trajetoria.fases}
+                            setFasesList={(fases) =>
+                                setTrajetoria({ ...trajetoria, fases })
+                            }
+                        />
                     )}
                 </TabPanel>
                 <TabPanel
