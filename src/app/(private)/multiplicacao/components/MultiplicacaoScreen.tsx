@@ -150,21 +150,11 @@ export function MultiplicacaoScreen() {
       <Box
         sx={{
           display: "flex",
-          gap: 2,
-          alignItems: { xs: "flex-start", md: "center" },
-          justifyContent: "space-between",
+          justifyContent: "flex-end",
           flexDirection: { xs: "column", md: "row" },
           mb: 3,
         }}
       >
-        <Box>
-          <Typography sx={{ fontSize: "1.35rem", fontWeight: 800, color: theme.palette.text.heading }}>
-            Multiplicacao da celula
-          </Typography>
-          <Typography sx={{ color: "text.secondary", fontSize: "0.95rem", mt: 0.5 }}>
-            Selecione membros da celula atual e registre a formacao de uma nova celula.
-          </Typography>
-        </Box>
         <Button
           variant="contained"
           startIcon={<IconPlus size={18} />}

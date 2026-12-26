@@ -14,107 +14,38 @@ import { IconCheck } from "@tabler/icons-react";
 import { alpha } from "@mui/material/styles";
 import { theme } from "@/ui/utils/theme";
 
-type TrajetoriaItem = {
-    id?: number;
+export type TrajetoriaItem = {
+    id: number;
     label: string;
     checked: boolean;
 };
 
-type TrajetoriaFase = {
-    id: number;
+/** Fase do formulário. "Sem fase" tem `id` e `numero` nulos. */
+export type TrajetoriaFase = {
+    id: number | null;
+    numero: number | null;
     title: string;
     items: TrajetoriaItem[];
-    active?: boolean;
-    disabled?: boolean;
-    lineAfterIsActive?: boolean;
 };
 
-export const initialFases: TrajetoriaFase[] = [
-    {
-        id: 1,
-        title: "Pastoreio 1",
-        items: [
-            { label: "Assíduo no culto", checked: false },
-            { label: "Assíduo na Célula", checked: false },
-            { label: "Livro Acomp. Inicial", checked: false },
-            { label: "Café com Pastor", checked: false },
-            { label: "Estação DNA", checked: false },
-            { label: "Curso Nova Criatura", checked: false },
-            { label: "Batismo nas Águas", checked: false },
-        ],
-    },
-    {
-        id: 2,
-        title: "Pastoreio 2",
-        items: [
-            { label: "Curso Vida Devocional", checked: false },
-            { label: "Curso Aut. e Submissão", checked: false },
-            { label: "Curso Família Cristã", checked: false },
-            { label: "Servir em Ministério", checked: false },
-            { label: "Encontro com Deus", checked: false },
-        ],
-    },
-    {
-        id: 3,
-        title: "Discipulado",
-        items: [
-            { label: "Assíduo no Tadel", checked: false },
-            { label: "Curso Ide e Fazei Discípulos", checked: false },
-            { label: "Expresso 1", checked: false },
-        ],
-    },
-    {
-        id: 4,
-        title: "Líder de Célula",
-        items: [
-            { label: "Curso TLC", checked: false },
-            { label: "Expresso 2", checked: false },
-            { label: "Aprovação do Pastor", checked: false },
-        ],
-    },
-];
-
-export const calculateState = (fases: TrajetoriaFase[]): TrajetoriaFase[] => {
-    let previousCompleted = true;
-
-    return fases.map((fase) => {
-        const items = Array.isArray(fase.items) ? fase.items : [];
-        const isCompleted =
-            items.length > 0 && items.every((item) => item.checked);
-
-        const active = previousCompleted;
-        const disabled = !previousCompleted;
-        const lineAfterIsActive = isCompleted;
-
-        previousCompleted = previousCompleted && isCompleted;
-
-        return {
-            ...fase,
-            active,
-            disabled,
-            lineAfterIsActive,
-        };
-    });
-};
+function faseConcluida(fase: TrajetoriaFase): boolean {
+    return fase.items.length > 0 && fase.items.every((item) => item.checked);
+}
 
 function AnelProgresso({
     valor,
     etapa,
     concluida,
-    disabled,
 }: {
     valor: number;
-    etapa: number;
+    etapa: number | null;
     concluida: boolean;
-    disabled: boolean;
 }) {
     const theme = useTheme();
 
     const cor = concluida
         ? theme.palette.success.main
-        : disabled
-          ? theme.palette.border.timeline
-          : theme.palette.primary.main;
+        : theme.palette.primary.main;
 
     return (
         <Box sx={{ position: "relative", display: "inline-flex", mb: 1.5 }}>
@@ -156,9 +87,7 @@ function AnelProgresso({
                         sx={{
                             fontSize: "1rem",
                             fontWeight: 700,
-                            color: disabled
-                                ? theme.palette.border.slate
-                                : theme.palette.text.secondary,
+                            color: theme.palette.text.secondary,
                         }}
                     >
                         {etapa}
@@ -170,22 +99,17 @@ function AnelProgresso({
 }
 
 function EtapaCadastroCard({
-    etapa,
-    titulo,
-    itens,
-    disabled,
+    fase,
     onToggle,
 }: {
-    etapa: number;
-    titulo: string;
-    itens: TrajetoriaItem[];
-    disabled: boolean;
-    onToggle: (itemIndex: number) => void;
+    fase: TrajetoriaFase;
+    onToggle: (itemId: number) => void;
 }) {
     const theme = useTheme();
 
+    const itens = fase.items;
     const totalConcluidos = itens.filter((item) => item.checked).length;
-    const isConcluida = itens.length > 0 && totalConcluidos === itens.length;
+    const isConcluida = faseConcluida(fase);
     const progresso =
         itens.length > 0 ? (totalConcluidos / itens.length) * 100 : 0;
 
@@ -203,30 +127,26 @@ function EtapaCadastroCard({
                 border: isConcluida ? "2px solid" : "1px solid",
                 borderColor: isConcluida ? alpha(theme.palette.success.main, 0.3) : "divider",
                 p: 3,
-                opacity: disabled ? 0.62 : 1,
-                transition:
-                    "border-color 0.3s, background-color 0.3s, opacity 0.3s",
+                transition: "border-color 0.3s, background-color 0.3s",
             }}
         >
             <AnelProgresso
                 valor={progresso}
-                etapa={etapa}
+                etapa={fase.numero}
                 concluida={isConcluida}
-                disabled={disabled}
             />
 
             <Typography
                 sx={{
                     fontSize: "0.95rem",
                     fontWeight: 700,
-                    color: disabled
-                        ? theme.palette.text.disabled
-                        : theme.palette.text.primary,
+                    color: theme.palette.text.primary,
                     mb: 0.25,
                     textAlign: "center",
+                    wordBreak: "break-word",
                 }}
             >
-                {titulo}
+                {fase.title}
             </Typography>
 
             <Typography
@@ -245,9 +165,9 @@ function EtapaCadastroCard({
             </Typography>
 
             <Stack spacing={0} sx={{ width: "100%" }}>
-                {itens.map((item, itemIndex) => (
+                {itens.map((item) => (
                     <Box
-                        key={`${item.label}-${itemIndex}`}
+                        key={item.id}
                         display="flex"
                         alignItems="center"
                         sx={{
@@ -257,17 +177,15 @@ function EtapaCadastroCard({
                     >
                         <Checkbox
                             checked={item.checked}
-                            disabled={disabled}
-                            onChange={() => onToggle(itemIndex)}
+                            onChange={() => onToggle(item.id)}
                             size="small"
                             disableRipple
+                            inputProps={{ "aria-label": item.label }}
                             icon={
                                 <Box
                                     sx={{
                                         border: "1.5px solid",
-                                        borderColor: disabled
-                                            ? theme.palette.border.timeline
-                                            : theme.palette.border.strong,
+                                        borderColor: theme.palette.border.strong,
                                         width: 16,
                                         height: 16,
                                         borderRadius: "4px",
@@ -278,9 +196,7 @@ function EtapaCadastroCard({
                                 <CheckCircle
                                     sx={{
                                         fontSize: "1.25rem",
-                                        color: disabled
-                                            ? theme.palette.border.timeline
-                                            : theme.palette.success.main,
+                                        color: theme.palette.success.main,
                                     }}
                                 />
                             }
@@ -290,16 +206,16 @@ function EtapaCadastroCard({
                         <Typography
                             sx={{
                                 fontSize: "0.85rem",
-                                color: disabled
-                                    ? theme.palette.text.disabled
-                                    : item.checked
-                                      ? theme.palette.text.secondary
-                                      : theme.palette.text.primary,
+                                color: item.checked
+                                    ? theme.palette.text.secondary
+                                    : theme.palette.text.primary,
                                 textDecoration: item.checked
                                     ? "line-through"
                                     : "none",
                                 ml: 0.5,
                                 lineHeight: 1.35,
+                                minWidth: 0,
+                                wordBreak: "break-word",
                             }}
                         >
                             {item.label}
@@ -311,7 +227,8 @@ function EtapaCadastroCard({
     );
 }
 
-function TrajetoriaStepper({ fasesList }: { fasesList: TrajetoriaFase[] }) {
+/** Indicador das fases numeradas; cada uma fica verde quando concluída. */
+function TrajetoriaStepper({ fases }: { fases: TrajetoriaFase[] }) {
     const stepperColors = {
         greenPrimary: theme.palette.status.successSoft,
         greyLine: theme.palette.border.neutral,
@@ -323,25 +240,29 @@ function TrajetoriaStepper({ fasesList }: { fasesList: TrajetoriaFase[] }) {
             sx={{
                 display: "flex",
                 alignItems: "center",
-                mb: 4.5,
+                flexShrink: 0,
+                overflowX: "auto",
+                py: 1,
+                mb: 3.5,
                 width: "100%",
                 maxWidth: 980,
                 mx: "auto",
             }}
         >
-            {fasesList.map((fase, index) => {
+            {fases.map((fase, index) => {
                 const isFirst = index === 0;
-                const isLast = index === fasesList.length - 1;
+                const isLast = index === fases.length - 1;
+                const concluida = faseConcluida(fase);
 
                 const leftLineColor = isFirst
                     ? "transparent"
-                    : fasesList[index - 1]?.lineAfterIsActive
+                    : faseConcluida(fases[index - 1])
                       ? stepperColors.greenPrimary
                       : stepperColors.greyLine;
 
                 const rightLineColor = isLast
                     ? "transparent"
-                    : fase.lineAfterIsActive
+                    : concluida
                       ? stepperColors.greenPrimary
                       : stepperColors.greyLine;
 
@@ -359,21 +280,23 @@ function TrajetoriaStepper({ fasesList }: { fasesList: TrajetoriaFase[] }) {
                                 flex: 1,
                                 height: "2px",
                                 backgroundColor: leftLineColor,
-                                mr: 1,
+                                mr: { xs: 0.25, sm: 1 },
                                 transition: "background-color 0.4s ease-in-out",
                             }}
                         />
 
                         <Box
+                            title={fase.title}
                             sx={{
-                                width: 36,
-                                height: 36,
-                                minWidth: 36,
+                                width: { xs: 28, sm: 36 },
+                                height: { xs: 28, sm: 36 },
+                                minWidth: { xs: 28, sm: 36 },
+                                fontSize: { xs: "0.8rem", sm: "0.875rem" },
                                 borderRadius: "50%",
-                                backgroundColor: fase.active
+                                backgroundColor: concluida
                                     ? stepperColors.greenPrimary
                                     : theme.palette.surface.chip,
-                                color: fase.active
+                                color: concluida
                                     ? theme.palette.common.white
                                     : stepperColors.lightGreyText,
                                 display: "flex",
@@ -381,13 +304,13 @@ function TrajetoriaStepper({ fasesList }: { fasesList: TrajetoriaFase[] }) {
                                 justifyContent: "center",
                                 fontWeight: 700,
                                 zIndex: 1,
-                                boxShadow: fase.active
+                                boxShadow: concluida
                                     ? `0 6px 14px ${alpha(theme.palette.status.successSoft, 0.28)}`
                                     : "none",
                                 transition: "all 0.4s ease-in-out",
                             }}
                         >
-                            {fase.id}
+                            {fase.numero}
                         </Box>
 
                         <Box
@@ -395,7 +318,7 @@ function TrajetoriaStepper({ fasesList }: { fasesList: TrajetoriaFase[] }) {
                                 flex: 1,
                                 height: "2px",
                                 backgroundColor: rightLineColor,
-                                ml: 1,
+                                ml: { xs: 0.25, sm: 1 },
                                 transition: "background-color 0.4s ease-in-out",
                             }}
                         />
@@ -412,38 +335,35 @@ interface TrajetoriaProps {
 }
 
 export function Trajetoria({ fasesList, setFasesList }: TrajetoriaProps) {
-    const handleToggle = (faseIndex: number, itemIndex: number) => {
-        const faseAtual = fasesList[faseIndex];
-
-        if (faseAtual.disabled) return;
-
-        const newFasesList = [...fasesList];
-        const updatedFase = { ...newFasesList[faseIndex] };
-        const updatedItems = [...updatedFase.items];
-
-        updatedItems[itemIndex] = {
-            ...updatedItems[itemIndex],
-            checked: !updatedItems[itemIndex].checked,
-        };
-
-        updatedFase.items = updatedItems;
-        newFasesList[faseIndex] = updatedFase;
-
-        setFasesList(calculateState(newFasesList));
+    const handleToggle = (itemId: number) => {
+        setFasesList(
+            fasesList.map((fase) => ({
+                ...fase,
+                items: fase.items.map((item) =>
+                    item.id === itemId
+                        ? { ...item, checked: !item.checked }
+                        : item,
+                ),
+            })),
+        );
     };
+
+    const fasesNumeradas = fasesList.filter((fase) => fase.numero !== null);
 
     return (
         <Box
             sx={{
                 px: { xs: 2, sm: 4, md: 6.5 },
                 pb: 6,
-                pt: 4,
+                pt: 3,
                 height: "100%",
                 display: "flex",
                 flexDirection: "column",
             }}
         >
-            <TrajetoriaStepper fasesList={fasesList} />
+            {fasesNumeradas.length > 0 && (
+                <TrajetoriaStepper fases={fasesNumeradas} />
+            )}
 
             <Box
                 sx={{
@@ -455,16 +375,11 @@ export function Trajetoria({ fasesList, setFasesList }: TrajetoriaProps) {
                     width: "100%",
                 }}
             >
-                {fasesList.map((fase, faseIndex) => (
+                {fasesList.map((fase) => (
                     <EtapaCadastroCard
-                        key={fase.id}
-                        etapa={fase.id}
-                        titulo={fase.title}
-                        itens={fase.items}
-                        disabled={Boolean(fase.disabled)}
-                        onToggle={(itemIndex) =>
-                            handleToggle(faseIndex, itemIndex)
-                        }
+                        key={fase.id ?? "sem-fase"}
+                        fase={fase}
+                        onToggle={handleToggle}
                     />
                 ))}
             </Box>

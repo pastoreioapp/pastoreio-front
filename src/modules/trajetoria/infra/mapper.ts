@@ -1,29 +1,13 @@
+import type { FaseDaEstrutura, PassoDaEstrutura } from "../domain/estrutura-trajetoria";
 import type { MembroPasso } from "../domain/trajetoria";
+import type { FaseRow, MembroPassoRow, PassoRow } from "./trajetoria.types";
 
-export interface PassoRow {
-  id: number;
-  nome: string;
-  ordem: number | null;
+export function rowToFase(row: FaseRow): FaseDaEstrutura {
+  return { id: row.id, nome: row.nome, ordem: row.ordem };
 }
 
-interface GrupoRow {
-  id: number;
-  nome: string;
-  ordem: number | null;
-  passos: PassoRow[];
-}
-
-export interface TrajetoriaComGruposRow {
-  id: number;
-  nome: string;
-  grupos_trajetoria: GrupoRow[];
-}
-
-export interface MembroPassoRow {
-  passo_id: number;
-  status: string | null;
-  data_inicio: string | null;
-  data_conclusao: string | null;
+export function rowToPasso(row: PassoRow): PassoDaEstrutura {
+  return { id: row.id, nome: row.nome, ordem: row.ordem, grupoId: row.grupo_id };
 }
 
 export function rowToMembroPasso(row: MembroPassoRow, membroId: number): MembroPasso {

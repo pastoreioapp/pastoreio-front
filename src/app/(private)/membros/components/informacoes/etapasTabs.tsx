@@ -74,7 +74,7 @@ export function EtapasTabs({ membroId }: { membroId: number }) {
                 >
                     {loading && <LoadingBox />}
                     {erro && <ErrorBox message={erro} />}
-                    {!loading && !erro && trajetoria && (
+                    {!loading && !erro && trajetoria && trajetoria.grupos.length > 0 && (
                         <Box
                             display="flex"
                             justifyContent="center"
@@ -83,10 +83,9 @@ export function EtapasTabs({ membroId }: { membroId: number }) {
                         >
                             {trajetoria.grupos.map((grupo) => (
                                 <EtapaCard
-                                    key={grupo.id}
-                                    etapa={grupo.ordem}
+                                    key={grupo.id ?? "sem-fase"}
+                                    etapa={grupo.numero}
                                     titulo={grupo.nome}
-                                    exibirEtapa={trajetoria.grupos.length > 1}
                                     itens={grupo.passos.map((p) => ({
                                         label: p.nome,
                                         concluido: p.concluido,
@@ -95,7 +94,7 @@ export function EtapasTabs({ membroId }: { membroId: number }) {
                             ))}
                         </Box>
                     )}
-                    {!loading && !erro && !trajetoria && (
+                    {!loading && !erro && (!trajetoria || trajetoria.grupos.length === 0) && (
                         <Box
                             display="flex"
                             justifyContent="center"
@@ -111,7 +110,9 @@ export function EtapasTabs({ membroId }: { membroId: number }) {
                                 }}
                             >
                                 <IconInfoCircleFilled size={24} />
-                                Nenhuma trajetória ativa encontrada.
+                                {trajetoria
+                                    ? "A trajetória não tem passos cadastrados."
+                                    : "Nenhuma trajetória ativa encontrada."}
                             </Typography>
                         </Box>
                     )}

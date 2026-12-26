@@ -4,6 +4,8 @@ import type { MembroService } from "./membro.service";
 import type { MembrosCelulaService } from "@/modules/celulas/application/membros-celula.service";
 import { PapelCelula } from "@/modules/celulas/domain/papel-celula";
 import type { TrajetoriaService } from "@/modules/trajetoria/application/trajetoria.service";
+import type { AlteracoesTrajetoriaDto } from "@/modules/trajetoria/application/dtos";
+import { validarAlteracoesTrajetoria } from "@/modules/trajetoria/application/alteracoes-trajetoria";
 import type { InscricaoService } from "@/modules/cursos/application/inscricao.service";
 import type { InscricaoCadastroDto } from "@/modules/cursos/application/dtos";
 
@@ -23,7 +25,7 @@ interface CadastroMembroPayload {
         filhos: string;
     };
     cursos?: InscricaoCadastroDto[];
-    trajetoria?: number[];
+    trajetoria?: AlteracoesTrajetoriaDto;
     vinculoId?: number;
 }
 
@@ -40,7 +42,9 @@ export class CadastroMembroService {
         celulaId: number | undefined,
         criadoPor: string,
     ): Promise<Membro> {
-        const { dadosPessoais, cursos, trajetoria } = payload;
+        const { dadosPessoais, cursos } = payload;
+        // Antes de qualquer gravação: um formato recusado não pode deixar dados salvos.
+        const trajetoria = validarAlteracoesTrajetoria(payload.trajetoria);
 
         const dto: CreateMembroDto = {
             userId: null,
@@ -69,8 +73,8 @@ export class CadastroMembroService {
             );
         }
 
-        if (trajetoria && Array.isArray(trajetoria) && trajetoria.length > 0) {
-            await this.trajetoriaService.registrarPassosConcluidos(
+        if (trajetoria) {
+            await this.trajetoriaService.registrarAlteracoes(
                 membro.id,
                 trajetoria,
             );
@@ -92,7 +96,8 @@ export class CadastroMembroService {
         payload: CadastroMembroPayload,
         atualizadoPor: string,
     ): Promise<void> {
-        const { dadosPessoais, cursos, trajetoria, vinculoId } = payload;
+        const { dadosPessoais, cursos, vinculoId } = payload;
+        const trajetoria = validarAlteracoesTrajetoria(payload.trajetoria);
 
         await this.membroService.update(
             membroId,
@@ -123,8 +128,8 @@ export class CadastroMembroService {
             }
         }
 
-        if (Array.isArray(trajetoria)) {
-            await this.trajetoriaService.syncPassosConcluidos(
+        if (trajetoria) {
+            await this.trajetoriaService.registrarAlteracoes(
                 membroId,
                 trajetoria,
             );
