@@ -32,24 +32,36 @@ export function parseCsvLine(line) {
 
 function parseCost(costStr) {
   const raw = String(costStr ?? "").trim();
-  if (!raw) return { billedUsd: 0, included: false, raw };
+  if (!raw) {
+    return { billedUsd: null, included: false, unknown: true, raw };
+  }
   if (/^included$/i.test(raw)) {
-    return { billedUsd: 0, included: true, raw };
+    return { billedUsd: 0, included: true, unknown: false, raw };
   }
   const cleaned = raw.replace(/[^0-9.,-]/g, "").replace(",", ".");
+  if (!cleaned || cleaned === "-" || cleaned === "." || cleaned === ",") {
+    return { billedUsd: null, included: false, unknown: true, raw };
+  }
   const n = Number.parseFloat(cleaned);
+  if (!Number.isFinite(n)) {
+    return { billedUsd: null, included: false, unknown: true, raw };
+  }
   return {
-    billedUsd: Number.isFinite(n) ? n : 0,
+    billedUsd: n,
     included: false,
+    unknown: false,
     raw,
   };
 }
 
-function parseTokens(tokStr) {
-  if (!tokStr) return 0;
+function parseTokens(tokStr, { missingAsNull = false } = {}) {
+  if (tokStr == null || String(tokStr).trim() === "") {
+    return missingAsNull ? null : 0;
+  }
   const cleaned = String(tokStr).replace(/[^0-9]/g, "");
+  if (!cleaned) return missingAsNull ? null : 0;
   const n = Number.parseInt(cleaned, 10);
-  return Number.isFinite(n) ? n : 0;
+  return Number.isFinite(n) ? n : missingAsNull ? null : 0;
 }
 
 export function parseUsageDate(dateStr) {
@@ -91,7 +103,9 @@ export function parseCursorUsageCsv(filePath) {
   }
 
   const hasKind = headerFields.includes("Kind");
-  const format = hasKind && headerFields.length >= 11 ? "v3" : hasKind ? "v2" : "v1";
+  const hasComposition =
+    inputCwIdx >= 0 && inputNoCwIdx >= 0 && cacheReadIdx >= 0 && outputIdx >= 0;
+  const format = hasComposition ? "v3" : hasKind ? "v2" : "v1";
 
   const rows = [];
   for (let i = 1; i < lines.length; i++) {
@@ -99,20 +113,32 @@ export function parseCursorUsageCsv(filePath) {
     const dateMs = parseUsageDate(cols[dateIdx]?.trim());
     if (dateMs == null) continue;
     const cost = parseCost(cols[costIdx]);
+    const totalTokens = parseTokens(cols[totalIdx], { missingAsNull: true });
     rows.push({
       dateMs,
       model: (cols[modelIdx] ?? "").trim(),
       kind: kindIdx >= 0 ? (cols[kindIdx] ?? "").trim() : "",
       cloudAgentId: cloudIdx >= 0 ? (cols[cloudIdx] ?? "").trim() : "",
-      inputCacheWrite: inputCwIdx >= 0 ? parseTokens(cols[inputCwIdx]) : 0,
-      inputNoCacheWrite: inputNoCwIdx >= 0 ? parseTokens(cols[inputNoCwIdx]) : 0,
-      cacheRead: cacheReadIdx >= 0 ? parseTokens(cols[cacheReadIdx]) : 0,
-      outputTokens: outputIdx >= 0 ? parseTokens(cols[outputIdx]) : 0,
-      totalTokens: parseTokens(cols[totalIdx]),
+      inputCacheWrite: hasComposition
+        ? parseTokens(cols[inputCwIdx], { missingAsNull: true })
+        : null,
+      inputNoCacheWrite: hasComposition
+        ? parseTokens(cols[inputNoCwIdx], { missingAsNull: true })
+        : null,
+      cacheRead: hasComposition
+        ? parseTokens(cols[cacheReadIdx], { missingAsNull: true })
+        : null,
+      outputTokens: hasComposition
+        ? parseTokens(cols[outputIdx], { missingAsNull: true })
+        : null,
+      totalTokens: totalTokens ?? 0,
+      totalTokensUnknown: totalTokens == null,
       costUsd: cost.billedUsd,
       costIncluded: cost.included,
+      costUnknown: cost.unknown,
+      compositionComplete: hasComposition,
     });
   }
 
-  return { rows, format, headers: headerFields };
+  return { rows, format, headers: headerFields, hasComposition };
 }

@@ -44,3 +44,12 @@ next-env.d.ts
 # agents
 .agents/
 .archify/
+
+# métricas locais (scripts e agregados permanecem versionados)
+.metrics/csv/
+.metrics/turns/
+.metrics/active-turns.json
+.metrics/git-baselines.json
+.metrics/relatorio-openspec.html
+.metrics/dist/
+.metrics/**/*.csv

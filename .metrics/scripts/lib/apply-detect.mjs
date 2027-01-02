@@ -1,14 +1,18 @@
 import { listActiveChangeSlugs, listKnownChangeSlugs } from "./tasks.mjs";
 
 const APPLY_PATTERNS = [
-  /\b\/opsx:apply\b/i,
-  /\b\/opsx-apply\b/i,
+  /(?:^|[^a-z0-9-])\/opsx:apply\b/i,
+  /(?:^|[^a-z0-9-])\/opsx-apply\b/i,
+  /(?:^|[^a-z0-9-])\/openspec-apply-change\b/i,
   /\bopenspec-apply-change\b/i,
   /\bopenspec apply\b/i,
   /\bSkill Name:\s*openspec-apply-change\b/i,
 ];
 
 const METRICS_TAG = /\[metrics:([a-z0-9][a-z0-9-]*)\]/i;
+const METRICS_CORRECTION =
+  /\[metrics:([a-z0-9][a-z0-9-]*):correcao\]/i;
+const METRICS_END = /\[metrics:(?:end|([a-z0-9][a-z0-9-]*):end)\]/i;
 
 /**
  * Extrai o texto do usuário, ignorando skill anexada no prompt.
@@ -34,37 +38,117 @@ function findKnownSlug(text, knownSlugs) {
 
 /**
  * @param {string} prompt
- * @returns {{ isApply: boolean; change: string | null; reason: string }}
+ * @returns {{
+ *   isApply: boolean;
+ *   isCorrection: boolean;
+ *   isEnd: boolean;
+ *   change: string | null;
+ *   phase: "apply" | "correcao" | null;
+ *   reason: string;
+ * }}
  */
 export function detectApplyTurn(prompt) {
-  if (!prompt || typeof prompt !== "string") {
-    return { isApply: false, change: null, reason: "empty" };
-  }
+  const empty = {
+    isApply: false,
+    isCorrection: false,
+    isEnd: false,
+    change: null,
+    phase: null,
+    reason: "empty",
+  };
+  if (!prompt || typeof prompt !== "string") return empty;
 
   const userText = extractUserQuery(prompt);
-  const metricsTag = userText.match(METRICS_TAG) || prompt.match(METRICS_TAG);
-  if (metricsTag) {
-    return { isApply: true, change: metricsTag[1], reason: "metrics-tag" };
+  const haystacks = [userText, prompt];
+
+  for (const text of haystacks) {
+    const end = text.match(METRICS_END);
+    if (end) {
+      return {
+        isApply: false,
+        isCorrection: false,
+        isEnd: true,
+        change: end[1] ?? null,
+        phase: null,
+        reason: "metrics-end",
+      };
+    }
+  }
+
+  for (const text of haystacks) {
+    const correction = text.match(METRICS_CORRECTION);
+    if (correction) {
+      return {
+        isApply: false,
+        isCorrection: true,
+        isEnd: false,
+        change: correction[1],
+        phase: "correcao",
+        reason: "metrics-correction",
+      };
+    }
+  }
+
+  for (const text of haystacks) {
+    const metricsTag = text.match(METRICS_TAG);
+    if (metricsTag) {
+      return {
+        isApply: true,
+        isCorrection: false,
+        isEnd: false,
+        change: metricsTag[1],
+        phase: "apply",
+        reason: "metrics-tag",
+      };
+    }
   }
 
   const isApply = APPLY_PATTERNS.some(
     (re) => re.test(userText) || re.test(prompt)
   );
   if (!isApply) {
-    return { isApply: false, change: null, reason: "not-apply" };
+    return {
+      isApply: false,
+      isCorrection: false,
+      isEnd: false,
+      change: null,
+      phase: null,
+      reason: "not-apply",
+    };
   }
 
   const known = listKnownChangeSlugs();
   const named =
     findKnownSlug(userText, known) || findKnownSlug(prompt, known);
   if (named) {
-    return { isApply: true, change: named, reason: "named-known" };
+    return {
+      isApply: true,
+      isCorrection: false,
+      isEnd: false,
+      change: named,
+      phase: "apply",
+      reason: "named-known",
+    };
   }
 
   const active = listActiveChangeSlugs();
   if (active.length === 1) {
-    return { isApply: true, change: active[0], reason: "single-active" };
+    return {
+      isApply: true,
+      isCorrection: false,
+      isEnd: false,
+      change: active[0],
+      phase: "apply",
+      reason: "single-active",
+    };
   }
 
-  return { isApply: true, change: null, reason: "ambiguous" };
+  return {
+    isApply: true,
+    isCorrection: false,
+    isEnd: false,
+    change: null,
+    phase: "apply",
+    reason: "ambiguous",
+  };
 }

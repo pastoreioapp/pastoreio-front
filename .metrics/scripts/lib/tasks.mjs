@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { REPO_ROOT } from "./paths.mjs";
+import { getChangesRoot } from "./paths.mjs";
 
 const TASK_LINE =
   /^\s*-\s*\[([ xX])\]\s*(\d+\.\d+)\b/;
@@ -45,7 +45,7 @@ export function parseTasksMarkdown(tasksMd) {
  * @returns {string | null} caminho absoluto da pasta do change
  */
 export function resolveChangeRoot(changeSlug) {
-  const changesRoot = path.join(REPO_ROOT, "openspec", "changes");
+  const changesRoot = getChangesRoot();
   const active = path.join(changesRoot, changeSlug);
   if (fs.existsSync(path.join(active, "tasks.md"))) {
     return active;
@@ -76,7 +76,7 @@ export function resolveChangeRoot(changeSlug) {
  * @returns {string[]} slugs de changes ativos (pastas diretas em openspec/changes, exceto archive)
  */
 export function listActiveChangeSlugs() {
-  const changesRoot = path.join(REPO_ROOT, "openspec", "changes");
+  const changesRoot = getChangesRoot();
   if (!fs.existsSync(changesRoot)) return [];
 
   return fs
@@ -96,7 +96,7 @@ export function listActiveChangeSlugs() {
  */
 export function listKnownChangeSlugs() {
   const slugs = new Set(listActiveChangeSlugs());
-  const archiveRoot = path.join(REPO_ROOT, "openspec", "changes", "archive");
+  const archiveRoot = path.join(getChangesRoot(), "archive");
   if (!fs.existsSync(archiveRoot)) return [...slugs];
 
   for (const d of fs.readdirSync(archiveRoot, { withFileTypes: true })) {

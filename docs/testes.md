@@ -41,6 +41,8 @@ Ausência de testes obrigatórios falha a suíte. `passWithNoTests` está deslig
 - `tests/e2e/` — jornadas entre telas e perfis
 - `tests/support/` — fixtures fictícias e clientes de teste
 - `.metrics/scripts/*.test.mjs` — continua em `node:test` (`npm run metrics:test`)
+- `npm run metrics:html` — gera `.metrics/dist/relatorio-openspec.html` a partir dos agregados, sem reexecutar o coletor
+
 
 ## Política
 

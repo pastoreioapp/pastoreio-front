@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { getMetricsDir, getTurnsDir, turnFilePath } from "./paths.mjs";
 
-const COLLECTOR_VERSION = 1;
+const COLLECTOR_VERSION = 2;
 
 export function ensureMetricsDirs() {
   fs.mkdirSync(getTurnsDir(), { recursive: true });
@@ -76,6 +76,20 @@ export function clearActiveApplyTurn(conversationId, generationId) {
     delete map[conversationId];
     writeActiveTurns(map);
   }
+}
+
+export function closeConversationApply(conversationId, extra = {}) {
+  const map = readActiveTurns();
+  const entry = map[conversationId];
+  if (!entry) return null;
+  map[conversationId] = {
+    ...entry,
+    ...extra,
+    closed: true,
+    closedAt: extra.closedAt ?? new Date().toISOString(),
+  };
+  writeActiveTurns(map);
+  return map[conversationId];
 }
 
 export function listTurnFiles() {

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -5,8 +6,14 @@ import {
   measureChangeSize,
 } from "./lib/codebase-size.mjs";
 import { consolidateChangeMetrics } from "./lib/consolidate.mjs";
+import { currentHead } from "./lib/git.mjs";
 import { formatDuration } from "./lib/intervals.mjs";
-import { getHistoryFile, getSummariesDir } from "./lib/paths.mjs";
+import { tariffMetadata } from "./lib/list-price.mjs";
+import {
+  costPerApprovedScenario,
+  measureChangeQuality,
+} from "./lib/quality.mjs";
+import { getHistoryFile, getSummariesDir, REPO_ROOT } from "./lib/paths.mjs";
 import { formatLocalDateTime } from "./lib/timezone.mjs";
 import {
   attributeUsage,
@@ -14,6 +21,41 @@ import {
   rangesEqual,
 } from "./lib/usage-attribution.mjs";
 import { parseCursorUsageCsv } from "./lib/usage-csv.mjs";
+
+export const HISTORICAL_CHANGE_SLUGS = [
+  "gerenciamento-celulas-secretaria",
+  "gerenciamento-grupos-secretaria",
+  "gerenciamento-usuarios-secretaria",
+  "gerenciamento-trajetoria-secretaria",
+  "modulo-membros",
+];
+
+function csvFingerprint(csvPath) {
+  return crypto
+    .createHash("sha256")
+    .update(fs.readFileSync(csvPath))
+    .digest("hex");
+}
+
+function publicCsvRef(csvPath) {
+  if (!csvPath) return null;
+  return path.basename(csvPath);
+}
+
+function isDefaultMetricsDir() {
+  return path.resolve(getSummariesDir()) ===
+    path.resolve(REPO_ROOT, ".metrics", "summaries");
+}
+
+export function isFinanciallyComparable(usage) {
+  return Boolean(
+    usage &&
+      usage.listPriceComplete &&
+      usage.billedComplete !== false &&
+      usage.listPriceUsd != null &&
+      usage.totalTokens != null
+  );
+}
 
 function formatUsd(n) {
   if (n == null) return "N/D";
@@ -87,6 +129,11 @@ export function formatReportText(summary) {
     lines.push(
       `Turnos apply:               ${summary.collection.turnCount} (${summary.collection.incompleteTurns} sem fechamento)`
     );
+    if (summary.collection.correctionMs) {
+      lines.push(
+        `Duração de correções:       ${formatDuration(summary.collection.correctionMs)}`
+      );
+    }
   } else if (summary.usage.csvRange) {
     lines.push(
       `Janela do CSV:              ${formatRangeLocal(summary.usage.csvRange)}`
@@ -99,8 +146,8 @@ export function formatReportText(summary) {
     );
     lines.push("Turnos apply (hooks):       0 (coleta retroativa pelo CSV)");
   } else {
-    lines.push("Duração total (apply):      N/D (sem hooks neste período)");
-    lines.push("Turnos apply:               0");
+    lines.push("Duração total (apply):      N/D (sem coleta de hooks neste período)");
+    lines.push("Turnos apply:               N/D");
   }
 
   if (summary.tasks) {
@@ -139,14 +186,33 @@ export function formatReportText(summary) {
   lines.push(
     `Output:                     ${formatTokens(summary.usage.outputTokens)}`
   );
-  if (summary.usage.allIncluded) {
-    lines.push("Custo cobrado:              Incluído no plano (US$ 0,00 adicional)");
+  if (summary.usage.billedUsd == null && summary.usage.matchedRows) {
+    lines.push("Cobrança adicional:         N/D (valor inválido ou ausente)");
+  } else if (summary.usage.allIncluded) {
+    lines.push("Cobrança adicional:         US$ 0,00");
+    lines.push("Uso incluído no plano:      sim");
   } else {
-    lines.push(`Custo cobrado:              ${formatUsd(summary.usage.billedUsd ?? summary.usage.costUsd)}`);
+    lines.push(
+      `Cobrança adicional:         ${formatUsd(summary.usage.billedUsd ?? summary.usage.costUsd)}`
+    );
+    lines.push(
+      `Uso incluído no plano:      ${summary.usage.includedRows ? "parcial" : "não"}`
+    );
   }
   lines.push(
-    `Valor de uso (tabela):      ${formatUsd(summary.usage.listPriceUsd)}`
+    `Valor de tabela (base):     ${formatUsd(summary.usage.listPriceUsd)}`
   );
+  lines.push(
+    `Simulação contexto longo:   ${formatUsd(summary.usage.listPriceSimulationUsd)}`
+  );
+  if (summary.usage.tariff?.version) {
+    lines.push(`Versão de tarifa:           ${summary.usage.tariff.version}`);
+  }
+  if (summary.usage.tokenCoverageTotal != null) {
+    lines.push(
+      `Cobertura de tokens:        ${(summary.usage.tokenCoverageTotal * 100).toFixed(1)}%`
+    );
+  }
   const denom =
     summary.collection.newTasksDone > 0
       ? summary.collection.newTasksDone
@@ -224,6 +290,38 @@ export function formatReportText(summary) {
   }
   lines.push("");
 
+  lines.push("QUALIDADE");
+  if (!summary.quality?.available) {
+    lines.push("Cenários aprovados:         N/D");
+    lines.push(
+      `Nota de qualidade:          ${summary.quality?.reason ?? "Registro ausente"}`
+    );
+  } else {
+    lines.push(
+      `Cenários únicos:            ${summary.quality.planned} planejados | ${summary.quality.approved} aprovados | ${summary.quality.blocked} bloqueados | ${summary.quality.failed} reprovados | ${summary.quality.notExecuted} não executados`
+    );
+    lines.push(
+      `Primeira tentativa:         ${summary.quality.firstAttemptApproved}`
+    );
+    lines.push(`Retrabalho:                 ${summary.quality.rework}`);
+    lines.push(`Defeitos:                   ${summary.quality.defects}`);
+    lines.push(
+      `Janela de 7 dias:           ${
+        summary.quality.provisional ? "provisória" : summary.quality.windowOpen === false ? "fechada" : "N/D"
+      }`
+    );
+    const per = summary.costPerScenario;
+    lines.push(
+      `Custo / cenário aprovado:   ${
+        per?.canDeclareSavings
+          ? formatUsd(per.listPriceUsdPerApprovedScenario)
+          : "N/D"
+      }`
+    );
+    if (per?.savingsNote) lines.push(`Nota de custo:              ${per.savingsNote}`);
+  }
+  lines.push("");
+
   lines.push("CONTEXTO PRINCIPAL");
   lines.push(
     `Compactações:               ${
@@ -272,9 +370,22 @@ function updateHistory(summary) {
     generatedAt: summary.generatedAt,
     tasks: summary.tasks?.progressLabel ?? "N/D",
     executionMs:
-      summary.collection.executionMs || summary.usage.csvActiveMs || 0,
-    costUsd: summary.usage.billedUsd ?? summary.usage.costUsd,
+      summary.collection.executionMs ?? summary.usage.csvActiveMs ?? null,
+    hookExecutionMs: summary.collection.hasLocalTurnData
+      ? summary.collection.executionMs
+      : null,
+    csvActiveMs: summary.usage.csvActiveMs ?? null,
+    costUsd: summary.usage.billedUsd ?? summary.usage.costUsd ?? null,
+    billedUsd: summary.usage.billedUsd ?? null,
+    includedTokens: summary.usage.includedTokens ?? null,
     listPriceUsd: summary.usage.listPriceUsd ?? null,
+    listPriceComplete: summary.usage.listPriceComplete ?? false,
+    financiallyComparable: isFinanciallyComparable(summary.usage),
+    tariffVersion: summary.usage.tariff?.version ?? summary.tariffVersion ?? null,
+    tokenCoverageTotal: summary.usage.tokenCoverageTotal ?? null,
+    tokenCoverageOutput: summary.usage.tokenCoverageOutput ?? null,
+    attributionInterval: summary.collection.observedRange ?? summary.usage.csvRange ?? null,
+    gitRevision: summary.gitRevision ?? null,
     tokens: summary.usage.totalTokens,
     inputCacheWrite: summary.usage.inputCacheWrite ?? null,
     inputNoCacheWrite: summary.usage.inputNoCacheWrite ?? null,
@@ -293,6 +404,14 @@ function updateHistory(summary) {
     listPriceUsdPer100ProductLines:
       summary.codebase?.listPriceUsdPer100ProductLines ?? null,
     sizeQuality: summary.codebase?.quality ?? "none",
+    qualityAvailable: summary.quality?.available ?? false,
+    approvedScenarios: summary.quality?.approved ?? null,
+    firstAttemptApproved: summary.quality?.firstAttemptApproved ?? null,
+    rework: summary.quality?.rework ?? null,
+    risk: summary.quality?.risk ?? null,
+    costPerApprovedScenario:
+      summary.costPerScenario?.listPriceUsdPerApprovedScenario ?? null,
+    canDeclareSavings: summary.costPerScenario?.canDeclareSavings ?? false,
   };
   const idx = history.findIndex((h) => h.changeSlug === summary.changeSlug);
   if (idx >= 0) history[idx] = entry;
@@ -308,8 +427,17 @@ function updateHistory(summary) {
  * @param {{ csvPath?: string; allRows?: boolean; from?: string; to?: string }} options
  */
 export function buildChangeReport(changeSlug, options = {}) {
-  const base = consolidateChangeMetrics(changeSlug);
   const prev = loadPreviousSummary(changeSlug);
+  if (
+    HISTORICAL_CHANGE_SLUGS.includes(changeSlug) &&
+    prev &&
+    isDefaultMetricsDir() &&
+    !options.refreshHistorical
+  ) {
+    return prev;
+  }
+
+  const base = consolidateChangeMetrics(changeSlug);
 
   let usage = {
     totalTokens: null,
@@ -350,6 +478,7 @@ export function buildChangeReport(changeSlug, options = {}) {
   }
 
   const range = collection.observedRange;
+  const closedIntervals = collection.closedIntervals ?? [];
 
   if (
     !options.csvPath &&
@@ -360,31 +489,55 @@ export function buildChangeReport(changeSlug, options = {}) {
   ) {
     usage = { ...prev.usage, note: prev.usage.note + " (reutilizado)" };
   } else if (options.csvPath) {
-    const { rows } = parseCursorUsageCsv(options.csvPath);
-    const attributed = attributeUsage(rows, range, base.collection.models, {
-      allRows: Boolean(options.allRows) || !range,
-    });
-    const usedRows =
-      attributed.quality === "csv-all-rows"
-        ? rows
-        : rows.filter((r) => {
-            if (!range) return true;
-            const fromMs = Date.parse(range.from);
-            const toMs = Date.parse(range.to);
-            return r.dateMs >= fromMs && r.dateMs <= toMs;
-          });
-    const csvActiveMs = csvActiveDurationMs(usedRows);
-    const csvWallMs =
-      attributed.csvRange
-        ? Date.parse(attributed.csvRange.to) - Date.parse(attributed.csvRange.from)
-        : 0;
-    usage = {
-      ...attributed,
-      csvActiveMs,
-      csvWallMs,
-      csvPath: options.csvPath,
-      csvImportedAt: new Date().toISOString(),
-    };
+    const fingerprint = csvFingerprint(options.csvPath);
+    if (
+      prev?.usage &&
+      prev.usage.csvFingerprint === fingerprint &&
+      prev.usage.totalTokens != null
+    ) {
+      usage = {
+        ...prev.usage,
+        note: `${prev.usage.note} (reimportação idêntica preservada)`,
+      };
+    } else {
+      const { rows } = parseCursorUsageCsv(options.csvPath);
+      const attributed = attributeUsage(
+        rows,
+        closedIntervals.length > 0 ? closedIntervals : range,
+        collection.models ?? base.collection.models ?? [],
+        {
+          allRows: Boolean(options.allRows),
+          overlappingTurns: Boolean(collection.overlappingTurns),
+        }
+      );
+      if (
+        attributed.totalTokens == null &&
+        prev?.usage &&
+        prev.usage.totalTokens != null
+      ) {
+        usage = {
+          ...prev.usage,
+          note: `${prev.usage.note} (coleta vazia ignorada; resultado anterior preservado)`,
+        };
+      } else {
+        const usedRows = attributed.usedRows ?? [];
+        const csvActiveMs = csvActiveDurationMs(usedRows);
+        const csvWallMs = attributed.csvRange
+          ? Date.parse(attributed.csvRange.to) -
+            Date.parse(attributed.csvRange.from)
+          : 0;
+        usage = {
+          ...attributed,
+          csvActiveMs,
+          csvWallMs,
+          csvPath: publicCsvRef(options.csvPath),
+          csvFingerprint: fingerprint,
+          csvImportedAt: new Date().toISOString(),
+          tariff: attributed.tariff ?? tariffMetadata(),
+        };
+        delete usage.usedRows;
+      }
+    }
   } else if (
     options.csvPath === undefined &&
     prev?.usage &&
@@ -405,13 +558,38 @@ export function buildChangeReport(changeSlug, options = {}) {
     usage
   );
 
+  if (
+    prev?.usage &&
+    prev.usage.totalTokens != null &&
+    usage.totalTokens == null
+  ) {
+    usage = {
+      ...prev.usage,
+      note: `${prev.usage.note} (resultado válido preservado)`,
+    };
+  }
+
+  const quality = measureChangeQuality(changeSlug, {
+    collection: { ...collection, hasLocalTurnData: collection.hasLocalTurnData },
+  });
+  const costPerScenario = costPerApprovedScenario(
+    quality,
+    usage,
+    { ...collection, hasLocalTurnData: collection.hasLocalTurnData ?? base.hasLocalTurnData },
+    codebase
+  );
+
   const summary = {
     changeSlug,
     generatedAt: new Date().toISOString(),
-    tasks: base.tasks,
+    tasks: base.tasks ?? prev?.tasks ?? null,
     collection,
     usage,
     codebase,
+    quality,
+    costPerScenario,
+    gitRevision: currentHead(),
+    tariffVersion: usage.tariff?.version ?? tariffMetadata().version,
   };
 
   saveSummary(summary);
@@ -441,8 +619,10 @@ export function formatHistoryText() {
         : "";
     const cache =
       h.cacheReadShare != null ? ` | cache read ${formatShare(h.cacheReadShare)}` : "";
+    const comparable =
+      h.financiallyComparable === false ? " | comparação financeira incompleta" : "";
     lines.push(
-      `- ${h.changeSlug}: ${h.tasks} | ${formatDuration(h.executionMs)} | ${cost} | tokens ${formatTokens(h.tokens)}${cache} | ${size}${density} | uso ${h.usageQuality}`
+      `- ${h.changeSlug}: ${h.tasks} | ${formatDuration(h.executionMs)} | ${cost} | tokens ${formatTokens(h.tokens)}${cache} | ${size}${density} | uso ${h.usageQuality}${comparable}`
     );
   }
   return lines.join("\n");

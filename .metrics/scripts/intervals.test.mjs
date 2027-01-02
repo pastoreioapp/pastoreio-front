@@ -17,4 +17,19 @@ test("união de intervalos exclui pausa entre turnos", () => {
 test("formatDuration", () => {
   assert.equal(formatDuration(30 * 60 * 1000), "30min 0s");
   assert.equal(formatDuration(0), "N/D");
+  assert.equal(formatDuration(null), "N/D");
+});
+
+test("união fechada preserva lacuna entre turnos", async () => {
+  const { unionClosedIntervals, isInsideClosedIntervals } = await import(
+    "./lib/intervals.mjs"
+  );
+  const t0 = Date.parse("2026-01-01T10:00:00.000Z");
+  const merged = unionClosedIntervals([
+    { startMs: t0, endMs: t0 + 10 * 60 * 1000 },
+    { startMs: t0 + 40 * 60 * 1000, endMs: t0 + 50 * 60 * 1000 },
+  ]);
+  assert.equal(merged.length, 2);
+  assert.equal(isInsideClosedIntervals(t0 + 5 * 60 * 1000, merged), true);
+  assert.equal(isInsideClosedIntervals(t0 + 25 * 60 * 1000, merged), false);
 });

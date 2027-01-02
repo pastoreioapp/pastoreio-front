@@ -23,6 +23,9 @@ jobs:
       - name: Verificação rápida
         run: npm run check:fast
 
+      - name: Testes de métricas
+        run: npm run metrics:test
+
       - name: Conferir registro de archive
         run: npm run check:archive
 

@@ -20,6 +20,17 @@ export function getHistoryFile() {
   return path.join(getMetricsDir(), "history.json");
 }
 
+export function getDistDir() {
+  return path.join(getMetricsDir(), "dist");
+}
+
+export function getChangesRoot() {
+  return (
+    process.env.OPENSPEC_CHANGES_DIR ??
+    path.join(REPO_ROOT, "openspec", "changes")
+  );
+}
+
 export function turnFileName(conversationId, generationId) {
   const safe = (s) => String(s).replace(/[^a-zA-Z0-9._-]/g, "_");
   return `${safe(conversationId)}__${safe(generationId)}.jsonl`;

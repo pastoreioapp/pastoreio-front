@@ -28,8 +28,64 @@ export function unionDurationMs(intervals) {
   return total;
 }
 
+/**
+ * Une intervalos fechados, preservando lacunas.
+ * @param {{ startMs: number; endMs: number }[]} intervals
+ * @returns {{ startMs: number; endMs: number }[]}
+ */
+export function unionClosedIntervals(intervals) {
+  const sorted = [...intervals]
+    .filter(
+      (i) =>
+        Number.isFinite(i.startMs) &&
+        Number.isFinite(i.endMs) &&
+        i.endMs >= i.startMs
+    )
+    .sort((a, b) => a.startMs - b.startMs);
+  if (sorted.length === 0) return [];
+
+  const merged = [{ startMs: sorted[0].startMs, endMs: sorted[0].endMs }];
+  for (let i = 1; i < sorted.length; i++) {
+    const last = merged[merged.length - 1];
+    const cur = sorted[i];
+    if (cur.startMs <= last.endMs) {
+      last.endMs = Math.max(last.endMs, cur.endMs);
+    } else {
+      merged.push({ startMs: cur.startMs, endMs: cur.endMs });
+    }
+  }
+  return merged;
+}
+
+/**
+ * @param {number} dateMs
+ * @param {{ startMs: number; endMs: number }[]} intervals
+ */
+export function isInsideClosedIntervals(dateMs, intervals) {
+  if (!Number.isFinite(dateMs) || !intervals?.length) return false;
+  return intervals.some(
+    (interval) => dateMs >= interval.startMs && dateMs <= interval.endMs
+  );
+}
+
+/**
+ * @param {{ startMs: number; endMs: number }[]} a
+ * @param {{ startMs: number; endMs: number }[]} b
+ */
+export function intervalsOverlap(a, b) {
+  if (!a?.length || !b?.length) return false;
+  for (const left of a) {
+    for (const right of b) {
+      if (left.startMs <= right.endMs && right.startMs <= left.endMs) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 export function formatDuration(ms) {
-  if (ms <= 0) return "N/D";
+  if (ms == null || !Number.isFinite(ms) || ms <= 0) return "N/D";
   const sec = Math.floor(ms / 1000);
   const h = Math.floor(sec / 3600);
   const m = Math.floor((sec % 3600) / 60);

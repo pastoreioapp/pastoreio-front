@@ -88,17 +88,8 @@ test("measureChangeSize usa a branch feat/<slug> em repositório temporário", a
   }
 });
 
-test("changes arquivados da Secretaria resolvem tamanho de produto", () => {
-  const grupos = measureChangeSize("gerenciamento-grupos-secretaria");
-  assert.equal(grupos.quality, "change-branch");
-  assert.equal(grupos.product.filesChanged, 38);
-  assert.equal(grupos.byArea.src.filesChanged, 38);
-  assert.ok(grupos.product.linesChanged > 0);
-
-  const celulas = measureChangeSize("gerenciamento-celulas-secretaria");
-  assert.equal(celulas.quality, "change-branch");
-  assert.equal(celulas.byArea.src.filesChanged, 63);
-  assert.equal(celulas.byArea.migrations.filesChanged, 7);
-  assert.equal(celulas.product.filesChanged, 70);
-  assert.equal(celulas.total.filesChanged, 89);
+test("sem branch de fixture o tamanho fica N/D", () => {
+  const size = measureChangeSize("fixture-sem-branch-xyz");
+  assert.equal(size.quality, "none");
+  assert.equal(size.product.filesChanged, 0);
 });

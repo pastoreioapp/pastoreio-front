@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Eficiência das implementações OpenSpec · Pastoreio</title>
+<style>
+  :root {
+    --ink:#152c36; --muted:#526771; --navy:#102b37; --teal:#046f66; --mint:#82ebca;
+    --paper:#f4f6f5; --rule:#dbe3e2; --soft:#e5f5ef; --amber:#904309;
+  }
+  * {box-sizing:border-box}
+  body {margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 "Segoe UI",Arial,sans-serif; font-variant-numeric:tabular-nums}
+  .wrap {width:min(1120px,92%); margin:auto}
+  h1,h2,h3,p,figure,dl,dd {margin:0}
+  h1,h2,h3 {line-height:1.14; letter-spacing:-.035em; text-wrap:balance}
+  h1 {font-size:clamp(34px,4.6vw,58px); max-width:17ch}
+  h2 {font-size:clamp(25px,3vw,34px)}
+  h3 {font-size:20px; letter-spacing:-.02em}
+  p {text-wrap:pretty}
+  button,select {font:inherit; cursor:pointer; border:1px solid #b8c8c9; border-radius:8px; color:var(--ink); background:white; padding:9px 12px; max-width:100%; min-height:42px}
+  select {font-weight:600; font-size:14px}
+  :focus-visible {outline:3px solid #dd8821; outline-offset:4px}
+  header {background:var(--navy); color:#fff}
+  .mast,.identity,.controls,.between,nav {display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+  .mast,.between {justify-content:space-between}
+  .mast {padding:20px 0; border-bottom:1px solid #38505a}
+  .identity {gap:10px; font-size:18px; letter-spacing:-.02em}
+  .identity span {color:#bdd0d6; margin-left:4px; padding-left:14px; border-left:1px solid #526a74; font-size:14px}
+  .mast button {border-color:#667f89; background:transparent; color:white; font-size:14px}
+  .mast button:hover {background:#23434f}
+  .hero {display:grid; grid-template-columns:1.2fr 1fr; gap:6%; align-items:center; padding:48px 0}
+  .tag {font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.115em; color:var(--teal); margin-bottom:10px}
+  header .tag,.big {color:var(--mint)}
+  .hero p:not(.tag) {margin-top:16px; color:#d1e0e4; max-width:52ch}
+  .hero figure {padding:22px 26px; background:#1c3a47; border-radius:16px}
+  .big {font-size:clamp(44px,5.4vw,66px); font-weight:650; letter-spacing:-.055em; line-height:1}
+  .hero figcaption {margin:5px 0 19px}
+  .numbers {display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid #38505a; padding:22px 0 28px; gap:16px}
+  .numbers dt {font-size:13px; color:#c2d4dc}
+  .numbers dd {font-size:clamp(22px,2.5vw,30px); font-weight:650; letter-spacing:-.025em}
+  nav {padding:17px 0; gap:10px 24px; border-bottom:1px solid var(--rule)}
+  nav a {font-size:14px; font-weight:600; text-decoration:none; color:var(--muted)}
+  nav a:hover {text-decoration:underline; color:var(--teal)}
+  section {padding-top:44px; display:grid; gap:18px; min-width:0}
+  section>* {min-width:0}
+  .lead {color:var(--muted); max-width:85ch; margin-top:10px}
+  .panel {padding:clamp(16px,3vw,30px); background:#fff; border:1px solid var(--rule); border-radius:16px; display:grid; gap:18px; min-width:0; grid-template-columns:minmax(0,1fr)}
+  .controls {gap:12px}
+  label {display:grid; gap:4px; color:var(--muted); font-weight:600; font-size:13px; min-width:0}
+  .small,figcaption.note,footer {font-size:13px; color:var(--muted); line-height:1.55}
+  .track {height:10px; border-radius:3px; background:#e8efef; overflow:hidden; display:block}
+  .track i {background:var(--teal); height:100%; display:block; border-radius:inherit}
+  .bar {display:grid; grid-template-columns:140px 1fr 132px 106px; gap:16px; align-items:center; padding:13px 0; border-top:1px solid var(--rule)}
+  .bar .track {height:19px}
+  .bar small {display:block; color:var(--muted); font-size:12px}
+  .bar strong,.bar .delta,.bar.head span:not(:first-child) {text-align:right}
+  .bar.head {padding:0 0 8px; font-size:12px; color:var(--muted); border:0}
+  .two {display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start}
+  .two>* {min-width:0}
+  .insight {background:var(--soft); padding:20px; border-radius:12px; display:grid; gap:8px}
+  .warning {background:#fff2df; color:#66380e}
+  .insight p {font-size:15px}
+  .scroll {overflow:auto; max-width:100%}
+  table {width:100%; border-collapse:collapse; font-size:14px; white-space:nowrap}
+  td,th {padding:11px 12px; text-align:right; border-bottom:1px solid var(--rule)}
+  th:first-child,td:first-child {text-align:left; padding-left:0}
+  td:last-child,th:last-child {padding-right:0}
+  thead th {font-size:12px; color:var(--muted); font-weight:600}
+  tbody th {font-weight:600}
+  .steps {list-style:none; padding:0; margin:0; counter-reset:step; display:grid; gap:16px}
+  .steps li {counter-increment:step; display:grid; grid-template-columns:36px 1fr; gap:12px}
+  .steps li:before {content:counter(step,decimal-leading-zero); font-size:14px; font-weight:700; color:var(--teal); background:var(--soft); border-radius:50%; height:36px; display:grid; place-items:center}
+  .steps p {font-size:15px; color:var(--muted); margin-top:4px}
+  footer {padding:26px 0 40px; overflow-wrap:anywhere}
+  @media(max-width:820px) {
+    .hero,.two {grid-template-columns:1fr; gap:20px}
+    .hero {padding:30px 0}
+    h1 {max-width:22ch}
+    .numbers {grid-template-columns:1fr 1fr}
+    .bar {grid-template-columns:112px 1fr 110px 83px; gap:10px}
+  }
+  @media(max-width:600px) {
+    .mast {gap:10px}
+    .identity span {display:none}
+    .hero figure {padding:18px}
+    .bar {grid-template-columns:1fr auto auto; font-size:14px; gap:8px}
+    .bar .track {grid-area:2 / 1 / 3 / -1; height:12px}
+    .bar.head span:nth-child(2) {display:none}
+    .controls,label {width:100%}
+    .controls label {flex:1 1 150px}
+    .numbers dd {font-size:21px}
+    section {padding-top:32px}
+  }
+  @page {size:A4; margin:12mm}
+  @media print {
+    * {print-color-adjust:exact; -webkit-print-color-adjust:exact}
+    body {font-size:10pt; background:white}
+    .wrap {width:100%}
+    .mast button,nav,.controls,label {display:none}
+    .hero,.two {grid-template-columns:1fr 1fr; gap:14px}
+    h1 {font-size:25pt} h2 {font-size:18pt}
+    .numbers {grid-template-columns:repeat(4,1fr)}
+    #custos,#qualidade,#metodo {break-before:page}
+    .scroll {overflow:visible}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="mast">
+      <div class="identity">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+          <path d="M4 25V15M14 25V5M24 25V10" stroke="#82ebca" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+        <b>Pastoreio</b><span>Relatório de engenharia</span>
+      </div>
+      <button type="button" id="print">Imprimir / Salvar PDF</button>
+    </div>
+    <div class="hero">
+      <div>
+        <p class="tag" id="periodo">OpenSpec</p>
+        <h1>Eficiência das implementações com IA</h1>
+        <p id="hero-lead">Os agregados abaixo vêm do histórico versionado. Marcações de tasks não equivalem a cenários aprovados.</p>
+      </div>
+      <figure>
+        <div class="big" id="hero-metric">N/D</div>
+        <figcaption>Tarefas marcadas no conjunto filtrado</figcaption>
+        <small>O indicador principal futuro é custo por cenário único aprovado.</small>
+      </figure>
+    </div>
+    <dl class="numbers">
+      <div><dt>Tokens atribuídos</dt><dd id="n-tokens">N/D</dd></div>
+      <div><dt>Linhas alteradas</dt><dd id="n-lines">N/D</dd></div>
+      <div><dt>Tabela estimada</dt><dd id="n-price">N/D</dd></div>
+      <div><dt>Cobrança adicional</dt><dd id="n-billed">N/D</dd></div>
+    </dl>
+  </div>
+</header>
+<main class="wrap">
+  <nav aria-label="Seções do relatório">
+    <a href="#evolucao">01 Evolução</a>
+    <a href="#custos">02 Custos</a>
+    <a href="#qualidade">03 Qualidade</a>
+    <a href="#metodo">04 Método</a>
+  </nav>
+  <noscript>Ative o JavaScript local do navegador para exibir as tabelas e os filtros.</noscript>
+  <section id="evolucao">
+    <div>
+      <p class="tag">01 / Evolução</p>
+      <h2>Como o consumo mudou com o tamanho da entrega?</h2>
+      <p class="lead">A referência de porte é a soma de inserções e exclusões em <code>src/</code> e <code>migrations/</code>. Tokens por 100 linhas permanecem métrica secundária.</p>
+    </div>
+    <figure class="panel">
+      <div class="between">
+        <h3>Filtros e comparação</h3>
+        <div class="controls">
+          <label>Período
+            <select id="filtro-periodo"><option value="">Todos</option></select>
+          </label>
+          <label>Risco
+            <select id="filtro-risco">
+              <option value="">Todos</option>
+              <option value="critico">Crítico</option>
+              <option value="convencional">Convencional</option>
+              <option value="visual">Visual</option>
+              <option value="nd">N/D</option>
+            </select>
+          </label>
+          <label>Porte
+            <select id="filtro-porte">
+              <option value="">Todos</option>
+              <option value="pequeno">Pequeno</option>
+              <option value="medio">Médio</option>
+              <option value="grande">Grande</option>
+              <option value="nd">N/D</option>
+            </select>
+          </label>
+          <label>Cobertura
+            <select id="filtro-cobertura">
+              <option value="">Todas</option>
+              <option value="completa">Tarifa completa</option>
+              <option value="parcial">Tarifa parcial</option>
+              <option value="nd">N/D</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="bars" aria-live="polite"></div>
+      <figcaption class="note" id="chart-note"></figcaption>
+    </figure>
+    <article class="panel">
+      <h3>Comparação de entregas filtradas</h3>
+      <div id="compare-table"></div>
+      <p class="small">Comparações financeiras incompletas ficam sinalizadas e fora do ranking.</p>
+    </article>
+  </section>
+  <section id="custos">
+    <div>
+      <p class="tag">02 / Custos e modelos</p>
+      <h2>Preço de tabela não é fatura</h2>
+      <p class="lead">A cobrança adicional, o uso incluído e a estimativa de tabela aparecem separados. Sem tarifa comprovada, o valor fica N/D.</p>
+    </div>
+    <article class="panel">
+      <h3>Valor conhecido e cobertura por implementação</h3>
+      <div id="cost-table"></div>
+    </article>
+    <article class="panel">
+      <div class="between"><h3 id="models-title">Consumo por modelo</h3><label>Implementação<select id="model-change"></select></label></div>
+      <div id="models"></div>
+    </article>
+  </section>
+  <section id="qualidade">
+    <div>
+      <p class="tag">03 / Qualidade</p>
+      <h2 id="quality-title">Tarefas marcadas e cenários aceitos</h2>
+      <p class="lead">Changes históricos não têm registro de aceite. A fração de tasks marcadas não é convertida em testes aprovados.</p>
+    </div>
+    <article class="panel">
+      <div id="quality-table"></div>
+      <div class="insight warning">
+        <h3>Próximo experimento</h3>
+        <p>Compare dois pares futuros de porte e risco semelhantes, mantendo modelos, critérios e atribuição estáveis. Só recomende uma otimização se reduzir consumo ou custo por cenário sem piorar aceites críticos, regressões ou retrabalho. A amostra atual não sustenta percentual de economia.</p>
+      </div>
+    </article>
+  </section>
+  <section id="metodo">
+    <div><p class="tag">04 / Dados e método</p><h2>Como ler os números</h2></div>
+    <article class="panel">
+      <h3>Porte e tempos</h3>
+      <div id="size-table"></div>
+      <p class="small">Tempos de CSV e de hooks ficam separados. Ausência de coleta aparece como N/D, não como zero.</p>
+      <h3>Regras</h3>
+      <p>O HTML lê <code>history.json</code> e <code>summaries/</code>. Não reexecuta o coletor. Dados brutos de CSV, prompts e caminhos pessoais não entram neste arquivo.</p>
+    </article>
+  </section>
+</main>
+<footer class="wrap">
+  <b>Pastoreio · Relatório gerado localmente</b><br>
+  Gerado em <span id="generated-at">{{GENERATED_AT}}</span>. Fontes: agregados em <code>.metrics/</code> e registro de aceite quando existir.
+</footer>
+<script type="application/json" id="report-data">{{REPORT_JSON}}</script>
+<script>
+"use strict";
+const report = JSON.parse(document.getElementById("report-data").textContent);
+const el = (id) => document.getElementById(id);
+const fmt = (v, d = 0) => v == null || Number.isNaN(v) ? "N/D" : Number(v).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const usd = (v) => v == null ? "N/D" : "US$ " + fmt(v, 2);
+const pct = (v) => v == null ? "N/D" : fmt(100 * v, 1) + "%";
+const nd = (v) => v == null || v === "" ? "N/D" : v;
+function escapeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+function periodKey(iso) {
+  if (!iso) return "nd";
+  return String(iso).slice(0, 7);
+}
+function filtered() {
+  const period = el("filtro-periodo").value;
+  const risk = el("filtro-risco").value;
+  const size = el("filtro-porte").value;
+  const coverage = el("filtro-cobertura").value;
+  return report.deliveries.filter((d) => {
+    if (period && periodKey(d.generatedAt) !== period) return false;
+    if (risk === "nd" && d.risk) return false;
+    if (risk && risk !== "nd" && d.risk !== risk) return false;
+    if (size && d.size !== size) return false;
+    if (coverage === "completa" && d.listPriceComplete !== true) return false;
+    if (coverage === "parcial" && !(d.coverage != null && d.coverage < 1)) return false;
+    if (coverage === "nd" && d.coverage != null) return false;
+    return true;
+  });
+}
+function table(id, title, headers, rows) {
+  el(id).innerHTML = `<div class="scroll" role="region" tabindex="0" aria-label="${escapeText(title)}"><table aria-label="${escapeText(title)}"><thead><tr>${headers.map((h) => `<th scope="col">${escapeText(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(([name, ...cells]) => `<tr><th scope="row">${escapeText(name)}</th>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function render() {
+  const data = filtered();
+  const tokens = data.reduce((s, d) => s + (d.tokens || 0), 0);
+  const lines = data.reduce((s, d) => s + (d.productLines || 0), 0);
+  const price = data.reduce((s, d) => s + (d.listPriceUsd || 0), 0);
+  const billedKnown = data.every((d) => d.billedUsd != null);
+  const billed = billedKnown ? data.reduce((s, d) => s + d.billedUsd, 0) : null;
+  const done = data.reduce((s, d) => s + (d.tasksDone || 0), 0);
+  const planned = data.reduce((s, d) => s + (d.tasksPlanned || 0), 0);
+  el("n-tokens").textContent = data.length ? fmt(tokens) : "N/D";
+  el("n-lines").textContent = data.length ? fmt(lines) : "N/D";
+  el("n-price").textContent = data.length ? usd(price) : "N/D";
+  el("n-billed").textContent = usd(billed);
+  el("hero-metric").textContent = planned ? `${fmt(done)}/${fmt(planned)}` : "N/D";
+  el("quality-title").textContent = planned ? `${fmt(done)} de ${fmt(planned)} tarefas marcadas. O que falta medir?` : "Tarefas marcadas. O que falta medir?";
+  const dates = data.map((d) => d.generatedAt).filter(Boolean).sort();
+  el("periodo").textContent = dates.length ? `OpenSpec / ${dates[0].slice(0, 10)} a ${dates[dates.length - 1].slice(0, 10)}` : "OpenSpec";
+  const max = Math.max(1, ...data.map((d) => d.tokensPer100ProductLines || 0));
+  el("bars").innerHTML = `<div class="bar head"><span>Entrega</span><span>Tokens / 100 linhas</span><span>Valor</span><span>Cobertura</span></div>` +
+    data.map((d) => `<div class="bar"><div><b>${escapeText(d.name)}</b><small>${fmt(d.productLines)} linhas · ${escapeText(d.size)}</small></div><span class="track" aria-hidden="true"><i style="width:${100 * ((d.tokensPer100ProductLines || 0) / max)}%"></i></span><strong>${fmt(d.tokensPer100ProductLines, 0)}</strong><span>${pct(d.coverage)}</span></div>`).join("");
+  el("chart-note").textContent = `${data.length} entrega(s) no filtro. Tokens por 100 linhas é métrica secundária.`;
+  table("compare-table", "Comparação", ["Entrega", "Tokens", "Linhas", "Tabela", "Ranking"],
+    data.map((d) => [d.name, fmt(d.tokens), fmt(d.productLines), usd(d.listPriceUsd) + (d.financiallyComparable ? "" : " *"), d.financiallyComparable ? "incluída" : "fora"]));
+  table("cost-table", "Custos", ["Entrega", "Adicional", "Tabela", "Cobertura", "Comparável"],
+    data.map((d) => [d.name, usd(d.billedUsd), usd(d.listPriceUsd), pct(d.coverage), d.financiallyComparable ? "sim" : "não"]));
+  table("quality-table", "Qualidade", ["Entrega", "Tasks marcadas", "Cenários aprovados", "1ª tentativa", "Retrabalho", "Custo/cenário"],
+    data.map((d) => [d.name, `${nd(d.tasksDone)}/${nd(d.tasksPlanned)}`, d.qualityAvailable ? nd(d.scenariosApproved) : "N/D", d.qualityAvailable ? nd(d.firstAttemptApproved) : "N/D", d.qualityAvailable ? nd(d.rework) : "N/D", d.costPerScenario?.canDeclareSavings ? usd(d.costPerScenario.listPriceUsdPerApprovedScenario) : "N/D"]));
+  table("size-table", "Porte e tempos", ["Entrega", "Arquivos", "Linhas", "CSV ativo", "Hooks", "Atribuição"],
+    data.map((d) => [d.name, nd(d.productFiles), fmt(d.productLines), d.csvActiveMs == null ? "N/D" : fmt(d.csvActiveMs / 60000, 1) + " min", d.hookExecutionMs == null ? "N/D" : fmt(d.hookExecutionMs / 60000, 1) + " min", nd(d.usageQuality)]));
+  const previousModel = el("model-change").value;
+  el("model-change").innerHTML = data.map((d, i) => `<option value="${i}">${escapeText(d.name)}</option>`).join("");
+  if ([...el("model-change").options].some((opt) => opt.value === previousModel)) {
+    el("model-change").value = previousModel;
+  }
+  const current = data[Number(el("model-change").value)] || data[0];
+  if (current) {
+    el("models-title").textContent = `${current.name} · consumo por modelo`;
+    table("models", "Modelos", ["Modelo", "Tokens", "Saída", "Tabela"],
+      (current.models || []).map((m) => [m.name, fmt(m.tokens), fmt(m.outputTokens), m.listPriceUsd == null ? "N/D" : usd(m.listPriceUsd)]));
+  } else {
+    el("models").innerHTML = "";
+  }
+}
+const periods = [...new Set(report.deliveries.map((d) => periodKey(d.generatedAt)).filter((v) => v !== "nd"))];
+el("filtro-periodo").innerHTML = `<option value="">Todos</option>` + periods.map((p) => `<option value="${p}">${p}</option>`).join("");
+el("model-change").innerHTML = report.deliveries.map((d, i) => `<option value="${i}">${escapeText(d.name)}</option>`).join("");
+for (const id of ["filtro-periodo", "filtro-risco", "filtro-porte", "filtro-cobertura", "model-change"]) {
+  el(id).addEventListener("change", render);
+}
+el("print").addEventListener("click", () => window.print());
+render();
+</script>
+</body>
+</html>
